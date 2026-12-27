@@ -7,6 +7,7 @@ import { useAppSelector } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings } from "lib/redux/settingsSlice";
 import { ResumePDF } from "components/Resume/ResumePDF";
+import { DownloadConfirmDialog } from "components/Resume/DownloadConfirmDialog";
 import {
   capturePdfGenerationStarted,
   captureDownload,
@@ -33,6 +34,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
   const settings = useAppSelector(selectSettings);
   const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
+  const [showDownloadConfirm, setShowDownloadConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -89,6 +91,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       onMilestone?.();
     }
     setIsOpen(false);
+    setShowDownloadConfirm(false);
   }, [instance.url, template, baseFileName, onMilestone]);
 
   const handleClearAll = useCallback(() => {
@@ -157,8 +160,11 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
     {
       icon: ArrowDownTrayIcon,
       label: "Download PDF",
-      onClick: triggerDownload,
-      disabled: !instance.url,
+      onClick: () => {
+        setIsOpen(false);
+        setShowDownloadConfirm(true);
+      },
+      disabled: false,
     },
   ];
 
@@ -206,6 +212,15 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
           <EllipsisHorizontalIcon className="h-5 w-5" />
         </button>
       </div>
+      {showDownloadConfirm && (
+        <DownloadConfirmDialog
+          format="pdf"
+          fileName={`${baseFileName}.pdf`}
+          isPreparing={!instance.url}
+          onCancel={() => setShowDownloadConfirm(false)}
+          onConfirm={triggerDownload}
+        />
+      )}
     </>
   );
 }

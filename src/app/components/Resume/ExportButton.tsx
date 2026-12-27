@@ -8,8 +8,8 @@ import {
   CodeBracketIcon,
 } from "@heroicons/react/24/outline";
 import { useSound } from "lib/sound/provider";
-import { captureDownload, captureShareUrlGenerated, captureShareEvent } from "lib/analytics";
-import { PostDownloadShare } from "components/PostDownloadShare";
+import { captureDownload } from "lib/analytics";
+import { DownloadConfirmDialog } from "components/Resume/DownloadConfirmDialog";
 import type { Resume } from "lib/redux/types";
 import type { Settings } from "lib/redux/settingsSlice";
 import type { ExportFormat } from "lib/export-formats";
@@ -37,8 +37,6 @@ const FORMAT_ICONS: Record<ExportFormat, React.ComponentType<any>> = {
   json: CodeBracketIcon,
 };
 
-const SHARE_WORKER_URL = process.env.NEXT_PUBLIC_RESUME_SHARE_WORKER_URL || "";
-
 export const ExportButton = ({
   pdfUrl,
   baseFileName,
@@ -48,52 +46,11 @@ export const ExportButton = ({
   onMilestone,
 }: ExportButtonProps) => {
   const [isOpen, setIsOpen] = useState(false);
+  const [pendingFormat, setPendingFormat] = useState<ExportFormat | null>(null);
   const [isExporting, setIsExporting] = useState<ExportFormat | null>(null);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [isShareLinkPending, setIsShareLinkPending] = useState(false);
-  const shareIdRef = useRef<string | null>(null);
-  const shareRequestRef = useRef(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
-  const pendingFormatRef = useRef<ExportFormat | null>(null);
   const { play } = useSound();
-
-  const createShareLink = useCallback(async (): Promise<{ id: string; url: string } | null> => {
-    if (!SHARE_WORKER_URL) return null;
-    try {
-      const payload = {
-        resume: {
-          profile: resume.profile,
-          workExperiences: resume.workExperiences,
-          educations: resume.educations,
-          projects: resume.projects,
-          skills: resume.skills,
-          custom: resume.custom,
-        },
-        settings: {
-          themeColor: settings.themeColor,
-          fontFamily: settings.fontFamily,
-          fontSize: settings.fontSize,
-          documentSize: settings.documentSize,
-          template: settings.template,
-        },
-      };
-      const resp = await fetch(`${SHARE_WORKER_URL}/share`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (!resp.ok) return null;
-      const data = await resp.json();
-      const url = `${SHARE_WORKER_URL}/${data.id}`;
-      captureShareUrlGenerated({ url });
-      captureShareEvent("share_link_created", { share_id: data.id });
-      return { id: data.id, url };
-    } catch {
-      return null;
-    }
-  }, [resume, settings]);
 
   useEffect(() => {
     const handleClick = (e: MouseEvent) => {
@@ -166,7 +123,6 @@ export const ExportButton = ({
         }
 
         captureDownload({ template, fileName: baseFileName, fileType: format });
-        captureShareEvent("share_flow_downloaded", { share_id: shareIdRef.current, download_after_share: true });
         void play("hero.complete");
         onMilestone?.();
       } catch (err) {
@@ -176,53 +132,29 @@ export const ExportButton = ({
     [pdfUrl, baseFileName, resume, settings, template, play, onMilestone]
   );
 
-  const handleExport = useCallback(
-    (format: ExportFormat) => {
-      setIsExporting(format);
-      setIsOpen(false);
-      pendingFormatRef.current = format;
+  const openDownloadDialog = useCallback((format: ExportFormat) => {
+    setIsOpen(false);
+    setPendingFormat(format);
+  }, []);
 
-      // Optimistic UI: open the share/download modal immediately and fill in
-      // the server-generated share URL when the request resolves.
-      const requestId = ++shareRequestRef.current;
-      shareIdRef.current = null;
-      setShareUrl(null);
-      setShowShareModal(true);
-      setIsShareLinkPending(true);
+  const closeDownloadDialog = useCallback(() => {
+    if (isExporting) return;
+    setPendingFormat(null);
+  }, [isExporting]);
+
+  const confirmDownload = useCallback(async () => {
+    if (!pendingFormat || isExporting) return;
+    if (pendingFormat === "pdf" && !pdfUrl) return;
+
+    const format = pendingFormat;
+    setIsExporting(format);
+    try {
+      await doDownload(format);
+    } finally {
       setIsExporting(null);
-
-      if (!SHARE_WORKER_URL) {
-        setShareUrl("https://noiceresume.pages.dev");
-        setIsShareLinkPending(false);
-        return;
-      }
-
-      void createShareLink()
-        .then((result) => {
-          if (requestId !== shareRequestRef.current) return;
-          if (result) {
-            shareIdRef.current = result.id;
-            setShareUrl(result.url);
-          } else {
-            setShareUrl("https://noiceresume.pages.dev");
-          }
-        })
-        .finally(() => {
-          if (requestId === shareRequestRef.current) {
-            setIsShareLinkPending(false);
-          }
-        });
-    },
-    [createShareLink]
-  );
-
-  const handleShareDownload = useCallback(() => {
-    setShowShareModal(false);
-    if (pendingFormatRef.current) {
-      void doDownload(pendingFormatRef.current);
-      pendingFormatRef.current = null;
+      setPendingFormat(null);
     }
-  }, [doDownload]);
+  }, [pendingFormat, isExporting, pdfUrl, doDownload]);
 
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
@@ -234,104 +166,115 @@ export const ExportButton = ({
     [isOpen]
   );
 
+  const pendingOption = pendingFormat
+    ? EXPORT_OPTIONS.find((option) => option.format === pendingFormat)
+    : undefined;
+
   return (
-    <div className="contents">
-      {showShareModal && (
-        <PostDownloadShare
-          onClose={() => setShowShareModal(false)}
-          shareUrl={shareUrl || undefined}
-          shareId={shareIdRef.current || undefined}
-          isShareUrlLoading={isShareLinkPending}
-          profileName={resume.profile.name || undefined}
-          headline={resume.workExperiences?.[0]?.jobTitle || undefined}
-          onDownload={handleShareDownload}
-          downloadLabel="Download resume"
+    <>
+      <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
+        <div className="flex items-center rounded-full shadow-[0_10px_22px_-10px_rgba(30,58,95,0.55)]">
+          <button
+            onClick={() => openDownloadDialog("pdf")}
+            disabled={isExporting !== null}
+            className="flex items-center gap-2 whitespace-nowrap rounded-l-full px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            style={{ backgroundColor: "var(--accent)" }}
+            aria-label="Download PDF"
+          >
+            {isExporting === "pdf" ? (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            ) : (
+              <ArrowDownTrayIcon className="h-4 w-4" />
+            )}
+            Download PDF
+          </button>
+          <button
+            onClick={() => setIsOpen(!isOpen)}
+            disabled={isExporting !== null}
+            className="flex items-center rounded-r-full px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            style={{
+              backgroundColor: "var(--accent)",
+              borderLeft: "1px solid rgba(255,255,255,0.15)",
+            }}
+            aria-label="More export options"
+            aria-expanded={isOpen}
+            aria-haspopup="listbox"
+          >
+            <ChevronDownIcon
+              className={`h-3.5 w-3.5 text-white transition-transform ${
+                isOpen ? "rotate-180" : ""
+              }`}
+            />
+          </button>
+        </div>
+
+        {isOpen && (
+          <div
+            ref={dropdownRef}
+            role="listbox"
+            aria-label="Export format options"
+            className="glass-panel glass-strong glass-rim absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[18px] p-1.5"
+          >
+            {EXPORT_OPTIONS.map((option) => {
+              const Icon = FORMAT_ICONS[option.format];
+              return (
+                <button
+                  key={option.format}
+                  data-export-item
+                  role="option"
+                  aria-selected={option.format === "pdf"}
+                  onClick={() => openDownloadDialog(option.format)}
+                  disabled={isExporting !== null}
+                  className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
+                  style={{ color: "var(--fg)" }}
+                  onMouseEnter={(e) =>
+                    (e.currentTarget.style.backgroundColor =
+                      "var(--accent-light)")
+                  }
+                  onMouseLeave={(e) =>
+                    (e.currentTarget.style.backgroundColor = "transparent")
+                  }
+                >
+                  <Icon
+                    className="h-4 w-4 shrink-0"
+                    style={{ color: "var(--muted-subtle)" }}
+                  />
+                  <div className="flex flex-col">
+                    <span className="font-medium">{option.label}</span>
+                    <span
+                      className="text-xs"
+                      style={{ color: "var(--muted-subtle)" }}
+                    >
+                      {option.description}
+                    </span>
+                  </div>
+                  <span
+                    className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide"
+                    style={{
+                      backgroundColor: "var(--border)",
+                      color: "var(--muted-subtle)",
+                    }}
+                  >
+                    {option.extension}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
+        )}
+      </div>
+      {pendingFormat && pendingOption && (
+        <DownloadConfirmDialog
+          format={pendingFormat}
+          fileName={`${baseFileName}${pendingOption.extension}`}
+          isPreparing={pendingFormat === "pdf" && !pdfUrl}
+          isExporting={isExporting !== null}
+          onCancel={closeDownloadDialog}
+          onConfirm={() => {
+            void confirmDownload();
+          }}
         />
       )}
-    <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
-      <div className="flex items-center rounded-full shadow-[0_10px_22px_-10px_rgba(30,58,95,0.55)]">
-        <button
-          onClick={() => handleExport("pdf")}
-          disabled={isExporting !== null}
-          className="flex items-center gap-2 whitespace-nowrap rounded-l-full px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
-          style={{ backgroundColor: "var(--accent)" }}
-          aria-label="Download as PDF"
-        >
-          {isExporting === "pdf" ? (
-            <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-          ) : (
-            <ArrowDownTrayIcon className="h-4 w-4" />
-          )}
-          Download PDF
-        </button>
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          disabled={isExporting !== null}
-          className="flex items-center rounded-r-full px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
-          style={{
-            backgroundColor: "var(--accent)",
-            borderLeft: "1px solid rgba(255,255,255,0.15)",
-          }}
-          aria-label="More export options"
-          aria-expanded={isOpen}
-          aria-haspopup="listbox"
-        >
-          <ChevronDownIcon
-            className={`h-3.5 w-3.5 text-white transition-transform ${
-              isOpen ? "rotate-180" : ""
-            }`}
-          />
-        </button>
-      </div>
-
-      {isOpen && (
-        <div
-          ref={dropdownRef}
-          role="listbox"
-          aria-label="Export format options"
-          className="glass-panel glass-strong glass-rim absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[18px] p-1.5"
-        >
-          {EXPORT_OPTIONS.map((option) => {
-            const Icon = FORMAT_ICONS[option.format];
-            return (
-              <button
-                key={option.format}
-                data-export-item
-                role="option"
-                aria-selected={option.format === "pdf"}
-                onClick={() => handleExport(option.format)}
-                disabled={isExporting !== null}
-                className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
-                style={{ color: "var(--fg)" }}
-                onMouseEnter={(e) =>
-                  (e.currentTarget.style.backgroundColor = "var(--accent-light)")
-                }
-                onMouseLeave={(e) =>
-                  (e.currentTarget.style.backgroundColor = "transparent")
-                }
-              >
-                <Icon className="h-4 w-4 shrink-0" style={{ color: "var(--muted-subtle)" }} />
-                <div className="flex flex-col">
-                  <span className="font-medium">{option.label}</span>
-                  <span className="text-xs" style={{ color: "var(--muted-subtle)" }}>
-                    {option.description}
-                  </span>
-                </div>
-                <span
-                  className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide"
-                  style={{
-                    backgroundColor: "var(--border)",
-                    color: "var(--muted-subtle)",
-                  }}
-                >
-                  {option.extension}
-                </span>
-              </button>
-            );
-          })}
-        </div>
-      )}
-    </div>
-    </div>
+    </>
   );
 };
