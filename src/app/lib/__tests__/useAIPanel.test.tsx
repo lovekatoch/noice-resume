@@ -170,7 +170,7 @@ describe("useAIPanel", () => {
     expect(result.current.error).toBeTruthy();
   });
 
-  it("should call /api/enhance with correct payload", async () => {
+  it("should call the ai-enhance Worker with correct payload", async () => {
     const fetchMock = jest.fn().mockResolvedValue({
       ok: true,
       headers: new Map(Object.entries({ "content-type": "application/json" })),
@@ -186,7 +186,9 @@ describe("useAIPanel", () => {
     await act(async () => {
       await new Promise((r) => setTimeout(r, 0));
     });
-    expect(fetchMock).toHaveBeenCalledWith("/api/enhance", {
+    expect(fetchMock).toHaveBeenCalledWith(
+      "https://ai-enhance.lovekashyapkatoch.workers.dev",
+      {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -195,6 +197,7 @@ describe("useAIPanel", () => {
         stream: true,
       }),
       signal: expect.any(AbortSignal),
-    });
+      }
+    );
   });
 });

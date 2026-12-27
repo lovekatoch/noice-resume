@@ -15,7 +15,10 @@ const CACHE_STORAGE_KEY = "noiceresume_ai_cache";
 const COOLDOWN_SECONDS = 60;
 const REGENERATE_LIMIT = 3;
 
-const API_URL = "/api/enhance";
+// Worker direct URL (bypasses Next.js static export)
+// The Worker validates the Origin header and applies rate limiting, so no
+// shared-secret auth is needed in the browser bundle.
+const WORKER_URL = "https://ai-enhance.lovekashyapkatoch.workers.dev";
 
 export type AIErrorType = "network" | "rate_limit" | "server" | "content" | "unknown";
 
@@ -237,7 +240,7 @@ export const useAIPanel = ({
       abortControllerRef.current = controller;
 
       try {
-        const response = await fetch(API_URL, {
+        const response = await fetch(WORKER_URL, {
           method: "POST",
           headers: {
             "Content-Type": "application/json",

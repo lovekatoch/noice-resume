@@ -88,7 +88,7 @@ export const AIPanel = ({
   const regenerateDisabled = regenerateCount >= maxRegenerate || isLoading;
 
   return (
-    <div className="fixed inset-0 z-50">
+    <div className="fixed inset-0 z-[60]">
       <div
         className="absolute inset-0 transition-opacity duration-[350ms]"
         style={{
