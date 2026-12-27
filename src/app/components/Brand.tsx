@@ -60,6 +60,36 @@ export const BrandWordmark = ({ className = "", style }: BrandProps) => (
   </svg>
 );
 
+/**
+ * NR! lockup — N and R reuse the exact stamp-cut glyphs from the main
+ * wordmark, paired with a matching exclamation mark in the same style.
+ */
+export const BrandLogo = ({ className = "", style }: BrandProps) => (
+  <svg
+    xmlns="http://www.w3.org/2000/svg"
+    viewBox="0 0 248 104"
+    preserveAspectRatio="xMidYMid meet"
+    className={className}
+    style={style}
+    aria-hidden="true"
+    focusable="false"
+  >
+    <g fill="currentColor" fillRule="evenodd">
+      <g transform="matrix(1 0 0 1 1 1)">
+        <g transform="translate(0 0)">
+          <path d="M2 5L37 2L62 52L58 5L89 1L90 97L59 100L32 53L36 98L4 101Q6 44 2 5Z" />
+        </g>
+        <g transform="translate(96 0)">
+          <path d="M1 4Q43 1 59 4Q85 8 85 34Q85 53 68 59L94 93L57 101L39 66L35 66L36 98L4 100Z M34 26L34 47Q54 47 53 35Q53 24 34 26Z" />
+        </g>
+        <g transform="translate(195 0)">
+          <path d="M10 4Q29 1 48 5L45 65Q41 73 32 71Q22 73 16 68L7 64Q12 34 10 4Z M8 88Q8 76 26 77Q44 76 45 89Q45 102 27 101Q9 102 8 88Z" />
+        </g>
+      </g>
+    </g>
+  </svg>
+);
+
 /** Compact N stamp used for the favicon, app icons and small brand marks. */
 export const BrandMark = ({ className = "", style }: BrandProps) => (
   <svg

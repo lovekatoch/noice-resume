@@ -4,7 +4,7 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ImportButton } from "components/ImportButton";
-import { BrandMark, BrandWordmark } from "components/Brand";
+import { BrandLogo } from "components/Brand";
 import { TemplateCarousel } from "components/TemplateCarousel";
 import StructuredData from "components/StructuredData";
 import {
@@ -134,15 +134,14 @@ function Hero({ monthCount }: { monthCount: number }) {
   return (
     <section className="ambient-hero relative overflow-hidden px-6 pb-16 pt-12 md:pb-24 md:pt-16">
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        {/* Brand logo — compact N mark on mobile, full wordmark from sm up */}
+        {/* Brand logo — NR! stamp lockup */}
         <Link
           href="/"
           aria-label="NoiceResume home"
           className="mx-auto mb-8 flex w-fit items-center md:mb-10"
           style={{ color: "var(--fg)" }}
         >
-          <BrandMark className="h-7 w-auto sm:hidden" />
-          <BrandWordmark className="hidden h-6 w-auto sm:block md:h-7" />
+          <BrandLogo className="h-7 w-auto md:h-8" />
         </Link>
 
         {/* Eyebrow — a quiet glass capsule, first stop on the scan path */}
