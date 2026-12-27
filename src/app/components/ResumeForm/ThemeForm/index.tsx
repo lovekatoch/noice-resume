@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { BaseForm } from "components/ResumeForm/Form";
 import { InputGroupWrapper } from "components/ResumeForm/Form/InputGroup";
 import { THEME_COLORS } from "components/ResumeForm/ThemeForm/constants";
 import {
@@ -32,7 +31,17 @@ export const ThemeForm = () => {
   };
 
   return (
-    <BaseForm>
+    <section
+      className="w-full"
+      style={{
+        backgroundColor: "var(--surface)",
+        border: "1px solid var(--border)",
+        borderRadius: "var(--radius-lg)",
+        boxShadow: "var(--shadow-card)",
+        padding: "6px 10px",
+        marginBottom: 0,
+      }}
+    >
       <div className="flex flex-col gap-0">
         {/* Collapsible Header */}
         <button
@@ -45,10 +54,10 @@ export const ThemeForm = () => {
           aria-expanded={!collapsed}
         >
           <div className="flex items-center gap-2">
-            <Cog6ToothIcon className="h-5 w-5" style={{ color: "var(--muted)" }} aria-hidden="true" />
-            <h1 className="text-base font-semibold" style={{ color: "var(--fg)" }}>
+            <Cog6ToothIcon className="h-5 w-5" style={{ color: "var(--accent)" }} aria-hidden="true" />
+            <span className="text-[15px] font-semibold" style={{ color: "var(--fg)" }}>
               Resume Settings
-            </h1>
+            </span>
           </div>
           {collapsed ? (
             <ChevronDownIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
@@ -134,6 +143,6 @@ export const ThemeForm = () => {
           </div>
         )}
       </div>
-    </BaseForm>
+    </section>
   );
 };

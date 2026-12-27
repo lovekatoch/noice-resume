@@ -1,5 +1,5 @@
 import { useState, useEffect } from "react";
-import { LockClosedIcon } from "@heroicons/react/24/solid";
+import { ArrowUpTrayIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { parseResumeFromPdf } from "lib/parse-resume-from-pdf";
 import {
@@ -10,8 +10,6 @@ import { type ShowForm, initialSettings, setSettings } from "lib/redux/settingsS
 import { setResume } from "lib/redux/resumeSlice";
 import { useRouter } from "next/navigation";
 import { useDispatch } from "react-redux";
-import addPdfSrc from "public/assets/add-pdf.svg";
-import Image from "next/image";
 import { cx } from "lib/cx";
 import { deepClone } from "lib/deep-clone";
 
@@ -117,9 +115,11 @@ export const ResumeDropzone = ({
   return (
     <div
       className={cx(
-        "flex justify-center rounded-md border-2 border-dashed border-gray-300 px-6 ",
-        isHoveredOnDropzone && "border-sky-400",
-        playgroundView ? "pb-6 pt-4" : "py-12",
+        "flex justify-center rounded-2xl border-2 border-dashed px-6 transition-colors",
+        isHoveredOnDropzone
+          ? "border-[color:var(--accent)] bg-[var(--accent-light)]"
+          : "border-[color:var(--border-strong)] bg-[var(--canvas-soft)]",
+        playgroundView ? "py-4" : "py-10 md:py-12",
         className
       )}
       onDragOver={(event) => {
@@ -129,61 +129,55 @@ export const ResumeDropzone = ({
       onDragLeave={() => setIsHoveredOnDropzone(false)}
       onDrop={onDrop}
     >
-      <div
-        className={cx(
-          "text-center",
-          playgroundView ? "space-y-2" : "space-y-3"
-        )}
-      >
-        {!playgroundView && (
-          <Image
-            src={addPdfSrc}
-            className="mx-auto h-14 w-14"
-            alt="Add pdf"
-            aria-hidden="true"
-            priority
-          />
-        )}
+      <div className="text-center">
         {!hasFile ? (
           <>
+            {!playgroundView && (
+              <div
+                className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
+                style={{ backgroundColor: "var(--accent-light)", color: "var(--accent)" }}
+              >
+                <ArrowUpTrayIcon className="h-6 w-6" aria-hidden="true" />
+              </div>
+            )}
             <p
               className={cx(
-                "pt-3 text-gray-700",
-                !playgroundView && "text-lg font-semibold"
+                "text-pretty font-semibold",
+                playgroundView ? "text-sm" : "text-lg"
               )}
+              style={{ color: "var(--fg)" }}
             >
-              Browse a pdf file or drop it here
+              Drop your PDF here, or browse
             </p>
-            <p className="flex text-sm text-gray-500">
-              <LockClosedIcon className="mr-1 mt-1 h-3 w-3 text-gray-400" />
-              File data is used locally and never leaves your browser
-            </p>
-          </>
-        ) : (
-          <div className="flex items-center justify-center gap-3 pt-3">
-            <div className="pl-7 font-semibold text-gray-900">
-              {file.name} - {getFileSizeString(file.size)}
-            </div>
-            <button
-              type="button"
-              className="outline-theme-blue rounded-md p-1 text-gray-400 hover:bg-gray-100 hover:text-gray-500"
-              aria-label="Remove file"
-              onClick={onRemove}
+            <p
+              className="mt-2 flex items-center justify-center gap-1.5 text-[13px]"
+              style={{ color: "var(--muted)" }}
             >
-              <XMarkIcon className="h-6 w-6" aria-hidden="true" />
-            </button>
-          </div>
-        )}
-        <div className="pt-4">
-          {!hasFile ? (
-            <>
+              <LockClosedIcon className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+              Your file is processed locally and never leaves this browser
+            </p>
+            <div className={playgroundView ? "mt-3" : "mt-6"}>
               <label
                 className={cx(
-                  "within-outline-theme-purple cursor-pointer rounded-full px-6 pb-2.5 pt-2 font-semibold",
-                  playgroundView ? "border" : "bg-primary"
+                  "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2",
+                  playgroundView
+                    ? "border px-4 py-2"
+                    : "px-6 py-3 text-white hover:opacity-90 active:scale-[0.98]"
                 )}
+                style={
+                  playgroundView
+                    ? {
+                        borderColor: "var(--border-strong)",
+                        backgroundColor: "var(--surface)",
+                        color: "var(--accent)",
+                      }
+                    : {
+                        backgroundColor: "var(--accent)",
+                        boxShadow: "rgba(30,58,95,0.3) 0px 8px 24px -4px",
+                      }
+                }
               >
-                Browse file
+                Browse PDF
                 <input
                   type="file"
                   className="sr-only"
@@ -192,28 +186,52 @@ export const ResumeDropzone = ({
                 />
               </label>
               {hasNonPdfFile && (
-                <p className="mt-6 text-red-400">Only pdf file is supported</p>
+                <p role="alert" className="mt-3 text-sm" style={{ color: "var(--error)" }}>
+                  Only PDF files are supported. Try again with a .pdf file.
+                </p>
               )}
-            </>
-          ) : (
-            <>
-              {!playgroundView && (
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex flex-col items-center justify-center gap-2 sm:flex-row sm:gap-3">
+              <p className="max-w-full break-all text-base font-semibold" style={{ color: "var(--fg)" }}>
+                {file.name}{" "}
+                <span className="font-normal" style={{ color: "var(--muted)" }}>
+                  · {getFileSizeString(file.size)}
+                </span>
+              </p>
+              <button
+                type="button"
+                className="rounded-full p-1.5 transition-colors hover:bg-[var(--canvas)]"
+                style={{ color: "var(--muted)" }}
+                aria-label="Remove file"
+                onClick={onRemove}
+              >
+                <XMarkIcon className="h-5 w-5" aria-hidden="true" />
+              </button>
+            </div>
+            {!playgroundView && (
+              <div className="mt-5">
                 <button
                   type="button"
-                  className="btn-primary"
+                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-cta transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]"
                   onClick={onImportClick}
                   aria-label="Import and continue"
                 >
                   Import and Continue <span aria-hidden="true">→</span>
                 </button>
-              )}
-              <p className={cx(" text-gray-500", !playgroundView && "mt-6")}>
-                Note: {!playgroundView ? "Import" : "Parser"} works best on
-                single column resume
-              </p>
-            </>
-          )}
-        </div>
+              </div>
+            )}
+            <p
+              className={cx("text-[13px]", !playgroundView && "mt-4")}
+              style={{ color: "var(--muted)" }}
+            >
+              Note: {!playgroundView ? "Import" : "Parser"} works best on
+              single-column resumes.
+            </p>
+          </>
+        )}
       </div>
     </div>
   );

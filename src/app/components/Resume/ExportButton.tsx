@@ -8,10 +8,8 @@ import {
   CodeBracketIcon,
 } from "@heroicons/react/24/outline";
 import { useSound } from "lib/sound/provider";
-import { captureReferralToken, notifyReferralCompleted } from "lib/referral";
 import { captureDownload, captureShareUrlGenerated, captureShareEvent } from "lib/analytics";
 import { PostDownloadShare } from "components/PostDownloadShare";
-import { ReferralDashboard } from "components/ReferralDashboard";
 import type { Resume } from "lib/redux/types";
 import type { Settings } from "lib/redux/settingsSlice";
 import type { ExportFormat } from "lib/export-formats";
@@ -53,7 +51,6 @@ export const ExportButton = ({
   const [isExporting, setIsExporting] = useState<ExportFormat | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [showReferralDashboard, setShowReferralDashboard] = useState(false);
   const [shareId, setShareId] = useState<string | null>(null);
   const shareIdRef = useRef<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
@@ -177,10 +174,6 @@ export const ExportButton = ({
 
         captureDownload({ template, fileName: baseFileName, fileType: format });
         captureShareEvent("share_flow_downloaded", { share_id: shareIdRef.current, download_after_share: true });
-        const refToken = captureReferralToken();
-        if (refToken) {
-          void notifyReferralCompleted(refToken);
-        }
         void play("hero.complete");
         onMilestone?.();
       } catch (err) {
@@ -229,14 +222,6 @@ export const ExportButton = ({
           headline={resume.workExperiences?.[0]?.jobTitle || undefined}
           onDownload={handleShareDownload}
           downloadLabel="Download resume"
-          onReferralDashboard={() => setShowReferralDashboard(true)}
-        />
-      )}
-      {showReferralDashboard && (
-        <ReferralDashboard
-          onClose={() => setShowReferralDashboard(false)}
-          shareUrl={shareUrl || undefined}
-          profileName={resume.profile.name || undefined}
         />
       )}
     <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
@@ -244,7 +229,7 @@ export const ExportButton = ({
         <button
           onClick={() => handleExport("pdf")}
           disabled={isExporting !== null}
-          className="flex items-center gap-2 rounded-l-md px-5 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-60"
+          className="flex items-center gap-2 whitespace-nowrap rounded-l-md px-5 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-60"
           style={{ backgroundColor: "var(--accent)" }}
           aria-label="Download as PDF"
         >

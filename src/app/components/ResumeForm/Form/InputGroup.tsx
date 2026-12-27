@@ -28,8 +28,10 @@ export const InputGroupWrapper = ({
   children?: React.ReactNode;
   action?: React.ReactNode;
 }) => (
-  <label className={`text-base font-medium ${className}`}
-    style={{ color: "var(--muted)" }}>
+  <label
+    className={`flex flex-col gap-1.5 text-[13px] font-semibold leading-none ${className}`}
+    style={{ color: "var(--body)" }}
+  >
     <span className="inline-flex items-center gap-2">
       {label}
       {action}
@@ -39,7 +41,7 @@ export const InputGroupWrapper = ({
 );
 
 export const INPUT_CLASS_NAME =
-  "mt-1 px-3 py-2 rounded-md border outline-none font-normal text-base w-full";
+  "px-3 py-2 rounded-md border outline-none font-normal text-base w-full";
 
 export const INPUT_STYLE: React.CSSProperties = {
   backgroundColor: "var(--surface)",

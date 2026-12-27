@@ -135,7 +135,7 @@ export const Form = ({
         onClick={() => setShowForm(!showForm)}
       >
         <div className="flex grow cursor-pointer items-center gap-2 min-w-0">
-          <Icon className="h-5 w-5 shrink-0" style={{ color: "var(--muted)" }} aria-hidden="true" />
+          <Icon className="h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
           <input
             type="text"
             className="block w-full cursor-pointer border-b border-transparent text-base font-semibold outline-none"
@@ -181,10 +181,10 @@ export const Form = ({
               dispatch(addSectionInForm({ form }));
               void play("interaction.tap");
             }}
-            className="w-full py-2 text-sm font-medium rounded-md transition-colors"
+            className="w-full rounded-md border border-dashed py-2 text-sm font-medium transition-colors hover:bg-[var(--accent-light)]"
             style={{
-              border: "1.5px dashed var(--border)",
-              color: "var(--muted)",
+              borderColor: "var(--border-strong)",
+              color: "var(--accent)",
             }}
           >
             <PlusSmallIcon

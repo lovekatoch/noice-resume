@@ -22,7 +22,7 @@ export default function ImportResume() {
   }, []);
 
   return (
-    <main>
+    <main className="px-6 py-14 md:py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <StructuredData
         schemas={[
           breadcrumbSchema([
@@ -31,17 +31,39 @@ export default function ImportResume() {
           ]),
         ]}
       />
-      <div className="mx-auto mt-14 max-w-3xl rounded-lg border border-[var(--notion-border)] px-10 py-10 text-center"
-        style={{ backgroundColor: "var(--surface)" }}>
+
+      <header className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
+        <p
+          className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
+          style={{ color: "var(--accent)" }}
+        >
+          Import
+        </p>
+        <h1
+          className="text-balance font-display text-[clamp(2rem,5vw,2.75rem)] font-light leading-[1.1] tracking-[-0.02em]"
+          style={{ color: "var(--fg)" }}
+        >
+          Import your existing resume
+        </h1>
+        <p
+          className="text-pretty mx-auto mt-3 max-w-lg text-base leading-relaxed"
+          style={{ color: "var(--body)" }}
+        >
+          Upload a PDF and we&rsquo;ll turn it into an editable resume in
+          seconds. Your file never leaves this browser.
+        </p>
+      </header>
+
+      <div
+        className="mx-auto max-w-2xl rounded-2xl border p-6 shadow-card md:p-10"
+        style={{
+          backgroundColor: "var(--surface)",
+          borderColor: "var(--border)",
+        }}
+      >
         {!hasUsedAppBefore ? (
           <>
-            <h1 className="text-lg font-semibold" style={{ color: "var(--fg)" }}>
-              Import data from an existing resume
-            </h1>
-            <ResumeDropzone
-              onFileUrlChange={onFileUrlChange}
-              className="mt-5"
-            />
+            <ResumeDropzone onFileUrlChange={onFileUrlChange} />
             {!hasAddedResume && (
               <>
                 <OrDivider />
@@ -57,19 +79,20 @@ export default function ImportResume() {
             {!hasAddedResume && (
               <>
                 <SectionWithHeadingAndCreateButton
-                  heading="You have data saved in browser from prior session"
+                  heading="You have data saved in this browser from a prior session"
                   buttonText="Continue where I left off"
+                  variant="primary"
                 />
                 <OrDivider />
+                <p
+                  className="mb-4 text-center text-[15px] font-medium"
+                  style={{ color: "var(--body)" }}
+                >
+                  Replace it with a new resume
+                </p>
               </>
             )}
-            <h1 className="font-semibold" style={{ color: "var(--fg)" }}>
-              Override data with a new resume
-            </h1>
-            <ResumeDropzone
-              onFileUrlChange={onFileUrlChange}
-              className="mt-5"
-            />
+            <ResumeDropzone onFileUrlChange={onFileUrlChange} />
           </>
         )}
       </div>
@@ -78,36 +101,62 @@ export default function ImportResume() {
 }
 
 const OrDivider = () => (
-  <div className="mx-[-2.5rem] flex items-center pb-6 pt-8" aria-hidden="true">
-    <div className="flex-grow border-t border-[var(--notion-border)]" />
-    <span className="mx-2 mt-[-2px] flex-shrink text-lg" style={{ color: "var(--muted-subtle)" }}>or</span>
-    <div className="flex-grow border-t border-[var(--notion-border)]" />
+  <div className="my-8 flex items-center gap-4" aria-hidden="true">
+    <div className="h-px flex-1" style={{ backgroundColor: "var(--border)" }} />
+    <span
+      className="text-xs font-semibold uppercase tracking-[0.08em]"
+      style={{ color: "var(--muted)" }}
+    >
+      or
+    </span>
+    <div className="h-px flex-1" style={{ backgroundColor: "var(--border)" }} />
   </div>
 );
 
 const SectionWithHeadingAndCreateButton = ({
   heading,
   buttonText,
+  variant = "secondary",
 }: {
   heading: string;
   buttonText: string;
+  variant?: "primary" | "secondary";
 }) => {
   const eventName =
     buttonText === "Create from scratch"
       ? "start_from_scratch"
       : "continue_session";
+  const isPrimary = variant === "primary";
   return (
-    <>
-      <p className="font-semibold" style={{ color: "var(--fg)" }}>{heading}</p>
-      <div className="mt-5">
+    <div className="text-center">
+      <p
+        className="text-pretty text-[15px] font-medium"
+        style={{ color: "var(--body)" }}
+      >
+        {heading}
+      </p>
+      <div className="mt-4">
         <Link
           href="/resume-builder"
           onClick={() => captureImportEvent(eventName)}
-          className="outline-theme-blue rounded-full bg-[var(--notion-blue)] px-6 pb-2 pt-1.5 text-base font-semibold text-white"
+          className={
+            isPrimary
+              ? "inline-flex items-center justify-center rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-cta transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+              : "inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-semibold transition-colors hover:bg-[var(--accent-light)]"
+          }
+          style={
+            isPrimary
+              ? undefined
+              : {
+                  borderColor: "var(--border-strong)",
+                  color: "var(--accent)",
+                  backgroundColor: "var(--surface)",
+                }
+          }
         >
           {buttonText}
         </Link>
       </div>
-    </>
+    </div>
   );
 };

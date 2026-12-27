@@ -10,9 +10,10 @@ import type { ShowForm } from "lib/redux/settingsSlice";
 
 type Props = {
   compact?: boolean;
+  className?: string;
 };
 
-export const ImportButton = ({ compact }: Props) => {
+export const ImportButton = ({ compact, className = "" }: Props) => {
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -77,9 +78,9 @@ export const ImportButton = ({ compact }: Props) => {
         type="button"
         onClick={handleClick}
         disabled={isLoading}
-        className={`inline-flex items-center gap-2 rounded-full border border-[var(--accent)]/25 font-medium text-[var(--accent)] transition-all hover:border-[var(--accent)]/40 ${
-          compact ? "px-3 py-1.5 text-xs" : "px-7 py-3 text-sm md:text-base"
-        }`}
+        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent)]/25 font-medium text-[var(--accent)] transition-all hover:border-[var(--accent)]/50 hover:bg-[var(--accent-light)] ${
+          compact ? "px-3 py-1.5 text-xs" : "px-6 py-3 text-sm md:px-7 md:py-3.5 md:text-base"
+        } ${className}`}
         style={{ backgroundColor: "var(--surface)" }}
         aria-label={isLoading ? "Importing PDF" : "Import PDF"}
       >
@@ -115,7 +116,7 @@ export const ImportButton = ({ compact }: Props) => {
         )}
       </button>
       {error && (
-        <p className="text-xs text-red-500">{error}</p>
+        <p role="alert" className="text-xs" style={{ color: "var(--error)" }}>{error}</p>
       )}
     </>
   );

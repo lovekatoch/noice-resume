@@ -6,17 +6,16 @@ import { ResumeForm } from "components/ResumeForm";
 import { Resume } from "components/Resume";
 import { FloatingDownloadButton } from "components/Resume/FloatingDownloadButton";
 import { CelebrationOverlay } from "components/CelebrationOverlay";
-import { ReferralLandingBadge } from "components/ReferralLandingBadge";
 import { changeSettings, changeShowForm } from "lib/redux/settingsSlice";
-import { setResume } from "lib/redux/resumeSlice";
+import { setResume, initialResumeState } from "lib/redux/resumeSlice";
+import { initialSettings } from "lib/redux/settingsSlice";
 import { END_HOME_RESUME } from "home/constants";
-import { captureReferralToken, notifyReferralCompleted } from "lib/referral";
-import { captureBuilderSession, captureReferralConversion, captureTemplateSelected, captureFirstRunPreFill, captureQuickStartSelected, captureOnboardingHintDismissed, captureSectionAutoShown } from "lib/analytics";
+import { captureBuilderSession, captureTemplateSelected, captureFirstRunPreFill, captureQuickStartSelected, captureOnboardingHintDismissed, captureSectionAutoShown } from "lib/analytics";
 import StructuredData from "components/StructuredData";
 import { breadcrumbSchema, howToSchema, SITE_URL } from "lib/structured-data";
 
 export default function Create() {
-  const [mobileTab, setMobileTab] = useState<"form" | "preview">("form");
+  const [mobileTab, setMobileTab] = useState<"form" | "preview">("preview");
   const [isMobile, setIsMobile] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -42,14 +41,6 @@ export default function Create() {
     check();
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
-  }, []);
-
-  useEffect(() => {
-    const token = captureReferralToken();
-    if (token) {
-      captureReferralConversion();
-      notifyReferralCompleted(token);
-    }
   }, []);
 
   useEffect(() => {
@@ -136,12 +127,13 @@ export default function Create() {
         >
           <button
             onClick={() => setMobileTab("form")}
-            className="flex-1 py-3 text-sm font-semibold text-center transition-colors relative"
+            aria-pressed={mobileTab === "form"}
+            className="relative flex-1 py-3 text-center text-sm font-semibold transition-colors"
             style={{
               color: mobileTab === "form" ? "var(--accent)" : "var(--muted)",
             }}
           >
-            Form
+            Edit Details
             {mobileTab === "form" && (
               <div
                 className="absolute bottom-0 left-4 right-4 h-0.5 rounded-full"
@@ -151,7 +143,8 @@ export default function Create() {
           </button>
           <button
             onClick={() => setMobileTab("preview")}
-            className="flex-1 py-3 text-sm font-semibold text-center transition-colors relative"
+            aria-pressed={mobileTab === "preview"}
+            className="relative flex-1 py-3 text-center text-sm font-semibold transition-colors"
             style={{
               color: mobileTab === "preview" ? "var(--accent)" : "var(--muted)",
             }}
@@ -184,23 +177,39 @@ export default function Create() {
             <p className="font-medium" style={{ color: "var(--fg)" }}>
               Get started in seconds
             </p>
-            <p className="text-xs mt-0.5" style={{ color: "var(--muted)" }}>
+            <p className="text-[13px] mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
               We&rsquo;ve filled in sample content so you can preview the format. Edit any field or download as-is.
             </p>
           </div>
-          <button
-            onClick={() => {
-              setShowOnboarding(false);
-              captureOnboardingHintDismissed();
-            }}
-            className="shrink-0 rounded-full p-1 transition-opacity hover:opacity-60"
-            style={{ color: "var(--muted-subtle)" }}
-            aria-label="Dismiss"
-          >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-              <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
+          <div className="flex items-center gap-2">
+            <button
+              onClick={() => {
+                localStorage.setItem("open-resume-state", JSON.stringify({
+                  resume: structuredClone(initialResumeState),
+                  settings: initialSettings,
+                }));
+                window.location.reload();
+              }}
+              className="shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-all hover:opacity-70"
+              style={{ color: "var(--error, #DC2626)", border: "1px solid rgba(220,38,38,0.2)" }}
+              aria-label="Clear all fields"
+            >
+              Clear All
+            </button>
+            <button
+              onClick={() => {
+                setShowOnboarding(false);
+                captureOnboardingHintDismissed();
+              }}
+              className="shrink-0 rounded-full p-1 transition-opacity hover:opacity-60"
+              style={{ color: "var(--muted-subtle)" }}
+              aria-label="Dismiss"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <line x1="18" y1="6" x2="6" y2="18" /><line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
         </div>
       )}
 
@@ -222,9 +231,6 @@ export default function Create() {
             display: isMobile && mobileTab !== "preview" ? "none" : undefined,
           }}
         >
-          <div className="flex items-center justify-end px-4 pt-2 pb-0">
-            <ReferralLandingBadge />
-          </div>
           <Resume onMilestone={handleMilestone} />
         </div>
       </div>

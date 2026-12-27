@@ -1,21 +1,24 @@
 "use client";
 import { usePDF } from "@react-pdf/renderer";
-import { useMemo, useState, useCallback, useEffect } from "react";
+import { useMemo, useState, useCallback, useEffect, useRef } from "react";
 import dynamic from "next/dynamic";
-import { XMarkIcon, ShareIcon } from "@heroicons/react/24/outline";
+import { EllipsisHorizontalIcon, TrashIcon, ArrowUpTrayIcon, ArrowDownTrayIcon } from "@heroicons/react/24/outline";
 import { useAppSelector } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings } from "lib/redux/settingsSlice";
 import { ResumePDF } from "components/Resume/ResumePDF";
-import { PostDownloadShare } from "components/PostDownloadShare";
-import { ReferralDashboard } from "components/ReferralDashboard";
-import { captureReferralToken, notifyReferralCompleted } from "lib/referral";
 import {
   capturePdfGenerationStarted,
   captureDownload,
-  captureShareUrlGenerated,
-  captureShareEvent,
 } from "lib/analytics";
+import { parseResumeFromPdf } from "lib/parse-resume-from-pdf";
+import { saveStateToLocalStorage } from "lib/redux/local-storage";
+import { initialSettings } from "lib/redux/settingsSlice";
+import { deepClone } from "lib/deep-clone";
+import { useDispatch } from "react-redux";
+import { setResume, initialResumeState } from "lib/redux/resumeSlice";
+import { changeSettings } from "lib/redux/settingsSlice";
+import type { ShowForm } from "lib/redux/settingsSlice";
 
 function getResumeBaseName(name: string): string {
   if (!name || name.trim() === "") {
@@ -25,21 +28,26 @@ function getResumeBaseName(name: string): string {
   return `${normalized}_Resume_${new Date().getFullYear()}`;
 }
 
-const SHARE_WORKER_URL = process.env.NEXT_PUBLIC_RESUME_SHARE_WORKER_URL || "";
-
 function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
   const resume = useAppSelector(selectResume);
   const settings = useAppSelector(selectSettings);
-  const [shareUrl, setShareUrl] = useState<string | null>(null);
-  const [showShareModal, setShowShareModal] = useState(false);
-  const [showReferralDashboard, setShowReferralDashboard] = useState(false);
-  const [shareId, setShareId] = useState<string | null>(null);
-  const [showGlow, setShowGlow] = useState(false);
+  const dispatch = useDispatch();
+  const [isOpen, setIsOpen] = useState(false);
+  const [isLoading, setIsLoading] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => setShowGlow(true), 1500);
-    return () => clearTimeout(timer);
-  }, []);
+    const handleClick = (e: MouseEvent) => {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+    if (isOpen) {
+      document.addEventListener("mousedown", handleClick);
+    }
+    return () => document.removeEventListener("mousedown", handleClick);
+  }, [isOpen]);
 
   const pdfDocument = useMemo(
     () => <ResumePDF resume={resume} settings={settings} isPDF={true} />,
@@ -67,49 +75,6 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
     }
   }, [instance.loading, instance.error, template, sectionCount]);
 
-  const createShareLink = useCallback(async () => {
-    if (!SHARE_WORKER_URL) {
-      setShareUrl("https://noiceresume.pages.dev");
-      return;
-    }
-    try {
-      const payload = {
-        resume: {
-          profile: resume.profile,
-          workExperiences: resume.workExperiences,
-          educations: resume.educations,
-          projects: resume.projects,
-          skills: resume.skills,
-          custom: resume.custom,
-        },
-        settings: {
-          themeColor: settings.themeColor,
-          fontFamily: settings.fontFamily,
-          fontSize: settings.fontSize,
-          documentSize: settings.documentSize,
-          template: settings.template,
-        },
-      };
-      const resp = await fetch(`${SHARE_WORKER_URL}/share`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
-      });
-      if (resp.ok) {
-        const data = await resp.json();
-        const url = `${SHARE_WORKER_URL}/${data.id}`;
-        setShareUrl(url);
-        setShareId(data.id);
-        captureShareUrlGenerated({ url });
-        captureShareEvent("share_link_created", { share_id: data.id });
-      } else {
-        setShareUrl("https://noiceresume.pages.dev");
-      }
-    } catch {
-      setShareUrl("https://noiceresume.pages.dev");
-    }
-  }, [resume, settings]);
-
   const triggerDownload = useCallback(() => {
     if (instance.url) {
       captureDownload({
@@ -117,65 +82,145 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         fileName: baseFileName,
         fileType: "pdf",
       });
-      captureShareEvent("share_flow_downloaded", {
-        share_id: shareId,
-        download_after_share: true,
-      });
       const link = document.createElement("a");
       link.href = instance.url;
       link.download = `${baseFileName}.pdf`;
       link.click();
       onMilestone?.();
     }
-  }, [instance.url, template, baseFileName, shareId, onMilestone]);
+    setIsOpen(false);
+  }, [instance.url, template, baseFileName, onMilestone]);
 
-  const handleFabClick = useCallback(async () => {
-    if (showShareModal) {
-      setShowShareModal(false);
-      return;
+  const handleClearAll = useCallback(() => {
+    localStorage.setItem("open-resume-state", JSON.stringify({
+      resume: structuredClone(initialResumeState),
+      settings: initialSettings,
+    }));
+    setIsOpen(false);
+    window.location.reload();
+  }, []);
+
+  const handleImportPdf = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setIsLoading(true);
+    try {
+      const fileUrl = URL.createObjectURL(file);
+      const result = await parseResumeFromPdf(fileUrl);
+
+      if (!result.success) {
+        throw new Error(result.error || "Failed to parse PDF");
+      }
+
+      const { resume: parsedResume } = result;
+      const parsedSettings = deepClone(initialSettings);
+
+      const sections = Object.keys(parsedSettings.formToShow) as ShowForm[];
+      const sectionToFormToShow: Record<ShowForm, boolean> = {
+        workExperiences: parsedResume.workExperiences.length > 0,
+        educations: parsedResume.educations.length > 0,
+        projects: parsedResume.projects.length > 0,
+        skills: parsedResume.skills.descriptions.length > 0,
+        custom: parsedResume.custom.descriptions.length > 0,
+      };
+
+      for (const section of sections) {
+        parsedSettings.formToShow[section] = sectionToFormToShow[section];
+      }
+
+      saveStateToLocalStorage({ resume: parsedResume, settings: parsedSettings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
+      URL.revokeObjectURL(fileUrl);
+      setIsOpen(false);
+      window.location.href = "/resume-builder";
+    } catch (err) {
+      console.error("Failed to parse PDF:", err);
+    } finally {
+      setIsLoading(false);
+      if (e.target) e.target.value = "";
     }
-    if (!shareUrl) {
-      await createShareLink();
-    }
-    setShowShareModal(true);
-  }, [showShareModal, shareUrl, createShareLink]);
+  }, []);
+
+  const menuItems = [
+    {
+      icon: TrashIcon,
+      label: "Clear All",
+      onClick: handleClearAll,
+      disabled: false,
+    },
+    {
+      icon: ArrowUpTrayIcon,
+      label: isLoading ? "Importing..." : "Import PDF",
+      onClick: () => fileInputRef.current?.click(),
+      disabled: isLoading,
+    },
+    {
+      icon: ArrowDownTrayIcon,
+      label: "Download",
+      onClick: triggerDownload,
+      disabled: !instance.url,
+    },
+  ];
 
   return (
     <>
-      {showShareModal && (
-        <PostDownloadShare
-          onClose={() => setShowShareModal(false)}
-          shareUrl={shareUrl || undefined}
-          shareId={shareId || undefined}
-          profileName={resume.profile.name || undefined}
-          headline={resume.workExperiences?.[0]?.jobTitle || undefined}
-          onDownload={triggerDownload}
-          downloadLabel={instance.url ? `Download ${baseFileName}.pdf` : "Generating PDF..."}
-          onReferralDashboard={() => setShowReferralDashboard(true)}
-        />
-      )}
-      {showReferralDashboard && (
-        <ReferralDashboard
-          onClose={() => setShowReferralDashboard(false)}
-          shareUrl={shareUrl || undefined}
-          profileName={resume.profile.name || undefined}
-        />
-      )}
-      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2">
+      <input
+        ref={fileInputRef}
+        type="file"
+        accept=".pdf"
+        onChange={handleImportPdf}
+        className="sr-only"
+      />
+      <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2" ref={menuRef}>
+        {isOpen && (
+          <div
+            className="overflow-hidden rounded-xl border shadow-lg"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+              boxShadow: "var(--shadow-lifted)",
+            }}
+          >
+            {menuItems.map((item, idx) => {
+              const Icon = item.icon;
+              const isFirst = idx === 0;
+              const isLast = idx === menuItems.length - 1;
+              return (
+                <button
+                  key={item.label}
+                  onClick={item.onClick}
+                  disabled={item.disabled}
+                  className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
+                    isFirst ? "rounded-t-xl" : ""
+                  } ${isLast ? "rounded-b-xl" : ""}`}
+                  style={{
+                    color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
+                    backgroundColor: "transparent",
+                  }}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--accent-light)")}
+                  onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
+                >
+                  <Icon className="h-4 w-4 shrink-0" />
+                  <span className="font-medium whitespace-nowrap">{item.label}</span>
+                </button>
+              );
+            })}
+          </div>
+        )}
         <button
-          onClick={handleFabClick}
-          className={`flex h-12 w-12 items-center justify-center rounded-full text-white transition-all hover:scale-110 active:scale-95 ${showGlow ? "animate-fab-glow" : "animate-fab-entrance"}`}
+          onClick={() => setIsOpen(!isOpen)}
+          className="animate-fab-entrance flex h-11 w-11 items-center justify-center rounded-full border transition-transform hover:scale-105 active:scale-95"
           style={{
-            backgroundColor: "var(--accent)",
-            boxShadow: showGlow ? undefined : "rgba(30,58,95,0.4) 0px 4px 20px",
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border-strong)",
+            color: "var(--fg)",
+            boxShadow: "var(--shadow-lifted)",
           }}
-          aria-label="Share & download resume"
+          aria-label="More actions"
+          aria-expanded={isOpen}
+          aria-haspopup="menu"
         >
-          {showShareModal ? (
-            <XMarkIcon className="h-5 w-5" />
-          ) : (
-            <ShareIcon className="h-5 w-5" />
-          )}
+          <EllipsisHorizontalIcon className="h-5 w-5" />
         </button>
       </div>
     </>

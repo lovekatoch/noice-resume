@@ -15,7 +15,7 @@ import type { Settings } from "lib/redux/settingsSlice";
 const TEMPLATES = [
   { id: "executive-simple", name: "Classic" },
   { id: "sb2nov-modern", name: "Modern" },
-  { id: "stackoverflow", name: "StackOverflow" },
+  { id: "stackoverflow", name: "Compact" },
 ];
 
 const ResumeControlBar = ({
@@ -60,7 +60,7 @@ const ResumeControlBar = ({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2"
+      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5"
       style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--fg)" }}
     >
       {/* Zoom Slider */}
@@ -78,8 +78,9 @@ const ResumeControlBar = ({
           max="150"
           value={zoomLevel}
           onChange={handleZoomSliderChange}
-          className="h-1 w-24 cursor-pointer appearance-none rounded-full"
+          className="h-1 w-20 cursor-pointer appearance-none rounded-full sm:w-24"
           style={{ backgroundColor: "var(--border)", accentColor: "var(--accent)" }}
+          aria-label="Zoom level"
         />
         <MagnifyingGlassPlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
         <span className="min-w-[2.5rem] text-sm font-medium" style={{ color: "var(--fg)" }}>
@@ -96,7 +97,7 @@ const ResumeControlBar = ({
             onTemplateChange(e.target.value);
             void play("overlay.open");
           }}
-          className="rounded-md border px-3 py-1.5 text-sm font-medium outline-none transition-colors hover:border-[var(--accent)] cursor-pointer"
+          className="h-10 cursor-pointer rounded-md border px-3 text-sm font-medium outline-none transition-colors hover:border-[var(--accent)]"
           style={{
             backgroundColor: "var(--surface)",
             borderColor: "var(--border)",
