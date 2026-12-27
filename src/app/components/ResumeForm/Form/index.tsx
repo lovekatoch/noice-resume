@@ -52,10 +52,10 @@ export const BaseForm = ({
     className={`flex w-full flex-col gap-3 border ${className}`}
     style={{
       backgroundColor: "var(--surface)",
-      borderColor: "var(--border)",
-      borderRadius: "var(--radius-lg)",
-      boxShadow: "var(--shadow-card)",
-      padding: "16px",
+      borderColor: "rgba(15,23,42,0.06)",
+      borderRadius: 18,
+      boxShadow: "0 1px 2px rgba(15,23,42,0.04), 0 12px 30px -18px rgba(15,23,42,0.18)",
+      padding: "18px",
       marginBottom: "12px",
     }}
   >
@@ -181,7 +181,7 @@ export const Form = ({
               dispatch(addSectionInForm({ form }));
               void play("interaction.tap");
             }}
-            className="w-full rounded-md border border-dashed py-2 text-sm font-medium transition-colors hover:bg-[var(--accent-light)]"
+            className="w-full rounded-[12px] border border-dashed py-2.5 text-sm font-medium transition-colors hover:bg-[var(--accent-light)]"
             style={{
               borderColor: "var(--border-strong)",
               color: "var(--accent)",

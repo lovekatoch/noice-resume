@@ -63,7 +63,7 @@ export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
   return (
     <>
       <NonEnglishFontsCSSLazyLoader />
-      <div id="resume-preview" className="relative flex h-full w-full flex-col bg-[var(--canvas)]">
+      <div id="resume-preview" className="relative flex h-full w-full flex-col bg-transparent">
         <ResumeControlBarCSR
           document={document}
           baseFileName={getResumeBaseName(resume.profile.name)}
@@ -78,7 +78,7 @@ export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
         />
         <ThemeForm />
         <SocialProofBar />
-        <section className="flex-1 overflow-y-auto p-2 pb-4 scroll-mt-16 md:p-4 md:pb-4">
+        <section className="relative flex-1 overflow-y-auto px-3 pb-5 pt-3 scroll-mt-16 md:px-5 md:pb-5 md:pt-4">
           <div className="flex justify-center">
             <ResumeIframeCSR
               documentSize={settings.documentSize}

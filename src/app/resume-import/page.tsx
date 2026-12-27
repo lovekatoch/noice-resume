@@ -22,7 +22,7 @@ export default function ImportResume() {
   }, []);
 
   return (
-    <main className="px-6 py-14 md:py-20" style={{ backgroundColor: "var(--canvas)" }}>
+    <main className="ambient-canvas relative min-h-[calc(100vh-var(--top-nav-bar-height))] overflow-hidden px-6 py-14 md:py-20">
       <StructuredData
         schemas={[
           breadcrumbSchema([
@@ -54,13 +54,7 @@ export default function ImportResume() {
         </p>
       </header>
 
-      <div
-        className="mx-auto max-w-2xl rounded-2xl border p-6 shadow-card md:p-10"
-        style={{
-          backgroundColor: "var(--surface)",
-          borderColor: "var(--border)",
-        }}
-      >
+      <div className="glass-panel glass-strong glass-rim relative mx-auto max-w-2xl rounded-[28px] p-6 md:p-10">
         {!hasUsedAppBefore ? (
           <>
             <ResumeDropzone onFileUrlChange={onFileUrlChange} />
@@ -141,17 +135,8 @@ const SectionWithHeadingAndCreateButton = ({
           onClick={() => captureImportEvent(eventName)}
           className={
             isPrimary
-              ? "inline-flex items-center justify-center rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-cta transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]"
-              : "inline-flex items-center justify-center rounded-full border px-6 py-3 text-sm font-semibold transition-colors hover:bg-[var(--accent-light)]"
-          }
-          style={
-            isPrimary
-              ? undefined
-              : {
-                  borderColor: "var(--border-strong)",
-                  color: "var(--accent)",
-                  backgroundColor: "var(--surface)",
-                }
+              ? "cta-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
+              : "glass-panel glass-interactive inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-[var(--accent)]"
           }
         >
           {buttonText}

@@ -41,12 +41,12 @@ export const InputGroupWrapper = ({
 );
 
 export const INPUT_CLASS_NAME =
-  "px-3 py-2 rounded-md border outline-none font-normal text-base w-full";
+  "form-input px-3.5 py-2 border outline-none font-normal text-base w-full";
 
 export const INPUT_STYLE: React.CSSProperties = {
-  backgroundColor: "var(--surface)",
+  backgroundColor: "var(--input-bg)",
   color: "var(--fg)",
-  borderColor: "var(--border)",
+  borderColor: "var(--input-border)",
 };
 
 export const Input = <K extends string>({

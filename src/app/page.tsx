@@ -105,7 +105,7 @@ function SectionHeader({
 }
 
 const primaryCtaClass =
-  "inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full bg-[var(--accent)] px-7 py-3.5 text-sm md:text-base font-medium text-white shadow-cta transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]";
+  "cta-primary inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-sm md:text-base font-medium text-white";
 
 function Hero({ monthCount }: { monthCount: number }) {
   const router = useRouter();
@@ -132,10 +132,7 @@ function Hero({ monthCount }: { monthCount: number }) {
   };
 
   return (
-    <section
-      className="relative overflow-hidden px-6 pb-16 pt-12 md:pb-24 md:pt-16"
-      style={{ backgroundColor: "var(--canvas)" }}
-    >
+    <section className="ambient-hero relative overflow-hidden px-6 pb-16 pt-12 md:pb-24 md:pt-16">
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
         {/* Brand wordmark — the main-site logo, quiet above the headline */}
         <Link
@@ -147,11 +144,15 @@ function Hero({ monthCount }: { monthCount: number }) {
           <BrandWordmark className="h-6 w-auto md:h-7" />
         </Link>
 
-        {/* Eyebrow — first stop on the scan path */}
+        {/* Eyebrow — a quiet glass capsule, first stop on the scan path */}
         <p
-          className="mb-4 text-xs font-semibold uppercase tracking-[0.08em]"
+          className="glass-panel mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-[-0.01em]"
           style={{ color: "var(--accent)" }}
         >
+          <span
+            aria-hidden="true"
+            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_0_3px_rgba(30,58,95,0.12)]"
+          />
           Free resume builder · No sign-up
         </p>
 
@@ -197,12 +198,8 @@ function Hero({ monthCount }: { monthCount: number }) {
         {savedName && (
           <button
             onClick={handleContinue}
-            className="mt-5 inline-flex items-center gap-2 rounded-full border px-6 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--accent-light)]"
-            style={{
-              color: "var(--accent)",
-              borderColor: "var(--border-strong)",
-              backgroundColor: "var(--surface)",
-            }}
+            className="glass-panel glass-interactive mt-5 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium"
+            style={{ color: "var(--accent)" }}
           >
             Continue &ldquo;{savedName}&rdquo;
             <ArrowRight />
@@ -217,10 +214,9 @@ function TemplatePreviews() {
   return (
     <section
       id="templates"
-      className="px-6 py-16 md:py-24"
-      style={{ backgroundColor: "var(--surface)" }}
+      className="ambient-stage relative overflow-hidden px-6 py-16 md:py-24"
     >
-      <div className="mx-auto max-w-5xl">
+      <div className="relative mx-auto max-w-5xl">
         <TemplateCarousel />
       </div>
     </section>
@@ -231,7 +227,7 @@ function FAQSection() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section className="px-6 py-16 md:py-24" style={{ backgroundColor: "var(--canvas)" }}>
+    <section className="px-6 py-16 md:py-24">
       <div className="mx-auto max-w-2xl">
         <SectionHeader
           eyebrow="FAQ"
@@ -245,11 +241,7 @@ function FAQSection() {
             return (
               <div
                 key={idx}
-                className="rounded-2xl border"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  borderColor: "var(--border)",
-                }}
+                className="glass-panel glass-strong glass-rim overflow-hidden rounded-[20px]"
               >
                 <button
                   type="button"
@@ -257,8 +249,8 @@ function FAQSection() {
                   aria-expanded={isOpen}
                   aria-controls={`faq-panel-${idx}`}
                   id={`faq-button-${idx}`}
-                  className="flex w-full items-center justify-between gap-4 px-6 py-5 text-left text-base font-semibold transition-colors hover:bg-[var(--canvas-soft)]"
-                  style={{ color: "var(--fg)", borderRadius: 16 }}
+                  className="flex w-full items-center justify-between gap-4 rounded-[20px] px-6 py-5 text-left text-base font-semibold transition-colors hover:bg-white/35"
+                  style={{ color: "var(--fg)" }}
                 >
                   <span>{item.q}</span>
                   <span
@@ -292,36 +284,35 @@ function FinalCTA() {
   const router = useRouter();
 
   return (
-    <section
-      className="px-6 pb-10 pt-16 text-center md:pt-24"
-      style={{ backgroundColor: "var(--surface)" }}
-    >
-      <div className="mx-auto max-w-2xl">
-        <SectionHeader
-          eyebrow="Start now"
-          title="Your next chapter starts here"
-          description="Crafted for those who don’t settle. No account, no compromises — just your story, told precisely."
-        />
+    <section className="ambient-stage relative overflow-hidden px-6 pb-10 pt-16 text-center md:pt-24">
+      <div className="mx-auto max-w-3xl">
+        <div className="glass-panel glass-strong glass-rim rounded-[32px] px-6 py-12 md:px-14 md:py-16">
+          <SectionHeader
+            eyebrow="Start now"
+            title="Your next chapter starts here"
+            description="Crafted for those who don’t settle. No account, no compromises — just your story, told precisely."
+          />
 
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button
-            onClick={() => {
-              localStorage.removeItem("open-resume-state");
-              router.push("/resume-builder");
-            }}
-            className={primaryCtaClass}
-          >
-            <Plus />
-            Begin Your Resume
-            <ArrowRight />
-          </button>
-          <ImportButton className="w-full sm:w-auto" />
+          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
+            <button
+              onClick={() => {
+                localStorage.removeItem("open-resume-state");
+                router.push("/resume-builder");
+              }}
+              className={primaryCtaClass}
+            >
+              <Plus />
+              Begin Your Resume
+              <ArrowRight />
+            </button>
+            <ImportButton className="w-full sm:w-auto" />
+          </div>
         </div>
       </div>
 
       {/* Footer — quiet, low-contrast by hierarchy but still legible */}
       <footer
-        className="mx-auto mt-16 max-w-5xl border-t pt-8"
+        className="mx-auto mt-12 max-w-5xl border-t pt-8"
         style={{ borderColor: "var(--border)" }}
       >
         <div className="flex items-center justify-center gap-6 text-sm">
@@ -369,7 +360,7 @@ export default function Home() {
   }, []);
 
   return (
-    <main style={{ backgroundColor: "var(--canvas)" }}>
+    <main className="ambient-canvas min-h-screen overflow-x-hidden">
       <StructuredData
         schemas={[
           organizationSchema(),

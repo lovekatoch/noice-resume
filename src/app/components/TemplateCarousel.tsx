@@ -91,19 +91,19 @@ export const TemplateCarousel = () => {
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="glass-panel flex items-center gap-1 rounded-full p-1.5">
           <button
             type="button"
             aria-label="Previous template"
             aria-controls="template-carousel"
             disabled={atStart}
             onClick={() => scrollToIndex(range.start - 1)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--fg)] transition-colors hover:bg-[var(--accent-light)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent md:h-10 md:w-10"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg)] transition-colors hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent md:h-10 md:w-10"
           >
             <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
           </button>
           <span
-            className="min-w-[3.25rem] text-center text-sm tabular-nums text-[var(--muted)]"
+            className="min-w-[3.25rem] px-1 text-center text-sm tabular-nums text-[var(--muted)]"
             aria-live="polite"
           >
             {counterLabel}
@@ -114,7 +114,7 @@ export const TemplateCarousel = () => {
             aria-controls="template-carousel"
             disabled={atEnd}
             onClick={() => scrollToIndex(range.start + 1)}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-full border border-[var(--border-strong)] text-[var(--fg)] transition-colors hover:bg-[var(--accent-light)] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent md:h-10 md:w-10"
+            className="inline-flex h-11 w-11 items-center justify-center rounded-full text-[var(--fg)] transition-colors hover:bg-white/65 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent md:h-10 md:w-10"
           >
             <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -128,7 +128,7 @@ export const TemplateCarousel = () => {
           tabIndex={0}
           onScroll={updateRange}
           onKeyDown={handleKeyDown}
-          className="relative -mx-1 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-1 pb-2 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative -mx-2 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-2 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TEMPLATE_META.map((template, index) => (
             <li
@@ -141,10 +141,10 @@ export const TemplateCarousel = () => {
               <Link
                 href={getTemplateHref(template.id)}
                 aria-label={`Use ${template.name} template`}
-                className="group flex h-full flex-col rounded-lg"
+                className="group block h-full rounded-[24px]"
               >
-                <figure className="flex h-full flex-col">
-                  <div className="overflow-hidden rounded-sm border border-[var(--border)] bg-white transition-[border-color,box-shadow] duration-200 group-hover:border-[var(--border-strong)] group-hover:shadow-[0_14px_34px_rgba(0,0,0,0.4)]">
+                <figure className="glass-panel glass-interactive glass-rim flex h-full flex-col rounded-[24px] p-2.5">
+                  <div className="overflow-hidden rounded-[17px] bg-white shadow-[0_1px_0_rgba(255,255,255,0.9),0_10px_26px_-16px_rgba(15,23,42,0.24)] ring-1 ring-black/[0.05]">
                     <Image
                       src={template.preview}
                       alt={template.alt}
@@ -152,10 +152,10 @@ export const TemplateCarousel = () => {
                       height={1320}
                       loading="lazy"
                       decoding="async"
-                      className="h-auto w-full"
+                      className="h-auto w-full transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.015]"
                     />
                   </div>
-                  <figcaption className="mt-4 flex flex-1 flex-col">
+                  <figcaption className="mt-4 flex flex-1 flex-col px-2.5 pb-2.5">
                     <div className="flex items-baseline justify-between gap-3">
                       <h3 className="text-base font-semibold text-[var(--fg)] [text-wrap:balance]">
                         {template.name}

@@ -57,14 +57,14 @@ const ResumeControlBar = ({
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2.5"
-      style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--fg)" }}
+      className="glass-panel glass-rim relative z-30 mx-3 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] px-3 py-2 md:mx-4 md:px-4"
+      style={{ color: "var(--fg)" }}
     >
       {/* Zoom Slider */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 rounded-full bg-white/40 px-1.5 py-1 ring-1 ring-white/70">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="flex h-6 w-6 items-center justify-center rounded transition-colors hover:bg-[var(--border)]"
+          className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white/80"
           aria-label="Zoom out"
         >
           <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
@@ -75,12 +75,12 @@ const ResumeControlBar = ({
           max="150"
           value={zoomLevel}
           onChange={handleZoomSliderChange}
-          className="h-1 w-20 cursor-pointer appearance-none rounded-full sm:w-24"
-          style={{ backgroundColor: "var(--border)", accentColor: "var(--accent)" }}
+          className="h-1 w-16 cursor-pointer appearance-none rounded-full sm:w-24"
+          style={{ backgroundColor: "rgba(15,23,42,0.12)", accentColor: "var(--accent)" }}
           aria-label="Zoom level"
         />
         <MagnifyingGlassPlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
-        <span className="min-w-[2.5rem] text-sm font-medium" style={{ color: "var(--fg)" }}>
+        <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums" style={{ color: "var(--fg)" }}>
           {zoomLevel}%
         </span>
       </div>
@@ -94,12 +94,7 @@ const ResumeControlBar = ({
             onTemplateChange(e.target.value);
             void play("overlay.open");
           }}
-          className="h-10 cursor-pointer rounded-md border px-3 text-sm font-medium outline-none transition-colors hover:border-[var(--accent)]"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-            color: "var(--fg)",
-          }}
+          className="h-9 cursor-pointer rounded-full border border-white/70 bg-white/50 px-3.5 text-sm font-medium text-[var(--fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] outline-none transition-colors hover:bg-white/75 focus-visible:border-[var(--accent)]"
           aria-label="Select template"
         >
           {TEMPLATES.map((tpl) => (

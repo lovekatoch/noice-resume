@@ -249,11 +249,11 @@ export const ExportButton = ({
         />
       )}
     <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
-      <div className="flex">
+      <div className="flex items-center rounded-full shadow-[0_10px_22px_-10px_rgba(30,58,95,0.55)]">
         <button
           onClick={() => handleExport("pdf")}
           disabled={isExporting !== null}
-          className="flex items-center gap-2 whitespace-nowrap rounded-l-md px-5 py-2.5 text-sm font-semibold text-white transition-all hover:opacity-90 disabled:opacity-60"
+          className="flex items-center gap-2 whitespace-nowrap rounded-l-full px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           style={{ backgroundColor: "var(--accent)" }}
           aria-label="Download as PDF"
         >
@@ -267,7 +267,7 @@ export const ExportButton = ({
         <button
           onClick={() => setIsOpen(!isOpen)}
           disabled={isExporting !== null}
-          className="flex items-center rounded-r-md px-2 transition-all hover:opacity-90 disabled:opacity-60"
+          className="flex items-center rounded-r-full px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
           style={{
             backgroundColor: "var(--accent)",
             borderLeft: "1px solid rgba(255,255,255,0.15)",
@@ -289,14 +289,9 @@ export const ExportButton = ({
           ref={dropdownRef}
           role="listbox"
           aria-label="Export format options"
-          className="absolute right-0 top-full z-50 mt-1.5 min-w-[220px] overflow-hidden rounded-lg border shadow-lg"
-          style={{
-            backgroundColor: "var(--surface-2)",
-            borderColor: "var(--border)",
-            boxShadow: "0 8px 24px rgba(0,0,0,0.4)",
-          }}
+          className="glass-panel glass-strong glass-rim absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[18px] p-1.5"
         >
-          {EXPORT_OPTIONS.map((option, idx) => {
+          {EXPORT_OPTIONS.map((option) => {
             const Icon = FORMAT_ICONS[option.format];
             return (
               <button
@@ -306,13 +301,7 @@ export const ExportButton = ({
                 aria-selected={option.format === "pdf"}
                 onClick={() => handleExport(option.format)}
                 disabled={isExporting !== null}
-                className={`flex w-full items-center gap-3 px-4 py-2.5 text-left text-sm transition-colors ${
-                  idx === 0
-                    ? "rounded-t-lg"
-                    : idx === EXPORT_OPTIONS.length - 1
-                      ? "rounded-b-lg"
-                      : ""
-                }`}
+                className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
                 style={{ color: "var(--fg)" }}
                 onMouseEnter={(e) =>
                   (e.currentTarget.style.backgroundColor = "var(--accent-light)")

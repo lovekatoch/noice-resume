@@ -32,15 +32,8 @@ export const ThemeForm = () => {
 
   return (
     <section
-      className="w-full"
-      style={{
-        backgroundColor: "var(--surface)",
-        border: "1px solid var(--border)",
-        borderRadius: "var(--radius-lg)",
-        boxShadow: "var(--shadow-card)",
-        padding: "6px 10px",
-        marginBottom: 0,
-      }}
+      className="glass-panel glass-strong glass-rim mx-3 mt-2 overflow-hidden rounded-[18px] md:mx-4"
+      style={{ padding: "5px 8px" }}
     >
       <div className="flex flex-col gap-0">
         {/* Collapsible Header */}
@@ -50,7 +43,7 @@ export const ThemeForm = () => {
             setCollapsed(!collapsed);
             void play(collapsed ? "overlay.expand" : "overlay.collapse");
           }}
-          className="flex w-full items-center justify-between rounded-md px-3 py-2 transition-colors hover:bg-[var(--border)]"
+          className="flex w-full items-center justify-between rounded-[14px] px-3 py-2 transition-colors hover:bg-white/45"
           aria-expanded={!collapsed}
         >
           <div className="flex items-center gap-2">

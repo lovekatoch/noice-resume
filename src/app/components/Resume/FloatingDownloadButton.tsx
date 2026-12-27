@@ -173,26 +173,15 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       />
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2" ref={menuRef}>
         {isOpen && (
-          <div
-            className="overflow-hidden rounded-xl border shadow-lg"
-            style={{
-              backgroundColor: "var(--surface)",
-              borderColor: "var(--border)",
-              boxShadow: "var(--shadow-lifted)",
-            }}
-          >
-            {menuItems.map((item, idx) => {
+          <div className="glass-panel glass-strong glass-rim overflow-hidden rounded-[18px] p-1.5">
+            {menuItems.map((item) => {
               const Icon = item.icon;
-              const isFirst = idx === 0;
-              const isLast = idx === menuItems.length - 1;
               return (
                 <button
                   key={item.label}
                   onClick={item.onClick}
                   disabled={item.disabled}
-                  className={`flex w-full items-center gap-3 px-4 py-3 text-left text-sm transition-colors ${
-                    isFirst ? "rounded-t-xl" : ""
-                  } ${isLast ? "rounded-b-xl" : ""}`}
+                  className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
                   style={{
                     color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
                     backgroundColor: "transparent",
@@ -209,13 +198,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         )}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="animate-fab-entrance flex h-11 w-11 items-center justify-center rounded-full border transition-transform hover:scale-105 active:scale-95"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border-strong)",
-            color: "var(--fg)",
-            boxShadow: "var(--shadow-lifted)",
-          }}
+          className="glass-panel glass-strong animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-full text-[var(--fg)] transition-transform hover:scale-105 active:scale-95"
           aria-label="More actions"
           aria-expanded={isOpen}
           aria-haspopup="menu"

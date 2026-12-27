@@ -37,16 +37,12 @@ export const TopNavBar = () => {
   return (
     <header
       aria-label="Site Header"
-      className="border-b bg-[var(--surface)]"
-      style={{ borderColor: "var(--border)" }}
+      className="sticky top-0 z-40 px-4 pt-3 md:px-8"
     >
-      <div
-        className="flex items-center justify-between py-3 px-4 md:px-12 w-full"
-        style={{ maxWidth: 1200 }}
-      >
+      <div className="glass-nav mx-auto flex h-11 w-full max-w-[1200px] items-center justify-between px-4 md:px-5">
         <Link
           href="/"
-          className="md:mx-0 flex items-center"
+          className="flex items-center rounded-full"
           style={{ color: "var(--fg)" }}
           aria-label="NoiceResume home"
         >

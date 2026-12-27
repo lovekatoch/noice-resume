@@ -78,10 +78,9 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
         type="button"
         onClick={handleClick}
         disabled={isLoading}
-        className={`inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full border border-[var(--accent)]/25 font-medium text-[var(--accent)] transition-all hover:border-[var(--accent)]/50 hover:bg-[var(--accent-light)] ${
+        className={`glass-panel glass-interactive inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full font-medium text-[var(--accent)] ${
           compact ? "px-3 py-1.5 text-xs" : "px-6 py-3 text-sm md:px-7 md:py-3.5 md:text-base"
         } ${className}`}
-        style={{ backgroundColor: "var(--surface)" }}
         aria-label={isLoading ? "Importing PDF" : "Import PDF"}
       >
         {isLoading ? (

@@ -28,11 +28,9 @@ export const AutoSaveIndicator = () => {
     <div
       role="status"
       aria-live="polite"
-      className="fixed bottom-6 left-6 z-40 rounded-lg px-3 py-1.5 text-sm font-medium shadow-lg"
+      className="glass-panel glass-strong fixed bottom-6 left-6 z-40 rounded-full px-3.5 py-1.5 text-sm font-medium"
       style={{
-        backgroundColor: "var(--surface)",
         color: "#15803D",
-        border: "1px solid var(--border)",
         opacity: show ? 1 : 0,
         transition: "opacity 200ms ease",
         pointerEvents: "none",

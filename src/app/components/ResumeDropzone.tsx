@@ -115,10 +115,8 @@ export const ResumeDropzone = ({
   return (
     <div
       className={cx(
-        "flex justify-center rounded-2xl border-2 border-dashed px-6 transition-colors",
-        isHoveredOnDropzone
-          ? "border-[color:var(--accent)] bg-[var(--accent-light)]"
-          : "border-[color:var(--border-strong)] bg-[var(--canvas-soft)]",
+        "flex justify-center rounded-[22px] px-6",
+        isHoveredOnDropzone ? "glass-dropzone-active" : "glass-dropzone",
         playgroundView ? "py-4" : "py-10 md:py-12",
         className
       )}
@@ -135,7 +133,11 @@ export const ResumeDropzone = ({
             {!playgroundView && (
               <div
                 className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
-                style={{ backgroundColor: "var(--accent-light)", color: "var(--accent)" }}
+                style={{
+                  backgroundColor: "rgba(255,255,255,0.7)",
+                  color: "var(--accent)",
+                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 20px -10px rgba(15,23,42,0.22)",
+                }}
               >
                 <ArrowUpTrayIcon className="h-6 w-6" aria-hidden="true" />
               </div>
@@ -161,20 +163,13 @@ export const ResumeDropzone = ({
                 className={cx(
                   "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2",
                   playgroundView
-                    ? "border px-4 py-2"
-                    : "px-6 py-3 text-white hover:opacity-90 active:scale-[0.98]"
+                    ? "glass-panel px-4 py-2"
+                    : "cta-primary px-6 py-3 text-white"
                 )}
                 style={
                   playgroundView
-                    ? {
-                        borderColor: "var(--border-strong)",
-                        backgroundColor: "var(--surface)",
-                        color: "var(--accent)",
-                      }
-                    : {
-                        backgroundColor: "var(--accent)",
-                        boxShadow: "rgba(30,58,95,0.3) 0px 8px 24px -4px",
-                      }
+                    ? { color: "var(--accent)" }
+                    : undefined
                 }
               >
                 Browse PDF
@@ -215,7 +210,7 @@ export const ResumeDropzone = ({
               <div className="mt-5">
                 <button
                   type="button"
-                  className="inline-flex items-center gap-2 rounded-full bg-[var(--accent)] px-6 py-3 text-sm font-semibold text-white shadow-cta transition-all hover:bg-[var(--accent-hover)] active:scale-[0.98]"
+                  className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white"
                   onClick={onImportClick}
                   aria-label="Import and continue"
                 >

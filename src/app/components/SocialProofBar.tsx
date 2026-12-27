@@ -62,10 +62,10 @@ export function SocialProofBar() {
 
   return (
     <div
-      className={`flex items-center justify-center gap-1.5 px-4 py-2 text-xs transition-all duration-500 overflow-hidden border-b ${
-        visible ? "opacity-100 max-h-10" : "opacity-0 max-h-0 py-0"
+      className={`glass-panel mx-3 mt-2 flex items-center justify-center gap-1.5 overflow-hidden rounded-full px-4 text-xs transition-all duration-500 md:mx-4 ${
+        visible ? "max-h-10 py-2 opacity-100" : "max-h-0 border-0 py-0 opacity-0"
       }`}
-      style={{ borderColor: "var(--border)", color: "var(--muted)" }}
+      style={{ color: "var(--muted)" }}
     >
       <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" className="flex-shrink-0">
         <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
