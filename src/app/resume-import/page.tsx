@@ -54,7 +54,7 @@ export default function ImportResume() {
         </p>
       </header>
 
-      <div className="glass-panel glass-strong glass-rim relative mx-auto max-w-2xl rounded-[28px] p-6 md:p-10">
+      <div className="glass-panel glass-strong relative mx-auto max-w-2xl rounded-[16px] p-6 md:p-10">
         {!hasUsedAppBefore ? (
           <>
             <ResumeDropzone onFileUrlChange={onFileUrlChange} />
@@ -135,8 +135,8 @@ const SectionWithHeadingAndCreateButton = ({
           onClick={() => captureImportEvent(eventName)}
           className={
             isPrimary
-              ? "cta-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white"
-              : "glass-panel glass-interactive inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-[var(--accent)]"
+              ? "cta-primary inline-flex items-center justify-center rounded-[10px] px-6 py-3 text-sm font-medium text-white"
+              : "glass-panel glass-interactive inline-flex items-center justify-center rounded-[10px] px-6 py-3 text-sm font-medium text-[var(--accent)]"
           }
         >
           {buttonText}

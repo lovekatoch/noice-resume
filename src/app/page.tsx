@@ -103,13 +103,13 @@ function SectionHeader({
   return (
     <div className="mb-10 text-center md:mb-12">
       <p
-        className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
-        style={{ color: "var(--accent)" }}
+        className="mb-3 text-[13px] font-medium"
+        style={{ color: "var(--muted)" }}
       >
         {eyebrow}
       </p>
       <h2
-        className="text-balance font-display text-[clamp(1.875rem,4vw,2.5rem)] font-light leading-[1.15] tracking-[-0.01em]"
+        className="text-balance font-display text-[clamp(1.875rem,4vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
         style={{ color: "var(--fg)" }}
       >
         {title}
@@ -127,7 +127,7 @@ function SectionHeader({
 }
 
 const primaryCtaClass =
-  "cta-primary inline-flex w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-full px-7 py-3.5 text-sm md:text-base font-medium text-white";
+  "cta-primary inline-flex min-h-[3rem] w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-7 py-3 text-[15px] md:text-base font-medium text-white";
 
 function LandingHeader() {
   return (
@@ -135,11 +135,10 @@ function LandingHeader() {
       <div className="glass-nav mx-auto flex h-12 w-full max-w-[1120px] items-center justify-between gap-2 px-3 md:px-5">
         <Link
           href="/"
-          className="flex shrink-0 items-center rounded-full"
-          style={{ color: "var(--fg)" }}
+          className="flex shrink-0 items-center rounded-[8px]"
           aria-label="NoiceResume home"
         >
-          <BrandLogo className="h-5 w-auto" />
+          <BrandLogo className="text-[1.125rem]" />
         </Link>
 
         <nav
@@ -147,13 +146,13 @@ function LandingHeader() {
           className="hidden items-center gap-6 text-sm md:flex"
           style={{ color: "var(--muted)" }}
         >
-          <a href="#templates" className="rounded-full py-1 transition-colors hover:text-[var(--fg)]">
+          <a href="#templates" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
             Templates
           </a>
-          <a href="#how" className="rounded-full py-1 transition-colors hover:text-[var(--fg)]">
+          <a href="#how" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
             How it works
           </a>
-          <a href="#faq" className="rounded-full py-1 transition-colors hover:text-[var(--fg)]">
+          <a href="#faq" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
             Questions
           </a>
         </nav>
@@ -162,7 +161,7 @@ function LandingHeader() {
           <ImportButton compact />
           <Link
             href="/resume-builder"
-            className="cta-primary inline-flex min-h-[2.25rem] items-center whitespace-nowrap rounded-full px-3.5 text-xs font-semibold text-white md:px-4 md:text-sm"
+            className="cta-primary inline-flex min-h-9 items-center whitespace-nowrap rounded-[10px] px-3.5 text-xs font-medium text-white md:px-4 md:text-sm"
           >
             Open builder
           </Link>
@@ -197,37 +196,22 @@ function Hero({ monthCount }: { monthCount: number }) {
   };
 
   return (
-    <section className="ambient-hero relative overflow-hidden px-6 pb-16 pt-10 md:pb-24 md:pt-16">
+    <section className="relative overflow-hidden px-6 pb-12 pt-16 md:pb-16 md:pt-24">
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        {/* Brand logo — NR! stamp lockup */}
         <Link
           href="/"
           aria-label="NoiceResume home"
-          className="mx-auto mb-7 flex w-fit items-center md:mb-9"
-          style={{ color: "var(--fg)" }}
+          className="mx-auto mb-6 flex w-fit items-center rounded-[8px] md:mb-8"
         >
-          <BrandLogo className="h-7 w-auto md:h-8" />
+          <BrandLogo className="text-[1.5rem] md:text-[1.75rem]" />
         </Link>
-
-        {/* Eyebrow — a quiet glass capsule, first stop on the scan path */}
-        <p
-          className="glass-panel mb-5 inline-flex items-center gap-2 rounded-full px-3.5 py-1.5 text-[13px] font-medium tracking-[-0.01em]"
-          style={{ color: "var(--accent)" }}
-        >
-          <span
-            aria-hidden="true"
-            className="h-1.5 w-1.5 rounded-full bg-[var(--accent)] shadow-[0_0_0_3px_rgba(30,58,95,0.12)]"
-          />
-          Free resume builder · No sign-up
-        </p>
 
         {/* Headline — the single dominant element on the page */}
         <h1
-          className="text-balance mb-6 font-display text-[clamp(2.5rem,6vw,3.75rem)] font-light leading-[1.08] tracking-[-0.03em]"
+          className="text-balance mb-6 font-display text-[clamp(2.5rem,6vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.02em]"
           style={{ color: "var(--fg)" }}
         >
-          Present yourself at the level{" "}
-          <span style={{ color: "var(--accent)" }}>you belong</span>.
+          Present yourself at the level you belong
         </h1>
 
         {/* Supporting line — concrete promise, clearly subordinate to the headline */}
@@ -243,16 +227,16 @@ function Hero({ monthCount }: { monthCount: number }) {
         <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button onClick={handleStartFresh} className={primaryCtaClass}>
             <Plus />
-            Begin Your Resume
+            Begin your resume
           </button>
           <ImportButton className="w-full sm:w-auto" />
         </div>
 
         {/* Tertiary: quiet social proof */}
         {monthCount > 0 && (
-          <p className="mt-5 text-sm" style={{ color: "var(--muted)" }}>
+          <p className="mt-6 text-sm tabular-nums" style={{ color: "var(--muted)" }}>
             Joined by{" "}
-            <span className="font-semibold" style={{ color: "var(--accent)" }}>
+            <span className="font-medium" style={{ color: "var(--fg)" }}>
               {monthCount.toLocaleString()}+
             </span>{" "}
             people building their resumes this month
@@ -263,7 +247,7 @@ function Hero({ monthCount }: { monthCount: number }) {
         {savedName && (
           <button
             onClick={handleContinue}
-            className="glass-panel glass-interactive mt-5 inline-flex items-center gap-2 rounded-full px-6 py-2.5 text-sm font-medium"
+            className="glass-panel glass-interactive mt-6 inline-flex items-center gap-2 rounded-[10px] px-6 py-2.5 text-sm font-medium"
             style={{ color: "var(--accent)" }}
           >
             Continue &ldquo;{savedName}&rdquo;
@@ -279,7 +263,7 @@ function TemplatePreviews() {
   return (
     <section
       id="templates"
-      className="ambient-stage relative scroll-mt-24 overflow-hidden px-6 py-16 md:py-24"
+      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
     >
       <div className="relative mx-auto max-w-5xl">
         <TemplateCarousel />
@@ -305,39 +289,35 @@ function HowItWorks() {
   ];
 
   return (
-    <section id="how" className="scroll-mt-24 px-6 py-16 md:py-24">
+    <section id="how" className="scroll-mt-24 px-6 py-12 md:py-16">
       <div className="mx-auto max-w-5xl">
         <SectionHeader
           eyebrow="How it works"
-          title="From blank page or old PDF to a file you can send."
+          title="From blank page or old PDF to a file you can send"
           description="Three steps. No account, no setup, no formatting detour."
         />
 
-        <ol className="grid gap-4 md:grid-cols-3">
+        <ol className="grid gap-x-8 gap-y-10 md:grid-cols-3">
           {steps.map((step, index) => (
             <li
               key={step.title}
-              className="glass-panel glass-interactive glass-rim flex h-full flex-col rounded-[24px] p-6"
+              className="border-t pt-5"
+              style={{ borderColor: "var(--border-strong)" }}
             >
               <span
-                className="mb-5 inline-flex h-9 w-9 items-center justify-center rounded-full text-sm font-semibold tabular-nums"
-                style={{
-                  color: "var(--accent)",
-                  backgroundColor: "rgba(30,58,95,0.08)",
-                  border: "1px solid rgba(30,58,95,0.12)",
-                }}
-                aria-hidden="true"
+                className="block text-sm font-medium tabular-nums"
+                style={{ color: "var(--muted)" }}
               >
                 {index + 1}
               </span>
               <h3
-                className="text-base font-semibold [text-wrap:balance]"
+                className="mt-2 font-display text-xl font-normal leading-snug [text-wrap:balance]"
                 style={{ color: "var(--fg)" }}
               >
                 {step.title}
               </h3>
               <p
-                className="mt-2 text-sm leading-relaxed"
+                className="mt-2 text-[15px] leading-relaxed"
                 style={{ color: "var(--body)" }}
               >
                 {step.desc}
@@ -364,22 +344,22 @@ function ImportSection() {
   return (
     <section
       id="import"
-      className="ambient-stage relative scroll-mt-24 overflow-hidden px-6 py-16 md:py-24"
+      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
     >
       <div className="mx-auto max-w-5xl">
-        <div className="glass-panel glass-strong glass-rim grid gap-8 rounded-[28px] px-6 py-10 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:px-12 md:py-12">
+        <div className="glass-panel grid gap-8 rounded-[20px] px-6 py-10 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:px-12 md:py-12">
           <div>
             <p
-              className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
-              style={{ color: "var(--accent)" }}
+              className="mb-3 text-[13px] font-medium"
+              style={{ color: "var(--muted)" }}
             >
               Import
             </p>
             <h2
-              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-light leading-[1.15] tracking-[-0.01em]"
+              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
               style={{ color: "var(--fg)" }}
             >
-              Already have a resume? Bring it in.
+              Already have a resume? Bring it in
             </h2>
             <p
               className="text-pretty mt-4 max-w-[52ch] text-base leading-relaxed"
@@ -412,20 +392,20 @@ function ImportSection() {
 
 function AISection() {
   return (
-    <section id="ai" className="scroll-mt-24 px-6 py-16 md:py-24">
+    <section id="ai" className="scroll-mt-24 px-6 py-12 md:py-16">
       <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
         <div>
           <p
-            className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
-            style={{ color: "var(--accent)" }}
+            className="mb-3 text-[13px] font-medium"
+            style={{ color: "var(--muted)" }}
           >
             Optional AI
           </p>
           <h2
-            className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-light leading-[1.15] tracking-[-0.01em]"
+            className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
             style={{ color: "var(--fg)" }}
           >
-            Optional AI suggestions, if you want them.
+            Optional AI suggestions, if you want them
           </h2>
           <p
             className="text-pretty mt-4 max-w-[52ch] text-base leading-relaxed"
@@ -444,18 +424,18 @@ function AISection() {
           </p>
         </div>
 
-        <div className="glass-panel glass-strong glass-rim rounded-[24px] p-6">
+        <div className="glass-panel rounded-[16px] p-6">
           <p
-            className="text-xs font-semibold uppercase tracking-[0.08em]"
+            className="text-[13px] font-medium"
             style={{ color: "var(--muted)" }}
           >
             Example
           </p>
           <div
-            className="mt-4 rounded-[16px] p-4"
+            className="mt-4 rounded-[10px] p-4"
             style={{
-              backgroundColor: "rgba(255,255,255,0.46)",
-              border: "1px solid rgba(255,255,255,0.7)",
+              backgroundColor: "var(--bg)",
+              border: "1px solid var(--border)",
             }}
           >
             <p className="text-xs font-medium" style={{ color: "var(--muted)" }}>
@@ -469,10 +449,11 @@ function AISection() {
             </p>
           </div>
           <div
-            className="mt-3 rounded-[16px] p-4"
+            className="mt-3 rounded-[10px] p-4"
             style={{
-              backgroundColor: "rgba(30,58,95,0.06)",
-              border: "1px solid rgba(30,58,95,0.12)",
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border-strong)",
+              boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
             }}
           >
             <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>
@@ -498,36 +479,28 @@ function PrivacyAndFaq() {
   return (
     <section
       id="faq"
-      className="ambient-stage relative scroll-mt-24 overflow-hidden px-6 py-16 md:py-24"
+      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
     >
       <div className="mx-auto max-w-5xl">
         <div
           id="privacy"
-          className="glass-panel glass-strong glass-rim mb-14 grid scroll-mt-24 gap-5 rounded-[28px] px-6 py-8 md:grid-cols-[auto_1fr] md:gap-7 md:px-10 md:py-10"
+          className="glass-panel mb-14 grid scroll-mt-24 gap-5 rounded-[20px] px-6 py-8 md:grid-cols-[auto_1fr] md:gap-6 md:px-10 md:py-10"
         >
-          <div
-            className="flex h-11 w-11 items-center justify-center rounded-full"
-            style={{
-              color: "var(--accent)",
-              backgroundColor: "rgba(30,58,95,0.08)",
-              border: "1px solid rgba(30,58,95,0.12)",
-            }}
-            aria-hidden="true"
-          >
+          <div style={{ color: "var(--accent)" }} aria-hidden="true">
             <LockIcon />
           </div>
           <div>
             <p
-              className="mb-2 text-xs font-semibold uppercase tracking-[0.08em]"
-              style={{ color: "var(--accent)" }}
+              className="mb-2 text-[13px] font-medium"
+              style={{ color: "var(--muted)" }}
             >
               Privacy
             </p>
             <h2
-              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-light leading-[1.15] tracking-[-0.01em]"
+              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
               style={{ color: "var(--fg)" }}
             >
-              Your resume stays on your machine.
+              Your resume stays on your machine
             </h2>
             <div
               className="mt-4 grid gap-3 text-[15px] leading-relaxed md:grid-cols-2 md:gap-6"
@@ -550,7 +523,7 @@ function PrivacyAndFaq() {
           <SectionHeader
             eyebrow="FAQ"
             title="Frequently asked"
-            description="Everything you need to know."
+            description="Everything you need to know"
           />
 
           <div className="space-y-3">
@@ -559,7 +532,7 @@ function PrivacyAndFaq() {
               return (
                 <div
                   key={idx}
-                  className="glass-panel glass-strong glass-rim overflow-hidden rounded-[20px]"
+                  className="glass-panel overflow-hidden rounded-[16px]"
                 >
                   <button
                     type="button"
@@ -567,13 +540,13 @@ function PrivacyAndFaq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${idx}`}
                     id={`faq-button-${idx}`}
-                    className="flex w-full items-center justify-between gap-4 rounded-[20px] px-6 py-5 text-left text-base font-semibold transition-colors hover:bg-white/35"
+                    className="flex w-full items-center justify-between gap-4 rounded-[16px] px-5 py-4 text-left text-[15px] font-medium transition-colors hover:bg-black/[0.02]"
                     style={{ color: "var(--fg)" }}
                   >
                     <span>{item.q}</span>
                     <span
                       className={`shrink-0 transition-transform duration-200 ${isOpen ? "rotate-180" : ""}`}
-                      style={{ color: "var(--accent)" }}
+                      style={{ color: "var(--muted)" }}
                     >
                       <ChevronDown />
                     </span>
@@ -603,13 +576,13 @@ function FinalCTA() {
   const router = useRouter();
 
   return (
-    <section className="ambient-stage relative overflow-hidden px-6 pb-10 pt-16 text-center md:pt-24">
+    <section className="relative overflow-hidden px-6 pb-10 pt-12 text-center md:pt-16">
       <div className="mx-auto max-w-3xl">
-        <div className="glass-panel glass-strong glass-rim rounded-[32px] px-6 py-12 md:px-14 md:py-16">
+        <div className="glass-panel rounded-[20px] px-6 py-12 md:px-14 md:py-16">
           <SectionHeader
             eyebrow="Start now"
             title="Your next chapter starts here"
-            description="No account, no compromises — just your story, told precisely."
+            description="No account, no compromises — just your story, told precisely"
           />
 
           <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -621,8 +594,7 @@ function FinalCTA() {
               className={primaryCtaClass}
             >
               <Plus />
-              Begin Your Resume
-              <ArrowRight />
+              Begin your resume
             </button>
             <ImportButton className="w-full sm:w-auto" />
           </div>
@@ -658,14 +630,13 @@ function FinalCTA() {
           </a>
         </div>
         <p className="mt-4 text-sm" style={{ color: "var(--muted)" }}>
-          Free and open source. Built with{" "}
-          <span style={{ color: "var(--accent)" }}>&#x2764;</span> by{" "}
+          Free and open source. Built by{" "}
           <a
             href="https://www.linkedin.com/in/lovekatoch"
             target="_blank"
             rel="noopener noreferrer"
-            className="font-medium underline-offset-4 hover:underline"
-            style={{ color: "var(--accent)" }}
+            className="font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--fg)]"
+            style={{ color: "var(--fg)" }}
           >
             Love
           </a>

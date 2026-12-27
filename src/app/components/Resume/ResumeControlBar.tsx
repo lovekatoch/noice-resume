@@ -57,14 +57,14 @@ const ResumeControlBar = ({
 
   return (
     <div
-      className="glass-panel glass-rim relative z-30 mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
+      className="glass-panel relative z-30 mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[12px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
       style={{ color: "var(--fg)" }}
     >
       {/* Zoom Slider */}
-      <div className="flex items-center gap-1.5 rounded-full bg-white/40 px-1.5 py-1 ring-1 ring-white/70">
+      <div className="flex items-center gap-1.5 px-1">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white/80"
+          className="flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-black/[0.04]"
           aria-label="Zoom out"
         >
           <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
@@ -94,7 +94,8 @@ const ResumeControlBar = ({
             onTemplateChange(e.target.value);
             void play("overlay.open");
           }}
-          className="h-9 cursor-pointer rounded-full border border-white/70 bg-white/50 px-3.5 text-sm font-medium text-[var(--fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] outline-none transition-colors hover:bg-white/75 focus-visible:border-[var(--accent)]"
+          className="h-9 cursor-pointer rounded-[10px] border px-3.5 text-sm font-medium text-[var(--fg)] outline-none transition-colors hover:bg-[var(--bg)] focus-visible:border-[var(--accent)]"
+          style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)" }}
           aria-label="Select template"
         >
           {TEMPLATES.map((tpl) => (

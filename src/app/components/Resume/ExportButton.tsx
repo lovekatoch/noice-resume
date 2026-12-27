@@ -173,11 +173,11 @@ export const ExportButton = ({
   return (
     <>
       <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
-        <div className="flex items-center rounded-full shadow-[0_10px_22px_-10px_rgba(30,58,95,0.55)]">
+        <div className="flex items-center rounded-[10px] shadow-[0_1px_2px_rgba(15,23,42,0.12)]">
           <button
             onClick={() => openDownloadDialog("pdf")}
             disabled={isExporting !== null}
-            className="flex items-center gap-2 whitespace-nowrap rounded-l-full px-4 py-2 text-sm font-semibold text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.2)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="flex items-center gap-2 whitespace-nowrap rounded-l-[10px] px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             style={{ backgroundColor: "var(--accent)" }}
             aria-label="Download PDF"
           >
@@ -191,7 +191,7 @@ export const ExportButton = ({
           <button
             onClick={() => setIsOpen(!isOpen)}
             disabled={isExporting !== null}
-            className="flex items-center rounded-r-full px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.18)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="flex items-center rounded-r-[10px] px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
             style={{
               backgroundColor: "var(--accent)",
               borderLeft: "1px solid rgba(255,255,255,0.15)",
@@ -213,7 +213,7 @@ export const ExportButton = ({
             ref={dropdownRef}
             role="listbox"
             aria-label="Export format options"
-            className="glass-panel glass-strong glass-rim absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[18px] p-1.5"
+            className="glass-panel absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[12px] p-1.5"
           >
             {EXPORT_OPTIONS.map((option) => {
               const Icon = FORMAT_ICONS[option.format];
@@ -225,11 +225,11 @@ export const ExportButton = ({
                   aria-selected={option.format === "pdf"}
                   onClick={() => openDownloadDialog(option.format)}
                   disabled={isExporting !== null}
-                  className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
+                  className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-left text-sm transition-colors"
                   style={{ color: "var(--fg)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.backgroundColor =
-                      "var(--accent-light)")
+                      "rgba(15,23,42,0.04)")
                   }
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.backgroundColor = "transparent")
@@ -249,10 +249,10 @@ export const ExportButton = ({
                     </span>
                   </div>
                   <span
-                    className="ml-auto rounded px-1.5 py-0.5 text-[10px] font-medium uppercase tracking-wide"
+                    className="ml-auto rounded-[6px] px-1.5 py-0.5 text-[11px] font-medium"
                     style={{
                       backgroundColor: "var(--border)",
-                      color: "var(--muted-subtle)",
+                      color: "var(--body)",
                     }}
                   >
                     {option.extension}
