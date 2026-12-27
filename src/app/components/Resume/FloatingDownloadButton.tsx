@@ -151,12 +151,14 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       label: "Clear All",
       onClick: handleClearAll,
       disabled: false,
+      tint: "var(--fun-coral)",
     },
     {
       icon: ArrowUpTrayIcon,
       label: isLoading ? "Importing..." : "Import PDF",
       onClick: () => fileInputRef.current?.click(),
       disabled: isLoading,
+      tint: "var(--fun-sky)",
     },
     {
       icon: ArrowDownTrayIcon,
@@ -166,6 +168,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         setShowDownloadConfirm(true);
       },
       disabled: false,
+      tint: "var(--fun-lime)",
     },
   ];
 
@@ -180,7 +183,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       />
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2" ref={menuRef}>
         {isOpen && (
-          <div className="glass-panel glass-strong overflow-hidden rounded-[12px] p-1.5">
+          <div className="builder-menu-enter glass-panel glass-strong overflow-hidden rounded-[12px] p-1.5">
             {menuItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -188,7 +191,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
                   key={item.label}
                   onClick={item.onClick}
                   disabled={item.disabled}
-                  className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-left text-sm transition-colors"
+                  className="flex w-full items-center gap-2.5 rounded-[8px] px-2.5 py-2 text-left text-sm transition-colors"
                   style={{
                     color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
                     backgroundColor: "transparent",
@@ -196,7 +199,13 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
                   onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                 >
-                  <Icon className="h-4 w-4 shrink-0" />
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-[#15130C]"
+                    style={{ backgroundColor: item.tint }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
                   <span className="font-medium whitespace-nowrap">{item.label}</span>
                 </button>
               );
@@ -205,7 +214,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         )}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="glass-panel animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] active:scale-95"
+          className="builder-fab glass-panel animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] active:scale-95"
           style={{ backgroundColor: "var(--surface-2)", borderColor: "var(--border-strong)" }}
           aria-label="More actions"
           aria-expanded={isOpen}

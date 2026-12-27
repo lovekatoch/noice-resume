@@ -361,25 +361,6 @@ export function captureError(opts: {
   capture("error", opts);
 }
 
-export function captureRoastGenerated(opts: {
-  overallScore: number;
-}) {
-  capture("roast_generated", opts);
-}
-
-export function captureRoastShared(opts: {
-  platform: string;
-  overallScore: number;
-}) {
-  capture("roast_shared", opts);
-}
-
-export function captureRoastCardDownloaded(opts: {
-  overallScore: number;
-}) {
-  capture("roast_card_downloaded", opts);
-}
-
 export function captureFirstRunPreFill() {
   capture("first_run_prefill");
 }

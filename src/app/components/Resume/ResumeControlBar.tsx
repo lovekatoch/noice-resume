@@ -64,7 +64,7 @@ const ResumeControlBar = ({
       <div className="flex items-center gap-1.5 px-1">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
+          className="builder-icon-btn flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
           aria-label="Zoom out"
         >
           <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
@@ -84,6 +84,17 @@ const ResumeControlBar = ({
           {zoomLevel}%
         </span>
       </div>
+
+      {/* Quiet status note */}
+      <span className="hidden items-center gap-1.5 lg:inline-flex" aria-hidden="true">
+        <span
+          className="builder-live-dot h-1.5 w-1.5 rounded-full"
+          style={{ backgroundColor: "var(--fun-lime)" }}
+        />
+        <span className="text-[11px] font-medium tracking-wide" style={{ color: "var(--muted)" }}>
+          Live preview
+        </span>
+      </span>
 
       {/* Template Dropdown + Export Button — same row on mobile */}
       <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">

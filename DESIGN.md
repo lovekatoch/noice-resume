@@ -314,8 +314,9 @@ Inverted light pill on the dark canvas.
 1. White announcement strip (product truth: free, no sign-up, browser-only).
 2. 72px sticky translucent header with wordmark, section anchors, Import PDF
    (secondary pill), Open builder (inverted primary pill).
-3. Hero: left-aligned H1, restrained supporting copy, inverted primary button,
-   translucent Import PDF button, text link, optional monthly download count.
+3. Hero: centered, text-only H1 with squiggle underline, restrained supporting
+   copy, inverted primary button, translucent Import PDF button, optional
+   monthly download count and Continue link. No resume mockup card.
 4. Mono uppercase trust line + 4-cell joined hairline stat grid.
 5. Templates carousel: hairline panel controls with 1px bordered joined cards,
    white paper preview thumbnails inside dark frames.
@@ -344,9 +345,6 @@ Inverted light pill on the dark canvas.
   backdrop `rgba(0,0,0,0.62)` + blur, inverted primary action pill.
 - AI bottom sheet: 12px top radius, surface fill, white 18% drag handle,
   hairline sections, inverted Accept pill, secondary Cancel/Regenerate pills.
-- AI Roast modal: dark surface with accent ring score, surface-2 cards, dark
-  share pill buttons; the downloadable share card uses the dark canvas with
-  Inter-only typography.
 
 ### Secondary pages
 
@@ -359,7 +357,6 @@ Inverted light pill on the dark canvas.
 - `/privacy`, `/terms`: narrow prose column, Inter 590 heading, muted body.
 - `/resume-parser`: dark canvas, documentation primitives mapped to tokens,
   surface-2 table headers, accent borders on selected examples.
-- `/roast/preview`: centered dark surface card with inverted CTA.
 
 ## Do's and Don'ts
 
@@ -394,6 +391,58 @@ Inverted light pill on the dark canvas.
   and arrow glyphs are functional marks).
 - Don't ship production deploys without explicit Board (Love) approval; use
   `npm run deploy` for the `v2` preview only.
+
+## Landing fun layer
+
+The landing page adds a playful layer on top of the Linear-derived system for a
+Gen Z audience. It stays opt-in per section and keeps product copy truthful.
+
+- **Palette tokens:** `--fun-lime #C9F25C`, `--fun-yellow #FFD84D`,
+  `--fun-coral #FF7A66`, `--fun-sky #74D7FF`, `--fun-violet #B69CFF`,
+  `--fun-pink #FF8FC8`. Use these as fills behind dark ink for stickers, marquee
+  pills, step icons and small accents, never as text on canvas.
+- **Stickers and marquee:** pill-shaped labels with `#15130C` ink and slight
+  rotation; the marquee band pauses on hover and holds still under reduced
+  motion. One marquee: don't stack more tickers.
+- **Hero:** text-only and centered — tag pill, H1 with squiggle underline,
+  supporting copy and CTAs. The former resume-deck mockup was removed on
+  request; keep the squiggle and `hero-rise` stagger as the only hero motion.
+- **Surfaces:** `Reveal` scroll entrances (opacity + translate), `SpotlightCard`
+  pointer glow, template card lift + preview zoom, `Mascot` paper-sheet
+  character before the final CTA.
+- **Motion rules:** animate `transform` and `opacity` only, disable tilt/glow
+  hover effects on touch (`@media (hover: hover)`), pause/disable all looping
+  animation under `prefers-reduced-motion`, and keep focus states intact. This
+  layer is the sanctioned exception to the "no glow shadows / gradient blobs"
+  rule, which still applies to product chrome and builder surfaces.
+
+## Builder fun layer
+
+The resume builder reuses the landing fun tokens sparingly, only on chrome and
+feedback; the form fields and the resume paper stay quiet and readable.
+
+- **Section stickers:** `SectionBadge` tiles (lime personal details, yellow
+  settings, sky work experience, yellow education, coral projects, violet
+  skills, pink custom) sit beside every form heading with a slight tilt that
+  straightens on card hover/focus-within. "Add" buttons carry a matching tinted
+  plus chip.
+- **Settings:** `Resume Settings` shows a template chip and a **Surprise me**
+  button that rolls a random template + theme colour + suggested font (same
+  logic as the landing shuffle). Theme swatches and font/size chips lift on
+  hover.
+- **Onboarding + feedback:** the builder onboarding banner uses the `Mascot`
+  at 40px with balanced copy; the celebration overlay reuses the mascot;
+  `AutoSaveIndicator` is a lime-dot "Saved on this device" pill; the control
+  bar shows a pulsing lime "Live preview" dot.
+- **Preview stage:** the preview column gets a faint indigo dot grid and paper
+  settle animation; the resume sheet lifts on hover (`hover: hover` only).
+- **Menus:** export format rows and the floating actions menu use tinted icon
+  chips (PDF lime, DOCX sky, TXT yellow, JSON violet; Clear coral, Import sky,
+  Download lime) and a short scale/fade entrance.
+- **Motion rules:** same as the landing layer — `transform`/`opacity` only,
+  hover effects gated by `@media (hover: hover)`, all animations/transitions
+  disabled under `prefers-reduced-motion`. Avoid adding looping motion inside
+  the form or preview paper.
 
 ## Migration Notes
 

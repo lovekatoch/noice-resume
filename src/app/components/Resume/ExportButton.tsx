@@ -37,6 +37,13 @@ const FORMAT_ICONS: Record<ExportFormat, React.ComponentType<any>> = {
   json: CodeBracketIcon,
 };
 
+const FORMAT_TINTS: Record<ExportFormat, string> = {
+  pdf: "var(--fun-lime)",
+  docx: "var(--fun-sky)",
+  txt: "var(--fun-yellow)",
+  json: "var(--fun-violet)",
+};
+
 export const ExportButton = ({
   pdfUrl,
   baseFileName,
@@ -173,7 +180,7 @@ export const ExportButton = ({
   return (
     <>
       <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
-        <div className="flex items-center rounded-[8px] shadow-[rgba(0,0,0,0)0px_8px_2px,rgba(0,0,0,0.01)0px_5px_2px,rgba(0,0,0,0.04)0px_3px_2px,rgba(0,0,0,0.07)0px_1px_1px,rgba(0,0,0,0.08)0px_0px_1px]">
+        <div className="builder-export-group group flex items-center rounded-[8px] shadow-[rgba(0,0,0,0)0px_8px_2px,rgba(0,0,0,0.01)0px_5px_2px,rgba(0,0,0,0.04)0px_3px_2px,rgba(0,0,0,0.07)0px_1px_1px,rgba(0,0,0,0.08)0px_0px_1px]">
           <button
             onClick={() => openDownloadDialog("pdf")}
             disabled={isExporting !== null}
@@ -184,7 +191,7 @@ export const ExportButton = ({
             {isExporting === "pdf" ? (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
-              <ArrowDownTrayIcon className="h-4 w-4" />
+              <ArrowDownTrayIcon className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-y-0.5" />
             )}
             Download PDF
           </button>
@@ -214,7 +221,7 @@ export const ExportButton = ({
             ref={dropdownRef}
             role="listbox"
             aria-label="Export format options"
-            className="glass-panel absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[12px] p-1.5"
+            className="builder-menu-enter glass-panel absolute right-0 top-full z-50 mt-2 min-w-[230px] overflow-hidden rounded-[12px] p-1.5"
           >
             {EXPORT_OPTIONS.map((option) => {
               const Icon = FORMAT_ICONS[option.format];
@@ -236,10 +243,13 @@ export const ExportButton = ({
                     (e.currentTarget.style.backgroundColor = "transparent")
                   }
                 >
-                  <Icon
-                    className="h-4 w-4 shrink-0"
-                    style={{ color: "var(--muted-subtle)" }}
-                  />
+                  <span
+                    className="flex h-7 w-7 shrink-0 items-center justify-center rounded-[7px] text-[#15130C]"
+                    style={{ backgroundColor: FORMAT_TINTS[option.format] }}
+                    aria-hidden="true"
+                  >
+                    <Icon className="h-4 w-4" />
+                  </span>
                   <div className="flex flex-col">
                     <span className="font-medium">{option.label}</span>
                     <span

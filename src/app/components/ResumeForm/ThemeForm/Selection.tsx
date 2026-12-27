@@ -23,7 +23,7 @@ const Selection = ({
 }) => {
   return (
     <div
-      className="flex cursor-pointer items-center justify-center rounded-md py-1.5 px-3 transition-colors"
+      className="builder-selection flex cursor-pointer items-center justify-center rounded-md py-1.5 px-3 transition-colors"
       onClick={onClick}
       style={{
         border: isSelected ? `1px solid ${selectedColor}` : "1px solid var(--border)",

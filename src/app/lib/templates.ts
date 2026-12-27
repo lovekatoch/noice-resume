@@ -7,7 +7,11 @@ export type TemplateId =
   | "azurill"
   | "gengar"
   | "ink"
-  | "harvard";
+  | "harvard"
+  | "porygon"
+  | "lapras"
+  | "ditto"
+  | "leafish";
 
 export interface TemplateMeta {
   id: TemplateId;
@@ -96,6 +100,38 @@ export const TEMPLATE_META: TemplateMeta[] = [
     credit: "RenderCV",
     suggestedFont: "Lora",
   },
+  {
+    id: "porygon",
+    name: "Porygon",
+    desc: "Ruled form layout: a boxed header grid and solid title bars over each section.",
+    preview: "/templates/previews/porygon.png",
+    alt: "Porygon resume template with a bordered header grid and solid section title bars",
+    credit: "Reactive Resume",
+  },
+  {
+    id: "lapras",
+    name: "Lapras",
+    desc: "Single column of rounded cards, with section headings resting on each card border.",
+    preview: "/templates/previews/lapras.png",
+    alt: "Lapras resume template with a header card and bordered cards for each section",
+    credit: "Reactive Resume",
+  },
+  {
+    id: "ditto",
+    name: "Ditto",
+    desc: "Full-width colour band across the top, contact strip below, then a narrow left rail beside the main history.",
+    preview: "/templates/previews/ditto.png",
+    alt: "Ditto resume template with a coloured header band and a two-column body beneath",
+    credit: "Reactive Resume",
+  },
+  {
+    id: "leafish",
+    name: "Leafish",
+    desc: "Tinted intro band for name and summary, contact strip, then a right-hand rail for supporting sections.",
+    preview: "/templates/previews/leafish.png",
+    alt: "Leafish resume template with a tinted intro band and a right-hand sidebar",
+    credit: "Reactive Resume",
+  },
 ];
 
 export const DEFAULT_TEMPLATE_ID: TemplateId = "executive-simple";
@@ -103,7 +139,7 @@ export const DEFAULT_TEMPLATE_ID: TemplateId = "executive-simple";
 export const getTemplateMeta = (id: string): TemplateMeta =>
   TEMPLATE_META.find((template) => template.id === id) ?? TEMPLATE_META[0];
 
-/** Returns the template id if it is one of the nine known layouts. */
+/** Returns the template id if it matches a known layout. */
 export const resolveTemplateId = (
   value: string | null | undefined
 ): TemplateId | undefined =>
