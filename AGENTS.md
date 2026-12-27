@@ -70,7 +70,7 @@ npm test              # Jest tests
 - **Persistence** — localStorage key `open-resume-state`, deep-merged on load
 - **PDF rendering** — `@react-pdf/renderer` + `pdfjs-dist`
 - **Cloudflare Pages** — project name: `noiceresume`
-- **Brand identity** — See `DESIGN.md` (Deep Navy #1E3A5F, EB Garamond + Inter, no emoji)
+- **Brand identity** — See `DESIGN.md` (Linear-derived dark system: `#08090A` canvas, Inter 510/590, inverted light pills; product copy stays NoiceResume's)
 
 ## Agent Roles (reports to CEO)
 

@@ -54,8 +54,7 @@ function DefaultFallback({ error, reset }: { error: Error; reset: () => void }) 
           <div className="mt-3 flex items-center gap-2">
             <button
               onClick={reset}
-              className="inline-flex items-center gap-1.5 rounded-md px-3 py-1.5 text-xs font-medium text-white transition-colors hover:opacity-90"
-              style={{ backgroundColor: "var(--accent)" }}
+              className="cta-primary inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-[510] transition-colors"
             >
               <svg
                 xmlns="http://www.w3.org/2000/svg"

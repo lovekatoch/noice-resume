@@ -33,14 +33,8 @@ export default function ImportResume() {
       />
 
       <header className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
-        <p
-          className="mb-3 text-xs font-semibold uppercase tracking-[0.08em]"
-          style={{ color: "var(--accent)" }}
-        >
-          Import
-        </p>
         <h1
-          className="text-balance font-display text-[clamp(2rem,5vw,2.75rem)] font-light leading-[1.1] tracking-[-0.02em]"
+          className="text-balance font-body text-[32px] font-[590] leading-[40px] tracking-[-0.02em] md:text-[44px] md:leading-[48px] md:tracking-[-0.03em]"
           style={{ color: "var(--fg)" }}
         >
           Import your existing resume
@@ -50,7 +44,7 @@ export default function ImportResume() {
           style={{ color: "var(--body)" }}
         >
           Upload a PDF and we&rsquo;ll turn it into an editable resume in
-          seconds. Your file never leaves this browser.
+          seconds.
         </p>
       </header>
 
@@ -135,8 +129,8 @@ const SectionWithHeadingAndCreateButton = ({
           onClick={() => captureImportEvent(eventName)}
           className={
             isPrimary
-              ? "cta-primary inline-flex items-center justify-center rounded-[10px] px-6 py-3 text-sm font-medium text-white"
-              : "glass-panel glass-interactive inline-flex items-center justify-center rounded-[10px] px-6 py-3 text-sm font-medium text-[var(--accent)]"
+              ? "cta-primary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-[510]"
+              : "cta-secondary inline-flex items-center justify-center rounded-full px-6 py-3 text-sm font-[510] text-[var(--fg)]"
           }
         >
           {buttonText}

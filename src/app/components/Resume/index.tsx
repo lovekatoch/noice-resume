@@ -4,7 +4,6 @@ import { ResumeIframeCSR } from "components/Resume/ResumeIFrame";
 import { ResumePDF } from "components/Resume/ResumePDF";
 import { ResumeControlBarCSR } from "components/Resume/ResumeControlBar";
 import { ThemeForm } from "components/ResumeForm/ThemeForm";
-import { SocialProofBar } from "components/SocialProofBar";
 import { useAppSelector, useAppDispatch } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings, changeSettings } from "lib/redux/settingsSlice";
@@ -77,7 +76,6 @@ export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
           onMilestone={onMilestone}
         />
         <ThemeForm />
-        <SocialProofBar />
         <section className="relative flex-1 overflow-y-auto px-2 pb-5 pt-2 scroll-mt-16 sm:px-3 md:px-5 md:pb-5 md:pt-4">
           <div className="flex justify-center">
             <ResumeIframeCSR

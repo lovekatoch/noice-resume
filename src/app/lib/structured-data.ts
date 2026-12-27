@@ -8,7 +8,7 @@ export function organizationSchema() {
     url: SITE_URL,
     logo: `${SITE_URL}/noiceresume-logo.svg`,
     description:
-      "Free, modern resume builder with AI-powered suggestions, ATS-optimized templates, and privacy-first approach. No sign-up required.",
+      "A private resume studio for ambitious professionals. AI-crafted, ATS-optimized, and completely private. No sign-up required.",
     foundingDate: "2024",
     offers: {
       "@type": "Offer",
@@ -25,7 +25,7 @@ export function websiteSchema() {
     name: "NoiceResume",
     url: SITE_URL,
     description:
-      "Create a professional resume in minutes. Free, no sign-up required, ATS-optimized templates, and AI-powered suggestions.",
+      "Craft a resume that commands attention. AI-powered, ATS-optimized, and privacy-first. Free, with no sign-up required.",
     potentialAction: {
       "@type": "SearchAction",
       target: {

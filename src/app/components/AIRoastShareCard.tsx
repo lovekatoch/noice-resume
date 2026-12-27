@@ -2,9 +2,11 @@
 
 import { forwardRef } from "react";
 
-const ACCENT = "#1E3A5F";
-const INK = "#1D1D1F";
-const INK_MUTED = "#4A4A52";
+const CANVAS = "#0F1011";
+const ACCENT = "#7170FF";
+const INK = "#F7F8F8";
+const INK_MUTED = "#8A8F98";
+const BORDER = "rgba(255,255,255,0.08)";
 
 interface RoastCategory {
   name: string;
@@ -21,9 +23,9 @@ interface RoastData {
 }
 
 function scoreColor(score: number): string {
-  if (score >= 8) return "#27A644";
-  if (score >= 5) return "#E8A317";
-  return "#DC2626";
+  if (score >= 8) return "#68CC58";
+  if (score >= 5) return "#F0BF00";
+  return "#EB5757";
 }
 
 export const AIRoastShareCard = forwardRef<
@@ -36,37 +38,26 @@ export const AIRoastShareCard = forwardRef<
       style={{
         width: 1200,
         height: 630,
-        background: "#FAFAF8",
+        background: CANVAS,
         position: "relative",
         overflow: "hidden",
         display: "flex",
         flexDirection: "column",
-        fontFamily: "Inter, system-ui, sans-serif",
+        fontFamily: "'Inter Variable', Inter, system-ui, sans-serif",
+        color: INK,
       }}
     >
-      {/* Ambient glow */}
+      {/* Quiet accent glow from the top edge */}
       <div
         style={{
           position: "absolute",
-          top: -200,
-          right: -200,
+          top: -320,
+          left: 300,
           width: 600,
           height: 600,
           borderRadius: "50%",
           background:
-            "radial-gradient(circle, rgba(30,58,95,0.05) 0%, transparent 70%)",
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          bottom: -150,
-          left: -150,
-          width: 400,
-          height: 400,
-          borderRadius: "50%",
-          background:
-            "radial-gradient(circle, rgba(30,58,95,0.03) 0%, transparent 70%)",
+            "radial-gradient(circle, rgba(113,112,255,0.10) 0%, transparent 70%)",
         }}
       />
       <div
@@ -75,9 +66,8 @@ export const AIRoastShareCard = forwardRef<
           top: 0,
           left: 0,
           right: 0,
-          height: 4,
-          background:
-            "linear-gradient(90deg, #1E3A5F, #2A5080, #1E3A5F)",
+          height: 1,
+          background: BORDER,
         }}
       />
 
@@ -107,7 +97,7 @@ export const AIRoastShareCard = forwardRef<
               width: 160,
               height: 160,
               borderRadius: "50%",
-              background: `conic-gradient(${scoreColor(roastData.overallScore)} ${roastData.overallScore * 10}%, rgba(0,0,0,0.06) ${roastData.overallScore * 10}%)`,
+              background: `conic-gradient(${scoreColor(roastData.overallScore)} ${roastData.overallScore * 10}%, rgba(255,255,255,0.08) ${roastData.overallScore * 10}%)`,
               display: "flex",
               alignItems: "center",
               justifyContent: "center",
@@ -119,7 +109,7 @@ export const AIRoastShareCard = forwardRef<
                 width: 130,
                 height: 130,
                 borderRadius: "50%",
-                background: "#FAFAF8",
+                background: CANVAS,
                 display: "flex",
                 flexDirection: "column",
                 alignItems: "center",
@@ -129,10 +119,11 @@ export const AIRoastShareCard = forwardRef<
               <span
                 style={{
                   fontSize: 52,
-                  fontWeight: 700,
+                  fontWeight: 590,
                   color: scoreColor(roastData.overallScore),
                   lineHeight: 1,
-                  fontFamily: "Inter, sans-serif",
+                  letterSpacing: "-0.03em",
+                  fontFamily: "'Inter Variable', Inter, sans-serif",
                 }}
               >
                 {roastData.overallScore}
@@ -141,8 +132,8 @@ export const AIRoastShareCard = forwardRef<
                 style={{
                   fontSize: 18,
                   color: INK_MUTED,
-                  fontWeight: 500,
-                  fontFamily: "Inter, sans-serif",
+                  fontWeight: 510,
+                  fontFamily: "'Inter Variable', Inter, sans-serif",
                 }}
               >
                 / 10
@@ -151,7 +142,7 @@ export const AIRoastShareCard = forwardRef<
           </div>
         </div>
 
-        {/* Right: Quote + Branding */}
+        {/* Right: Quote + Roast */}
         <div
           style={{
             flex: 1,
@@ -162,13 +153,12 @@ export const AIRoastShareCard = forwardRef<
         >
           <div
             style={{
-              fontSize: 32,
-              lineHeight: 1.3,
+              fontSize: 34,
+              lineHeight: 1.25,
               color: INK,
-              fontWeight: 500,
-              fontFamily:
-                "'EB Garamond', 'Times New Roman', serif",
-              fontStyle: "italic",
+              fontWeight: 510,
+              letterSpacing: "-0.03em",
+              fontFamily: "'Inter Variable', Inter, sans-serif",
             }}
           >
             &ldquo;{roastData.summary}&rdquo;
@@ -176,10 +166,10 @@ export const AIRoastShareCard = forwardRef<
 
           <div
             style={{
-              fontSize: 16,
-              lineHeight: 1.5,
-              color: INK_MUTED,
-              fontFamily: "Inter, sans-serif",
+              fontSize: 17,
+              lineHeight: 1.55,
+              color: "#D0D6E0",
+              fontFamily: "'Inter Variable', Inter, sans-serif",
             }}
           >
             {roastData.roast}
@@ -196,7 +186,7 @@ export const AIRoastShareCard = forwardRef<
           alignItems: "center",
           justifyContent: "space-between",
           padding: "20px 64px 24px",
-          borderTop: "1px solid rgba(0,0,0,0.06)",
+          borderTop: `1px solid ${BORDER}`,
         }}
       >
         <div
@@ -212,7 +202,7 @@ export const AIRoastShareCard = forwardRef<
               x="16"
               y="21"
               textAnchor="middle"
-              fill="white"
+              fill="#08090A"
               fontSize="16"
               fontWeight="bold"
             >
@@ -222,21 +212,21 @@ export const AIRoastShareCard = forwardRef<
           <span
             style={{
               fontSize: 15,
-              fontWeight: 600,
-              color: ACCENT,
-              fontFamily: "'EB Garamond', serif",
-              letterSpacing: "0.3px",
+              fontWeight: 590,
+              color: INK,
+              fontFamily: "'Inter Variable', Inter, sans-serif",
+              letterSpacing: "-0.01em",
             }}
           >
-            Built with NoiceResume
+            NoiceResume
           </span>
         </div>
         <span
           style={{
             fontSize: 14,
-            color: "#86868B",
-            fontWeight: 500,
-            fontFamily: "Inter, sans-serif",
+            color: "#62666D",
+            fontWeight: 400,
+            fontFamily: "'Inter Variable', Inter, sans-serif",
           }}
         >
           noiceresume.pages.dev

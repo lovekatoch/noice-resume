@@ -173,16 +173,16 @@ export const ExportButton = ({
   return (
     <>
       <div ref={containerRef} className="relative" onKeyDown={handleKeyDown}>
-        <div className="flex items-center rounded-[10px] shadow-[0_1px_2px_rgba(15,23,42,0.12)]">
+        <div className="flex items-center rounded-[8px] shadow-[rgba(0,0,0,0)0px_8px_2px,rgba(0,0,0,0.01)0px_5px_2px,rgba(0,0,0,0.04)0px_3px_2px,rgba(0,0,0,0.07)0px_1px_1px,rgba(0,0,0,0.08)0px_0px_1px]">
           <button
             onClick={() => openDownloadDialog("pdf")}
             disabled={isExporting !== null}
-            className="flex items-center gap-2 whitespace-nowrap rounded-l-[10px] px-4 py-2 text-sm font-medium text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="flex items-center gap-2 whitespace-nowrap rounded-l-[8px] px-4 py-2 text-sm font-[510] transition-colors hover:bg-[var(--invert-bg-hover)] disabled:opacity-60"
+            style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
             aria-label="Download PDF"
           >
             {isExporting === "pdf" ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
               <ArrowDownTrayIcon className="h-4 w-4" />
             )}
@@ -191,17 +191,18 @@ export const ExportButton = ({
           <button
             onClick={() => setIsOpen(!isOpen)}
             disabled={isExporting !== null}
-            className="flex items-center rounded-r-[10px] px-2.5 py-2 text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.14)] transition-colors hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="flex items-center rounded-r-[8px] px-2.5 py-2 transition-colors hover:bg-[var(--invert-bg-hover)] disabled:opacity-60"
             style={{
-              backgroundColor: "var(--accent)",
-              borderLeft: "1px solid rgba(255,255,255,0.15)",
+              backgroundColor: "var(--invert-bg)",
+              color: "var(--invert-fg)",
+              borderLeft: "1px solid rgba(8,9,10,0.14)",
             }}
             aria-label="More export options"
             aria-expanded={isOpen}
             aria-haspopup="listbox"
           >
             <ChevronDownIcon
-              className={`h-3.5 w-3.5 text-white transition-transform ${
+              className={`h-3.5 w-3.5 transition-transform ${
                 isOpen ? "rotate-180" : ""
               }`}
             />
@@ -229,7 +230,7 @@ export const ExportButton = ({
                   style={{ color: "var(--fg)" }}
                   onMouseEnter={(e) =>
                     (e.currentTarget.style.backgroundColor =
-                      "rgba(15,23,42,0.04)")
+                      "rgba(255,255,255,0.05)")
                   }
                   onMouseLeave={(e) =>
                     (e.currentTarget.style.backgroundColor = "transparent")

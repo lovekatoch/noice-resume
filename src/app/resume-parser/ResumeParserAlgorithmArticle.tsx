@@ -58,7 +58,7 @@ export const ResumeParserAlgorithmArticle = ({
         <span key={idx}>
           {item.text}
           {idx !== line.length - 1 && (
-            <span className="select-none font-extrabold text-sky-400">
+            <span className="select-none font-extrabold text-[var(--accent-hover)]">
               &nbsp;&nbsp;{"|"}&nbsp;&nbsp;
             </span>
           )}
@@ -140,7 +140,7 @@ export const ResumeParserAlgorithmArticle = ({
         (Note that x,y position is relative to the bottom left corner of the
         page, which is the origin 0,0)
       </Paragraph>
-      <div className="mt-4 max-h-72 overflow-y-scroll border scrollbar scrollbar-track-gray-100 scrollbar-thumb-gray-200 scrollbar-w-3">
+      <div className="mt-4 max-h-72 overflow-y-auto rounded-[8px] border border-[var(--border)]">
         <Table
           table={step1TextItemsTable}
           className="!border-none"
@@ -206,12 +206,12 @@ export const ResumeParserAlgorithmArticle = ({
         from the resume PDF added, as shown in the table below. The result is
         much more readable when displayed in lines. (Some lines might have
         multiple text items, which are separated by a blue vertical divider{" "}
-        <span className="select-none font-extrabold text-sky-400">
+        <span className="select-none font-extrabold text-[var(--accent-hover)]">
           &nbsp;{"|"}&nbsp;
         </span>
         )
       </Paragraph>
-      <div className="mt-4 max-h-96 overflow-y-scroll border scrollbar scrollbar-track-gray-100 scrollbar-thumb-gray-200 scrollbar-w-3">
+      <div className="mt-4 max-h-96 overflow-y-auto rounded-[8px] border border-[var(--border)]">
         <Table table={step2LinesTable} className="!border-none" />
       </div>
       {/* Step 3. Group lines into sections */}
@@ -254,7 +254,7 @@ export const ResumeParserAlgorithmArticle = ({
         resume and groups those lines with the associated section title, as
         shown in the table below. Note that{" "}
         <span className="font-bold">the section titles are bolded</span> and{" "}
-        <span className="bg-teal-50">
+        <span className="parser-highlight">
           the lines associated with the section are highlighted with the same
           colors
         </span>
@@ -418,12 +418,12 @@ const Step3SectionsTable = ({
   const trClassNames = [];
   let lineCounter = 0;
   const BACKGROUND_COLORS = [
-    "bg-red-50",
-    "bg-yellow-50",
-    "bg-orange-50",
-    "bg-green-50",
-    "bg-blue-50",
-    "bg-purple-50",
+    "parser-tint-0",
+    "parser-tint-1",
+    "parser-tint-2",
+    "parser-tint-3",
+    "parser-tint-4",
+    "parser-tint-5",
   ] as const;
   const sectionsEntries = Object.entries(sections);
 
@@ -434,7 +434,7 @@ const Step3SectionsTable = ({
           <span key={idx}>
             {item.text}
             {idx !== line.length - 1 && (
-              <span className="select-none font-extrabold text-sky-400">
+              <span className="select-none font-extrabold text-[var(--accent-hover)]">
                 &nbsp;&nbsp;{"|"}&nbsp;&nbsp;
               </span>
             )}
@@ -461,7 +461,7 @@ const Step3SectionsTable = ({
   }
 
   return (
-    <div className="mt-4 max-h-96 overflow-y-scroll border scrollbar scrollbar-track-gray-100 scrollbar-thumb-gray-200 scrollbar-w-3">
+    <div className="mt-4 max-h-96 overflow-y-auto rounded-[8px] border border-[var(--border)]">
       <Table
         table={table}
         className="!border-none"

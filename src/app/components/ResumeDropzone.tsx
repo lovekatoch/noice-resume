@@ -134,9 +134,9 @@ export const ResumeDropzone = ({
               <div
                 className="mx-auto mb-4 flex h-14 w-14 items-center justify-center rounded-full"
                 style={{
-                  backgroundColor: "rgba(255,255,255,0.7)",
+                  backgroundColor: "rgba(255,255,255,0.05)",
                   color: "var(--accent)",
-                  boxShadow: "inset 0 1px 0 rgba(255,255,255,0.95), 0 8px 20px -10px rgba(15,23,42,0.22)",
+                  border: "1px solid var(--border)",
                 }}
               >
                 <ArrowUpTrayIcon className="h-6 w-6" aria-hidden="true" />
@@ -164,7 +164,7 @@ export const ResumeDropzone = ({
                   "inline-flex cursor-pointer items-center justify-center gap-2 whitespace-nowrap rounded-full text-sm font-semibold transition-all focus-within:ring-2 focus-within:ring-[var(--accent)] focus-within:ring-offset-2",
                   playgroundView
                     ? "glass-panel px-4 py-2"
-                    : "cta-primary px-6 py-3 text-white"
+                    : "cta-primary px-6 py-3"
                 )}
                 style={
                   playgroundView
@@ -210,7 +210,7 @@ export const ResumeDropzone = ({
               <div className="mt-5">
                 <button
                   type="button"
-                  className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold text-white"
+                  className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
                   onClick={onImportClick}
                   aria-label="Import and continue"
                 >

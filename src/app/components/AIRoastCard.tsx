@@ -78,18 +78,18 @@ function saveCachedRoast(cacheKey: string | null, data: RoastData): void {
   }
 }
 
-const ACCENT = "#1E3A5F";
-const CANVAS = "#FFFFFF";
-const INK = "#1D1D1F";
-const INK_MUTED = "#4A4A52";
-const INK_SUBTLE = "#86868B";
+const ACCENT = "#7170FF";
+const CANVAS = "#0F1011";
+const INK = "#F7F8F8";
+const INK_MUTED = "#D0D6E0";
+const INK_SUBTLE = "#8A8F98";
 
 function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
   const radius = (size - 12) / 2;
   const circumference = 2 * Math.PI * radius;
   const progress = score / 10;
   const strokeDashoffset = circumference * (1 - progress);
-  const color = score >= 8 ? "#27A644" : score >= 5 ? "#E8A317" : "#DC2626";
+  const color = score >= 8 ? "#68CC58" : score >= 5 ? "#F0BF00" : "#EB5757";
 
   return (
     <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`}>
@@ -98,7 +98,7 @@ function ScoreRing({ score, size = 80 }: { score: number; size?: number }) {
         cy={size / 2}
         r={radius}
         fill="none"
-        stroke="rgba(0,0,0,0.06)"
+        stroke="rgba(255,255,255,0.1)"
         strokeWidth="4"
       />
       <circle
@@ -263,7 +263,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
       onClick={onClose}
     >
       <div
-        className="w-full max-w-sm rounded-2xl overflow-hidden"
+        className="w-full max-w-sm rounded-[12px] overflow-hidden"
         style={{
           backgroundColor: CANVAS,
           boxShadow: "0 25px 60px rgba(0,0,0,0.3)",
@@ -305,13 +305,13 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
           <div className="flex flex-col items-center py-12 px-6 gap-4">
             <div
               className="rounded-full p-3"
-              style={{ backgroundColor: "rgba(220,38,38,0.1)" }}
+              style={{ backgroundColor: "rgba(235,87,87,0.12)" }}
             >
               <svg
                 className="h-6 w-6"
                 fill="none"
                 viewBox="0 0 24 24"
-                stroke="#DC2626"
+                stroke="var(--error)"
                 strokeWidth="2"
               >
                 <path
@@ -327,7 +327,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
             <button
               onClick={onClose}
               className="rounded-lg px-6 py-2 text-sm font-medium transition-opacity hover:opacity-80"
-              style={{ backgroundColor: ACCENT, color: "white" }}
+              style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
             >
               Close
             </button>
@@ -351,8 +351,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                 <div
                   className="rounded-xl p-4"
                   style={{
-                    backgroundColor: "#F5F5F7",
-                    border: "1px solid rgba(0,0,0,0.04)",
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
                   }}
                 >
                   <p
@@ -370,7 +370,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   <div
                     key={cat.name}
                     className="rounded-lg p-3"
-                    style={{ backgroundColor: "#F5F5F7" }}
+                    style={{ backgroundColor: "var(--surface-2)" }}
                   >
                     <div className="flex items-center justify-between mb-1">
                       <span
@@ -384,10 +384,10 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                         style={{
                           color:
                             cat.score >= 8
-                              ? "#27A644"
+                              ? "#68CC58"
                               : cat.score >= 5
-                              ? "#E8A317"
-                              : "#DC2626",
+                              ? "#F0BF00"
+                              : "#EB5757",
                         }}
                       >
                         {cat.score}/10
@@ -409,8 +409,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   <div
                     className="rounded-lg p-3 flex items-start gap-2"
                     style={{
-                      backgroundColor: "rgba(30,58,95,0.06)",
-                      border: "1px solid rgba(30,58,95,0.1)",
+                      backgroundColor: "rgba(113,112,255,0.10)",
+                      border: "1px solid rgba(113,112,255,0.25)",
                     }}
                   >
                     <svg
@@ -444,7 +444,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                     x="16"
                     y="21"
                     textAnchor="middle"
-                    fill="white"
+                    fill="#08090A"
                     fontSize="16"
                     fontWeight="bold"
                   >
@@ -463,8 +463,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   disabled={downloadLoading}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-medium transition-all hover:opacity-80 disabled:opacity-50"
                   style={{
-                    backgroundColor: ACCENT,
-                    color: "white",
+                    backgroundColor: "var(--invert-bg)",
+                    color: "var(--invert-fg)",
                     border: "none",
                   }}
                 >
@@ -514,8 +514,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   onClick={handleShareX}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-medium transition-all hover:opacity-80"
                   style={{
-                    backgroundColor: "#F5F5F7",
-                    border: "1px solid rgba(0,0,0,0.06)",
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
                     color: INK,
                   }}
                 >
@@ -528,8 +528,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   onClick={handleShareLinkedIn}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-medium transition-all hover:opacity-80"
                   style={{
-                    backgroundColor: "#F5F5F7",
-                    border: "1px solid rgba(0,0,0,0.06)",
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
                     color: INK,
                   }}
                 >
@@ -542,8 +542,8 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                   onClick={handleCopyLink}
                   className="flex items-center justify-center gap-2 w-full py-2.5 rounded-lg text-sm font-medium transition-all hover:opacity-80"
                   style={{
-                    backgroundColor: "#F5F5F7",
-                    border: "1px solid rgba(0,0,0,0.06)",
+                    backgroundColor: "var(--surface-2)",
+                    border: "1px solid var(--border)",
                     color: INK,
                   }}
                 >
@@ -553,7 +553,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                       height="16"
                       viewBox="0 0 24 24"
                       fill="none"
-                      stroke="#27A644"
+                      stroke="#68CC58"
                       strokeWidth="2"
                       strokeLinecap="round"
                       strokeLinejoin="round"
@@ -585,7 +585,7 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
                 target="_blank"
                 rel="noopener noreferrer"
                 className="block text-center py-3 text-sm font-semibold transition-opacity hover:opacity-90"
-                style={{ backgroundColor: ACCENT, color: "white" }}
+                style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
               >
                 Build your own free resume →
               </a>

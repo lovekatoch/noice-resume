@@ -8,6 +8,8 @@ import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings } from "lib/redux/settingsSlice";
 import { ResumePDF } from "components/Resume/ResumePDF";
 import { DownloadConfirmDialog } from "components/Resume/DownloadConfirmDialog";
+import { ClearResumeDialog } from "components/ClearResumeDialog";
+import { clearResumeStateAndReload } from "lib/redux/clear-resume";
 import {
   capturePdfGenerationStarted,
   captureDownload,
@@ -16,8 +18,6 @@ import { parseResumeFromPdf } from "lib/parse-resume-from-pdf";
 import { saveStateToLocalStorage } from "lib/redux/local-storage";
 import { initialSettings } from "lib/redux/settingsSlice";
 import { deepClone } from "lib/deep-clone";
-import { useDispatch } from "react-redux";
-import { setResume, initialResumeState } from "lib/redux/resumeSlice";
 import { changeSettings } from "lib/redux/settingsSlice";
 import type { ShowForm } from "lib/redux/settingsSlice";
 
@@ -32,9 +32,9 @@ function getResumeBaseName(name: string): string {
 function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
   const resume = useAppSelector(selectResume);
   const settings = useAppSelector(selectSettings);
-  const dispatch = useDispatch();
   const [isOpen, setIsOpen] = useState(false);
   const [showDownloadConfirm, setShowDownloadConfirm] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -95,12 +95,13 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
   }, [instance.url, template, baseFileName, onMilestone]);
 
   const handleClearAll = useCallback(() => {
-    localStorage.setItem("open-resume-state", JSON.stringify({
-      resume: structuredClone(initialResumeState),
-      settings: initialSettings,
-    }));
     setIsOpen(false);
-    window.location.reload();
+    setShowClearConfirm(true);
+  }, []);
+
+  const confirmClearAll = useCallback(() => {
+    setShowClearConfirm(false);
+    clearResumeStateAndReload();
   }, []);
 
   const handleImportPdf = useCallback(async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -192,7 +193,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
                     color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
                     backgroundColor: "transparent",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(15,23,42,0.04)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -204,7 +205,8 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         )}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="glass-panel glass-strong animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[rgba(15,23,42,0.16)] active:scale-95"
+          className="glass-panel animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] active:scale-95"
+          style={{ backgroundColor: "var(--surface-2)", borderColor: "var(--border-strong)" }}
           aria-label="More actions"
           aria-expanded={isOpen}
           aria-haspopup="menu"
@@ -219,6 +221,12 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
           isPreparing={!instance.url}
           onCancel={() => setShowDownloadConfirm(false)}
           onConfirm={triggerDownload}
+        />
+      )}
+      {showClearConfirm && (
+        <ClearResumeDialog
+          onCancel={() => setShowClearConfirm(false)}
+          onConfirm={confirmClearAll}
         />
       )}
     </>

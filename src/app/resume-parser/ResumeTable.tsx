@@ -5,7 +5,7 @@ import { deepClone } from "lib/deep-clone";
 import { cx } from "lib/cx";
 
 const TableRowHeader = ({ children }: { children: React.ReactNode }) => (
-  <tr className="divide-x bg-gray-50">
+  <tr className="divide-x bg-[var(--surface-2)]">
     <th className="px-3 py-2 font-semibold" scope="colgroup" colSpan={2}>
       {children}
     </th>
@@ -49,7 +49,7 @@ export const ResumeTable = ({ resume }: { resume: Resume }) => {
       : resume.workExperiences;
   const skills = [...resume.skills.descriptions];
   return (
-    <table className="mt-2 w-full border text-sm text-gray-900">
+    <table className="mt-2 w-full border text-sm text-[var(--fg)]">
       <tbody className="divide-y text-left align-top">
         <TableRowHeader>Profile</TableRowHeader>
         <TableRow label="Name" value={resume.profile.name} />

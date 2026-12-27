@@ -52,9 +52,8 @@ export const BaseForm = ({
     className={`flex w-full flex-col gap-3 border ${className}`}
     style={{
       backgroundColor: "var(--surface)",
-      borderColor: "rgba(15,23,42,0.06)",
-      borderRadius: 18,
-      boxShadow: "0 1px 2px rgba(15,23,42,0.04), 0 12px 30px -18px rgba(15,23,42,0.18)",
+      borderColor: "var(--border)",
+      borderRadius: 12,
       padding: "18px",
       marginBottom: "12px",
     }}
@@ -138,7 +137,7 @@ export const Form = ({
           <Icon className="h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
           <input
             type="text"
-            className="block w-full cursor-pointer border-b border-transparent text-base font-semibold outline-none"
+            className="block w-full cursor-pointer border-b border-transparent bg-transparent text-base font-semibold outline-none"
             style={{ color: "var(--fg)" }}
             value={heading}
             onChange={(e) => setHeading(e.target.value)}

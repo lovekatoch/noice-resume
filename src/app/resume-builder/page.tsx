@@ -7,9 +7,10 @@ import { Resume } from "components/Resume";
 import { FloatingDownloadButton } from "components/Resume/FloatingDownloadButton";
 import { CelebrationOverlay } from "components/CelebrationOverlay";
 import { changeSettings, changeShowForm } from "lib/redux/settingsSlice";
-import { setResume, initialResumeState } from "lib/redux/resumeSlice";
-import { initialSettings } from "lib/redux/settingsSlice";
+import { setResume } from "lib/redux/resumeSlice";
 import { END_HOME_RESUME } from "home/constants";
+import { ClearResumeDialog } from "components/ClearResumeDialog";
+import { clearResumeStateAndReload } from "lib/redux/clear-resume";
 import { captureBuilderSession, captureTemplateSelected, captureFirstRunPreFill, captureQuickStartSelected, captureOnboardingHintDismissed, captureSectionAutoShown } from "lib/analytics";
 import { getTemplateMeta, resolveTemplateId } from "lib/templates";
 import StructuredData from "components/StructuredData";
@@ -19,6 +20,7 @@ export default function Create() {
   const [mobileTab, setMobileTab] = useState<"form" | "preview">("preview");
   const [isMobile, setIsMobile] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const dispatch = useDispatch();
   const searchParams = useSearchParams();
@@ -132,14 +134,14 @@ export default function Create() {
       />
       {/* Mobile tab bar — floating segmented glass capsule */}
       {isMobile && (
-        <div className="sticky top-14 z-30 px-4 pt-2">
+        <div className="sticky top-16 z-30 px-4 pt-2">
           <div className="glass-nav grid grid-cols-2 gap-1 p-1">
             <button
               onClick={() => setMobileTab("form")}
               aria-pressed={mobileTab === "form"}
-              className={`rounded-[10px] py-2 text-center text-sm font-medium transition-colors ${
+              className={`rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
                 mobileTab === "form"
-                  ? "bg-white text-[var(--accent)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                  ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
@@ -148,9 +150,9 @@ export default function Create() {
             <button
               onClick={() => setMobileTab("preview")}
               aria-pressed={mobileTab === "preview"}
-              className={`rounded-[10px] py-2 text-center text-sm font-medium transition-colors ${
+              className={`rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
                 mobileTab === "preview"
-                  ? "bg-white text-[var(--accent)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
+                  ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
@@ -163,8 +165,8 @@ export default function Create() {
       {showOnboarding && (
         <div className="shrink-0 px-3 pt-2 md:px-4 md:pt-3">
           <div className="glass-panel glass-strong flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:px-4 md:py-3">
-            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] text-[11px] font-semibold text-white md:mt-0"
-              style={{ backgroundColor: "var(--accent)" }}
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] text-[11px] font-[590] md:mt-0"
+              style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
             >
               i
             </div>
@@ -178,15 +180,9 @@ export default function Create() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => {
-                  localStorage.setItem("open-resume-state", JSON.stringify({
-                    resume: structuredClone(initialResumeState),
-                    settings: initialSettings,
-                  }));
-                  window.location.reload();
-                }}
-                className="shrink-0 rounded-[8px] px-3 py-1 text-xs font-medium transition-colors hover:bg-black/[0.04]"
-                style={{ color: "var(--error, #DC2626)", border: "1px solid rgba(220,38,38,0.2)" }}
+                onClick={() => setShowClearConfirm(true)}
+                className="shrink-0 rounded-[8px] px-3 py-1 text-xs font-medium transition-colors hover:bg-white/[0.06]"
+                style={{ color: "var(--error, #DC2626)", border: "1px solid rgba(235,87,87,0.28)" }}
                 aria-label="Clear all fields"
               >
                 Clear all
@@ -196,7 +192,7 @@ export default function Create() {
                   setShowOnboarding(false);
                   captureOnboardingHintDismissed();
                 }}
-                className="shrink-0 rounded-[8px] p-1 transition-colors hover:bg-black/[0.04]"
+                className="shrink-0 rounded-[8px] p-1 transition-colors hover:bg-white/[0.06]"
                 style={{ color: "var(--muted-subtle)" }}
                 aria-label="Dismiss"
               >
@@ -225,13 +221,22 @@ export default function Create() {
           className="ambient-preview md:col-span-7 md:h-full md:min-h-0 md:overflow-hidden md:border-l"
           style={{
             display: isMobile && mobileTab !== "preview" ? "none" : undefined,
-            borderColor: "rgba(15,23,42,0.06)",
+            borderColor: "var(--border)",
           }}
         >
           <Resume onMilestone={handleMilestone} />
         </div>
       </div>
       <FloatingDownloadButton onMilestone={handleMilestone} />
+      {showClearConfirm && (
+        <ClearResumeDialog
+          onCancel={() => setShowClearConfirm(false)}
+          onConfirm={() => {
+            setShowClearConfirm(false);
+            clearResumeStateAndReload();
+          }}
+        />
+      )}
     </main>
   );
 }

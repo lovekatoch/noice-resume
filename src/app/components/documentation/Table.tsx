@@ -17,11 +17,11 @@ export const Table = ({
   const tableBody = table.slice(1);
   return (
     <table
-      className={cx("w-full divide-y border text-sm text-gray-900", className)}
+      className={cx("w-full divide-y border text-sm text-[var(--fg)]", className)}
     >
-      <thead className="divide-y bg-gray-50 text-left align-top">
+      <thead className="divide-y bg-[var(--surface-2)] text-left align-top">
         {title && (
-          <tr className="divide-x bg-gray-50">
+          <tr className="divide-x bg-[var(--surface-2)]">
             <th
               className="px-2 py-1.5 font-bold"
               scope="colSpan"
@@ -31,7 +31,7 @@ export const Table = ({
             </th>
           </tr>
         )}
-        <tr className="divide-x bg-gray-50">
+        <tr className="divide-x bg-[var(--surface-2)]">
           {tableHeader.map((item, idx) => (
             <th className="px-2 py-1.5 font-semibold" scope="col" key={idx}>
               {item}

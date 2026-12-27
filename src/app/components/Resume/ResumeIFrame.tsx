@@ -114,7 +114,7 @@ const ResumeIframe = ({
     <div className="flex justify-center w-full">
       <div
         ref={containerRef}
-        className="w-full overflow-hidden rounded-[14px] bg-[var(--surface)] shadow-[0_28px_70px_-32px_rgba(15,23,42,0.34),0_6px_18px_-6px_rgba(15,23,42,0.10)] ring-1 ring-black/[0.06]"
+        className="w-full overflow-hidden rounded-[8px] bg-[var(--surface)] shadow-[0_24px_60px_-24px_rgba(0,0,0,0.6)] ring-1 ring-white/[0.08]"
         style={{
           aspectRatio: `${documentWidth} / ${documentHeight}`,
         }}

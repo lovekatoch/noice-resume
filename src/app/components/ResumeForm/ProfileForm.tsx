@@ -189,15 +189,15 @@ Write a compelling professional summary / sales pitch for this candidate based o
         <div
           className="rounded-lg p-3 flex items-center justify-between gap-2"
           style={{
-            backgroundColor: "rgba(30,58,95,0.06)",
-            border: "1px solid rgba(30,58,95,0.12)",
+            backgroundColor: "var(--surface-2)",
+            border: "1px solid var(--border)",
           }}
         >
           <div className="flex items-center gap-2">
-            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="#1E3A5F" strokeWidth="2">
+            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="var(--accent)" strokeWidth="2">
               <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
             </svg>
-            <p className="text-xs" style={{ color: "#4A4A52" }}>
+            <p className="text-xs" style={{ color: "var(--body)" }}>
               Want to see your resume score?
             </p>
           </div>
@@ -207,15 +207,14 @@ Write a compelling professional summary / sales pitch for this candidate based o
                 setShowRoastPrompt(false);
                 setShowRoastCard(true);
               }}
-              className="rounded-md px-3 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ backgroundColor: "#1E3A5F", color: "white" }}
+              className="cta-primary rounded-full px-3 py-1.5 text-xs font-[510]"
             >
               Roast my resume
             </button>
             <button
               onClick={() => setShowRoastPrompt(false)}
-              className="rounded-md px-2 py-1.5 text-xs font-medium transition-opacity hover:opacity-80"
-              style={{ color: "#86868B" }}
+              className="rounded-full px-2 py-1.5 text-xs font-medium transition-opacity hover:opacity-70"
+              style={{ color: "var(--muted)" }}
             >
               No thanks
             </button>

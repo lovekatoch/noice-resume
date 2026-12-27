@@ -21,14 +21,6 @@ function CopyIcon() {
   );
 }
 
-function HeartIcon() {
-  return (
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-      <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
-    </svg>
-  );
-}
-
 function DiscordIcon() {
   return (
     <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: "#5865F2", flexShrink: 0 }}>
@@ -45,7 +37,6 @@ interface PostDownloadShareProps {
   headline?: string;
   onDownload?: () => void;
   downloadLabel?: string;
-  onReferralDashboard?: () => void;
   isShareUrlLoading?: boolean;
 }
 
@@ -57,11 +48,9 @@ export function PostDownloadShare({
   headline,
   onDownload,
   downloadLabel = "Download PDF",
-  onReferralDashboard,
   isShareUrlLoading = false,
 }: PostDownloadShareProps) {
   const [copied, setCopied] = useState(false);
-  const [referralCopied, setReferralCopied] = useState(false);
   const [exiting, setExiting] = useState(false);
   const [entered, setEntered] = useState(false);
   const closeRef = useRef<HTMLButtonElement>(null);
@@ -75,9 +64,6 @@ export function PostDownloadShare({
       ? `Check out this resume (${headline}) -- built with NoiceResume`
       : "Check out my resume -- built with NoiceResume";
   const shareTagline = "Free AI resume builder, no sign-up: noiceresume.pages.dev";
-  const referralUrl = shareId
-    ? `${shareUrl}?ref=${shareId}`
-    : `${shareUrl}?ref=invite`;
 
   useEffect(() => {
     closeRef.current?.focus();
@@ -102,11 +88,6 @@ export function PostDownloadShare({
     setExiting(true);
     setTimeout(onClose, 200);
   }, [onClose]);
-
-  const handleOpenReferral = useCallback(() => {
-    setExiting(true);
-    setTimeout(() => onReferralDashboard?.(), 200);
-  }, [onReferralDashboard]);
 
   const handleBackdropClick = useCallback((e: React.MouseEvent) => {
     if (e.target === e.currentTarget) handleClose();
@@ -136,14 +117,6 @@ export function PostDownloadShare({
   };
 
   const [discordCopied, setDiscordCopied] = useState(false);
-
-  const handleReferralLink = () => {
-    navigator.clipboard.writeText(referralUrl).then(() => {
-      setReferralCopied(true);
-      captureShareEvent("share_link_copied", { share_url: referralUrl, is_referral: true });
-      setTimeout(() => setReferralCopied(false), 2000);
-    });
-  };
 
   const handleDiscordShare = () => {
     if (isShareUrlLoading) return;
@@ -180,11 +153,11 @@ export function PostDownloadShare({
         role="dialog"
         aria-modal="true"
         aria-label="Share your resume"
-        className="w-full max-w-sm rounded-2xl p-6"
+        className="w-full max-w-sm rounded-[12px] p-6"
         style={{
           backgroundColor: "var(--surface)",
-          border: "1px solid var(--border)",
-          boxShadow: "0 24px 48px rgba(0,0,0,0.15)",
+          border: "1px solid var(--border-strong)",
+          boxShadow: "0 24px 48px rgba(0,0,0,0.5)",
           opacity: entered && !exiting ? 1 : 0,
           transform: entered && !exiting ? "translateY(0) scale(1)" : "translateY(16px) scale(0.95)",
           transition: "all 0.3s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -204,7 +177,7 @@ export function PostDownloadShare({
             <CheckIcon />
           </div>
           <div className="flex-1 min-w-0">
-            <h3 className="text-sm" style={{ color: "var(--fg)", fontFamily: "var(--font-display)" }}>
+            <h3 className="text-sm font-[590]" style={{ color: "var(--fg)" }}>
               Your resume is ready
             </h3>
             <p className="text-xs mt-0.5" style={{ color: "var(--body)" }}>
@@ -228,8 +201,7 @@ export function PostDownloadShare({
         {onDownload && (
           <button
             onClick={onDownload}
-            className="flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-semibold text-white transition-all hover:opacity-90 active:scale-[0.98] mb-5"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="cta-primary flex w-full items-center justify-center gap-2 px-5 py-2.5 rounded-full text-sm font-[510] transition-all active:scale-[0.98] mb-5"
           >
             <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
               <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -280,43 +252,10 @@ export function PostDownloadShare({
           </button>
         </div>
 
-        <div className="relative my-4">
-          <div className="absolute inset-0 flex items-center">
-            <div style={{ borderTop: "1px solid var(--border)" }} className="w-full" />
-          </div>
-          <div className="relative flex justify-center">
-            <span className="px-2 text-[10px] uppercase tracking-wider" style={{ color: "var(--muted)", backgroundColor: "var(--surface)", letterSpacing: "0.06em" }}>
-              Share
-            </span>
-          </div>
-        </div>
-
-        <button
-          onClick={handleReferralLink}
-          className="share-btn flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium w-full"
-          style={{
-            backgroundColor: "var(--accent-light)",
-            border: "1px solid transparent",
-            color: referralCopied ? "var(--success)" : "var(--accent)",
-          }}
-        >
-          {referralCopied ? <CheckIcon /> : <HeartIcon />}
-          {referralCopied ? "Referral link copied" : "Invite a friend"}
-        </button>
-
         <div className="mt-4 pt-3 border-t text-center" style={{ borderColor: "var(--border)" }}>
           <p className="text-[11px]" style={{ color: "var(--muted)" }}>
             <span style={{ color: "var(--accent)", fontWeight: 600 }}>8,400+</span> resumes created this month
           </p>
-          {onReferralDashboard && (
-            <button
-              onClick={handleOpenReferral}
-              className="mt-2 text-[11px] font-medium transition-opacity hover:opacity-70"
-              style={{ color: "var(--accent)" }}
-            >
-              View your referral stats
-            </button>
-          )}
         </div>
       </div>
     </div>
