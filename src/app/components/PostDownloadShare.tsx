@@ -46,6 +46,7 @@ interface PostDownloadShareProps {
   onDownload?: () => void;
   downloadLabel?: string;
   onReferralDashboard?: () => void;
+  isShareUrlLoading?: boolean;
 }
 
 export function PostDownloadShare({
@@ -57,6 +58,7 @@ export function PostDownloadShare({
   onDownload,
   downloadLabel = "Download PDF",
   onReferralDashboard,
+  isShareUrlLoading = false,
 }: PostDownloadShareProps) {
   const [copied, setCopied] = useState(false);
   const [referralCopied, setReferralCopied] = useState(false);
@@ -111,6 +113,7 @@ export function PostDownloadShare({
   }, [handleClose]);
 
   const handleCopyLink = () => {
+    if (isShareUrlLoading) return;
     navigator.clipboard.writeText(shareUrl).then(() => {
       setCopied(true);
       captureShareEvent("share_link_copied", { share_url: shareUrl });
@@ -119,12 +122,14 @@ export function PostDownloadShare({
   };
 
   const handleTweet = () => {
+    if (isShareUrlLoading) return;
     captureShareEvent("share_clicked", { share_medium: "twitter" });
     const tweetText = encodeURIComponent(`${shareText}\n\n${shareTagline}\n${shareUrl}`);
     window.open(`https://twitter.com/intent/tweet?text=${tweetText}`, "_blank", "noopener,noreferrer");
   };
 
   const handleLinkedIn = () => {
+    if (isShareUrlLoading) return;
     captureShareEvent("share_clicked", { share_medium: "linkedin" });
     const linkedInText = encodeURIComponent(`${shareText}\n\n${shareTagline}`);
     window.open(`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(shareUrl)}&summary=${linkedInText}`, "_blank", "noopener,noreferrer");
@@ -141,6 +146,7 @@ export function PostDownloadShare({
   };
 
   const handleDiscordShare = () => {
+    if (isShareUrlLoading) return;
     const discordText = [
       `**${shareText}**`,
       `${shareUrl}`,
@@ -154,7 +160,7 @@ export function PostDownloadShare({
     });
   };
 
-  const sharedBtnClasses = "share-btn flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium w-full";
+  const sharedBtnClasses = "share-btn flex items-center gap-3 px-4 py-2.5 rounded-full text-sm font-medium w-full disabled:opacity-50 disabled:cursor-not-allowed";
   const sharedBtnStyle: React.CSSProperties = {
     backgroundColor: "var(--canvas)",
     border: "1px solid var(--border)",
@@ -234,22 +240,30 @@ export function PostDownloadShare({
           </button>
         )}
 
-        <div className="flex flex-col gap-2">
-          <p className="text-xs font-semibold uppercase tracking-wider mb-1" style={{ color: "var(--muted)", letterSpacing: "0.06em" }}>
-            Share
-          </p>
+        <div className="flex flex-col gap-2" aria-busy={isShareUrlLoading}>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <p className="text-xs font-semibold uppercase tracking-wider" style={{ color: "var(--muted)", letterSpacing: "0.06em" }}>
+              Share
+            </p>
+            {isShareUrlLoading && (
+              <span className="inline-flex items-center gap-1.5 text-[11px]" style={{ color: "var(--muted)" }}>
+                <span className="h-3 w-3 animate-spin rounded-full border border-current border-t-transparent" aria-hidden="true" />
+                Creating link…
+              </span>
+            )}
+          </div>
 
-          <button onClick={handleTweet} className={sharedBtnClasses} style={sharedBtnStyle}>
+          <button onClick={handleTweet} disabled={isShareUrlLoading} className={sharedBtnClasses} style={sharedBtnStyle}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: "#000", flexShrink: 0 }}><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
             Share on X / Twitter
           </button>
 
-          <button onClick={handleLinkedIn} className={sharedBtnClasses} style={sharedBtnStyle}>
+          <button onClick={handleLinkedIn} disabled={isShareUrlLoading} className={sharedBtnClasses} style={sharedBtnStyle}>
             <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" style={{ color: "#0A66C2", flexShrink: 0 }}><path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433c-1.144 0-2.063-.926-2.063-2.065 0-1.138.92-2.063 2.063-2.063 1.14 0 2.064.925 2.064 2.063 0 1.139-.925 2.065-2.064 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z"/></svg>
             Share on LinkedIn
           </button>
 
-          <button onClick={handleDiscordShare} className={sharedBtnClasses} style={{
+          <button onClick={handleDiscordShare} disabled={isShareUrlLoading} className={sharedBtnClasses} style={{
             ...sharedBtnStyle,
             color: discordCopied ? "var(--success)" : "var(--fg)",
           }}>
@@ -257,7 +271,7 @@ export function PostDownloadShare({
             {discordCopied ? "Copied for Discord!" : "Share on Discord"}
           </button>
 
-          <button onClick={handleCopyLink} className={sharedBtnClasses} style={{
+          <button onClick={handleCopyLink} disabled={isShareUrlLoading} className={sharedBtnClasses} style={{
             ...sharedBtnStyle,
             color: copied ? "var(--success)" : "var(--fg)",
           }}>

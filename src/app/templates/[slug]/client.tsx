@@ -85,6 +85,10 @@ function ScreenshotSection({ template }: { template: TemplateMeta }) {
             src={template.sampleResumeImage}
             alt={`${template.title} example`}
             className="block w-full h-auto"
+            loading="lazy"
+            decoding="async"
+            width={1700}
+            height={2200}
           />
         </div>
       </div>

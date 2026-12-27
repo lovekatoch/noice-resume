@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import type { ComparisonMeta } from "lib/compare-data";
 import { captureContentPageViewed } from "lib/analytics";
 import StructuredData from "components/StructuredData";
-import { COMPARISONS } from "lib/compare-data";
+import { getRelatedComparisons } from "lib/compare-data";
 import {
   breadcrumbSchema,
   articleSchema,
@@ -158,7 +158,7 @@ function ContentSection({ comparison }: { comparison: ComparisonMeta }) {
 
 function MoreComparisonsSection({ currentSlug }: { currentSlug: string }) {
   const router = useRouter();
-  const others = COMPARISONS.filter((c: ComparisonMeta) => c.slug !== currentSlug).slice(0, 3);
+  const others = getRelatedComparisons(currentSlug, 3);
 
   return (
     <section className="px-6 py-16" style={{ backgroundColor: "var(--surface)" }}>

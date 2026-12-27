@@ -970,8 +970,13 @@ export const RESOURCES: ResourceMeta[] = [
   },
 ];
 
+// Precomputed index: O(1) lookup by slug instead of scanning the array.
+const RESOURCE_BY_SLUG = new Map<string, ResourceMeta>(
+  RESOURCES.map((resource) => [resource.slug, resource])
+);
+
 export function getResourceBySlug(slug: string): ResourceMeta | undefined {
-  return RESOURCES.find((r) => r.slug === slug);
+  return RESOURCE_BY_SLUG.get(slug);
 }
 
 export const SITE_URL = "https://noiceresume.pages.dev";

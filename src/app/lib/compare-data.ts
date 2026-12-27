@@ -985,6 +985,26 @@ export const COMPARISONS: ComparisonMeta[] = [
 
 export const COMPARE_SITE_URL = "https://noiceresume.pages.dev";
 
+// Precomputed index: O(1) lookup by slug instead of scanning the array.
+const COMPARISON_BY_SLUG = new Map<string, ComparisonMeta>(
+  COMPARISONS.map((comparison) => [comparison.slug, comparison])
+);
+
 export function getComparisonBySlug(slug: string): ComparisonMeta | undefined {
-  return COMPARISONS.find((c) => c.slug === slug);
+  return COMPARISON_BY_SLUG.get(slug);
+}
+
+// Cache the "more comparisons" filter result per slug.
+const RELATED_COMPARISONS_CACHE = new Map<string, ComparisonMeta[]>();
+
+export function getRelatedComparisons(
+  slug: string,
+  limit = 3
+): ComparisonMeta[] {
+  const cacheKey = `${slug}:${limit}`;
+  const cached = RELATED_COMPARISONS_CACHE.get(cacheKey);
+  if (cached) return cached;
+  const related = COMPARISONS.filter((c) => c.slug !== slug).slice(0, limit);
+  RELATED_COMPARISONS_CACHE.set(cacheKey, related);
+  return related;
 }

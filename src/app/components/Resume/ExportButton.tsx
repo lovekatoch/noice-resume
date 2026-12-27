@@ -51,18 +51,16 @@ export const ExportButton = ({
   const [isExporting, setIsExporting] = useState<ExportFormat | null>(null);
   const [shareUrl, setShareUrl] = useState<string | null>(null);
   const [showShareModal, setShowShareModal] = useState(false);
-  const [shareId, setShareId] = useState<string | null>(null);
+  const [isShareLinkPending, setIsShareLinkPending] = useState(false);
   const shareIdRef = useRef<string | null>(null);
+  const shareRequestRef = useRef(0);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const containerRef = useRef<HTMLDivElement>(null);
   const pendingFormatRef = useRef<ExportFormat | null>(null);
   const { play } = useSound();
 
-  const createShareLink = useCallback(async () => {
-    if (!SHARE_WORKER_URL) {
-      setShareUrl("https://noiceresume.pages.dev");
-      return;
-    }
+  const createShareLink = useCallback(async (): Promise<{ id: string; url: string } | null> => {
+    if (!SHARE_WORKER_URL) return null;
     try {
       const payload = {
         resume: {
@@ -86,19 +84,14 @@ export const ExportButton = ({
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(payload),
       });
-      if (resp.ok) {
-        const data = await resp.json();
-        const url = `${SHARE_WORKER_URL}/${data.id}`;
-        setShareUrl(url);
-        setShareId(data.id);
-        shareIdRef.current = data.id;
-        captureShareUrlGenerated({ url });
-        captureShareEvent("share_link_created", { share_id: data.id });
-      } else {
-        setShareUrl("https://noiceresume.pages.dev");
-      }
+      if (!resp.ok) return null;
+      const data = await resp.json();
+      const url = `${SHARE_WORKER_URL}/${data.id}`;
+      captureShareUrlGenerated({ url });
+      captureShareEvent("share_link_created", { share_id: data.id });
+      return { id: data.id, url };
     } catch {
-      setShareUrl("https://noiceresume.pages.dev");
+      return null;
     }
   }, [resume, settings]);
 
@@ -184,11 +177,41 @@ export const ExportButton = ({
   );
 
   const handleExport = useCallback(
-    async (format: ExportFormat) => {
+    (format: ExportFormat) => {
       setIsExporting(format);
       setIsOpen(false);
       pendingFormatRef.current = format;
-      void createShareLink().then(() => setShowShareModal(true));
+
+      // Optimistic UI: open the share/download modal immediately and fill in
+      // the server-generated share URL when the request resolves.
+      const requestId = ++shareRequestRef.current;
+      shareIdRef.current = null;
+      setShareUrl(null);
+      setShowShareModal(true);
+      setIsShareLinkPending(true);
+      setIsExporting(null);
+
+      if (!SHARE_WORKER_URL) {
+        setShareUrl("https://noiceresume.pages.dev");
+        setIsShareLinkPending(false);
+        return;
+      }
+
+      void createShareLink()
+        .then((result) => {
+          if (requestId !== shareRequestRef.current) return;
+          if (result) {
+            shareIdRef.current = result.id;
+            setShareUrl(result.url);
+          } else {
+            setShareUrl("https://noiceresume.pages.dev");
+          }
+        })
+        .finally(() => {
+          if (requestId === shareRequestRef.current) {
+            setIsShareLinkPending(false);
+          }
+        });
     },
     [createShareLink]
   );
@@ -218,6 +241,7 @@ export const ExportButton = ({
           onClose={() => setShowShareModal(false)}
           shareUrl={shareUrl || undefined}
           shareId={shareIdRef.current || undefined}
+          isShareUrlLoading={isShareLinkPending}
           profileName={resume.profile.name || undefined}
           headline={resume.workExperiences?.[0]?.jobTitle || undefined}
           onDownload={handleShareDownload}

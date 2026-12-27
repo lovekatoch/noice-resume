@@ -461,6 +461,11 @@ export const ROLE_GUIDES: RoleGuideMeta[] = [
 
 export const ROLE_GUIDE_SITE_URL = "https://noiceresume.pages.dev";
 
+// Precomputed index: O(1) lookup by slug instead of scanning the array.
+const ROLE_GUIDE_BY_SLUG = new Map<string, RoleGuideMeta>(
+  ROLE_GUIDES.map((guide) => [guide.slug, guide])
+);
+
 export function getRoleGuideBySlug(slug: string): RoleGuideMeta | undefined {
-  return ROLE_GUIDES.find((g) => g.slug === slug);
+  return ROLE_GUIDE_BY_SLUG.get(slug);
 }

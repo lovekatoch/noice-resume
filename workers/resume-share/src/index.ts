@@ -14,6 +14,10 @@ interface ShareRecord extends SharePayload {
   viewCount: number;
 }
 
+const RESUME_PREFIX = "resume:";
+const VIEW_COUNT_PREFIX = "views:";
+const RECORD_CACHE_TTL_SECONDS = 300;
+
 function generateId(): string {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let id = "";
@@ -39,7 +43,7 @@ function corsHeaders(origin: string): Record<string, string> {
 }
 
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(request: Request, env: Env, ctx?: ExecutionContext): Promise<Response> {
     const url = new URL(request.url);
     const cors = corsHeaders(request.headers.get("Origin") || "");
     const accept = request.headers.get("Accept") || "";
@@ -54,7 +58,7 @@ export default {
 
     const trackMatch = url.pathname.match(/^\/track-view\/([a-z0-9]{8})$/);
     if (request.method === "GET" && trackMatch) {
-      return handleTrackView(trackMatch[1], env);
+      return handleTrackView(trackMatch[1], env, ctx);
     }
 
     if (url.pathname === "/badge" || url.pathname === "/badge.svg") {
@@ -82,6 +86,19 @@ export default {
   },
 };
 
+/**
+ * Picks an unused share id. The 36^8 keyspace makes collisions vanishingly
+ * rare, so the normal path is a single existence check; retries are bounded.
+ */
+async function findUnusedShareId(env: Env): Promise<string | null> {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const id = generateId();
+    const existing = await env.RESUME_KV.get(`${RESUME_PREFIX}${id}`);
+    if (existing === null) return id;
+  }
+  return null;
+}
+
 async function handleSave(
   request: Request,
   env: Env,
@@ -106,18 +123,13 @@ async function handleSave(
       );
     }
 
-    let id: string;
-    let attempts = 0;
-    do {
-      id = generateId();
-      attempts++;
-      if (attempts > 5) {
-        return new Response(
-          JSON.stringify({ error: "Could not generate unique ID" }),
-          { status: 500, headers: { "Content-Type": "application/json", ...cors } }
-        );
-      }
-    } while (await env.RESUME_KV.get(`resume:${id}`));
+    const id = await findUnusedShareId(env);
+    if (!id) {
+      return new Response(
+        JSON.stringify({ error: "Could not generate unique ID" }),
+        { status: 500, headers: { "Content-Type": "application/json", ...cors } }
+      );
+    }
 
     const record: ShareRecord = {
       ...body,
@@ -125,7 +137,7 @@ async function handleSave(
       viewCount: 0,
     };
 
-    await env.RESUME_KV.put(`resume:${id}`, JSON.stringify(record), {
+    await env.RESUME_KV.put(`${RESUME_PREFIX}${id}`, JSON.stringify(record), {
       expirationTtl: 7776000,
     });
 
@@ -148,7 +160,9 @@ async function handleLoad(
   env: Env,
   cors: Record<string, string>
 ): Promise<Response> {
-  const raw = await env.RESUME_KV.get(`resume:${id}`);
+  const raw = await env.RESUME_KV.get(`${RESUME_PREFIX}${id}`, {
+    cacheTtl: RECORD_CACHE_TTL_SECONDS,
+  });
   if (!raw) {
     return new Response(JSON.stringify({ error: "Resume not found" }), {
       status: 404,
@@ -157,14 +171,17 @@ async function handleLoad(
   }
 
   const record: ShareRecord = JSON.parse(raw);
-  record.viewCount += 1;
-  await env.RESUME_KV.put(`resume:${id}`, JSON.stringify(record), {
-    expirationTtl: 7776000,
-  });
 
   return new Response(
     JSON.stringify({ resume: record.resume, settings: record.settings }),
-    { status: 200, headers: { "Content-Type": "application/json", ...cors } }
+    {
+      status: 200,
+      headers: {
+        "Content-Type": "application/json",
+        "Cache-Control": "private, max-age=60",
+        ...cors,
+      },
+    }
   );
 }
 
@@ -407,7 +424,9 @@ ${id ? `<img src="${escapeHtml(publicUrl)}/track-view/${escapeHtml(id)}" width="
 }
 
 async function handleView(id: string, env: Env): Promise<Response> {
-  const raw = await env.RESUME_KV.get(`resume:${id}`);
+  const raw = await env.RESUME_KV.get(`${RESUME_PREFIX}${id}`, {
+    cacheTtl: RECORD_CACHE_TTL_SECONDS,
+  });
   if (!raw) {
     const notFound = `<!DOCTYPE html>
 <html lang="en">
@@ -421,30 +440,38 @@ async function handleView(id: string, env: Env): Promise<Response> {
   }
 
   const record: ShareRecord = JSON.parse(raw);
-  record.viewCount += 1;
-  await env.RESUME_KV.put(`resume:${id}`, JSON.stringify(record), {
-    expirationTtl: 7776000,
-  });
 
   const publicUrl = env.PUBLIC_URL || "https://noiceresume.com";
   const html = renderResumeHtml(record, publicUrl, id);
   return new Response(html, {
     status: 200,
-    headers: { "Content-Type": "text/html;charset=utf-8" },
+    headers: {
+      "Content-Type": "text/html;charset=utf-8",
+      "Cache-Control": "public, max-age=60, s-maxage=300",
+    },
   });
+}
+
+async function incrementViewCount(id: string, env: Env): Promise<void> {
+  const key = `${VIEW_COUNT_PREFIX}${id}`;
+  const current = await env.RESUME_KV.get(key);
+  const next = (parseInt(current || "0", 10) || 0) + 1;
+  await env.RESUME_KV.put(key, String(next), { expirationTtl: 7776000 });
 }
 
 async function handleTrackView(
   id: string,
-  env: Env
+  env: Env,
+  ctx?: ExecutionContext
 ): Promise<Response> {
-  const raw = await env.RESUME_KV.get(`resume:${id}`);
-  if (raw) {
-    const record: ShareRecord = JSON.parse(raw);
-    record.viewCount += 1;
-    await env.RESUME_KV.put(`resume:${id}`, JSON.stringify(record), {
-      expirationTtl: 7776000,
-    });
+  // View counts live in a dedicated counter key, so the immutable resume
+  // record is never rewritten on a read and each page view is counted once
+  // (handleView no longer increments alongside the tracking pixel).
+  const increment = incrementViewCount(id, env).catch(() => {});
+  if (ctx?.waitUntil) {
+    ctx.waitUntil(increment);
+  } else {
+    await increment;
   }
 
   const pixel = new Uint8Array([
@@ -540,6 +567,9 @@ function handleHome(): Response {
 </html>`;
   return new Response(html, {
     status: 200,
-    headers: { "Content-Type": "text/html;charset=utf-8" },
+    headers: {
+      "Content-Type": "text/html;charset=utf-8",
+      "Cache-Control": "public, max-age=3600",
+    },
   });
 }

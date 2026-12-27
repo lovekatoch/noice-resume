@@ -243,6 +243,9 @@ function TemplatePreviews() {
                   alt={`${t.name} resume template preview`}
                   className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
                   loading="lazy"
+                  decoding="async"
+                  width={1700}
+                  height={2200}
                 />
               </div>
               <div className="flex flex-1 flex-col px-5 py-4">

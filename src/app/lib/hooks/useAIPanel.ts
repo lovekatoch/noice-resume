@@ -59,10 +59,47 @@ interface CacheEntry {
   timestamp: number;
 }
 
+const MAX_CACHE_ENTRIES = 20;
+
+type CacheStore = Record<string, CacheEntry>;
+
+function promptCacheKey(prompt: string): string {
+  let hash = 5381;
+  for (let i = 0; i < prompt.length; i++) {
+    hash = ((hash << 5) + hash + prompt.charCodeAt(i)) | 0;
+  }
+  return `${(hash >>> 0).toString(36)}_${prompt.length.toString(36)}`;
+}
+
+function readCacheStore(): CacheStore {
+  const raw = localStorage.getItem(CACHE_STORAGE_KEY);
+  if (!raw) return {};
+  const parsed = JSON.parse(raw);
+  // Legacy single-entry format: { text, prompt, timestamp }
+  if (parsed && typeof parsed.text === "string" && typeof parsed.prompt === "string") {
+    return {
+      [promptCacheKey(parsed.prompt)]: {
+        text: parsed.text,
+        prompt: parsed.prompt,
+        timestamp: typeof parsed.timestamp === "number" ? parsed.timestamp : Date.now(),
+      },
+    };
+  }
+  if (parsed && typeof parsed === "object") {
+    return parsed as CacheStore;
+  }
+  return {};
+}
+
 function saveToCache(text: string, prompt: string) {
   try {
-    const entry: CacheEntry = { text, prompt, timestamp: Date.now() };
-    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(entry));
+    const store = readCacheStore();
+    store[promptCacheKey(prompt)] = { text, prompt, timestamp: Date.now() };
+    const entries = Object.entries(store)
+      .filter(([, entry]) => entry && typeof entry.text === "string" && typeof entry.timestamp === "number")
+      .sort(([, a], [, b]) => b.timestamp - a.timestamp)
+      .slice(0, MAX_CACHE_ENTRIES);
+    localStorage.setItem(CACHE_STORAGE_KEY, JSON.stringify(Object.fromEntries(entries)));
   } catch {
     // storage full or unavailable
   }
@@ -70,10 +107,9 @@ function saveToCache(text: string, prompt: string) {
 
 function loadFromCache(prompt: string): string | null {
   try {
-    const raw = localStorage.getItem(CACHE_STORAGE_KEY);
-    if (!raw) return null;
-    const entry: CacheEntry = JSON.parse(raw);
-    if (entry.prompt !== prompt) return null;
+    const store = readCacheStore();
+    const entry = store[promptCacheKey(prompt)];
+    if (!entry || entry.prompt !== prompt || typeof entry.text !== "string") return null;
     return entry.text;
   } catch {
     return null;

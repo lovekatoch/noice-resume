@@ -25,6 +25,59 @@ interface RoastData {
   oneTip: string;
 }
 
+const ROAST_CACHE_PREFIX = "noiceresume_roast_cache_v1";
+const ROAST_CACHE_TTL_MS = 24 * 60 * 60 * 1000;
+
+function hashResume(resume: unknown): string | null {
+  try {
+    const input = JSON.stringify(resume);
+    let hash = 5381;
+    for (let i = 0; i < input.length; i++) {
+      hash = ((hash << 5) + hash + input.charCodeAt(i)) | 0;
+    }
+    return (hash >>> 0).toString(36) + "_" + input.length.toString(36);
+  } catch {
+    return null;
+  }
+}
+
+function getRoastCacheKey(resume: unknown): string | null {
+  const hash = hashResume(resume);
+  return hash ? `${ROAST_CACHE_PREFIX}:${hash}` : null;
+}
+
+function loadCachedRoast(cacheKey: string | null): RoastData | null {
+  if (!cacheKey || typeof window === "undefined") return null;
+  try {
+    const raw = localStorage.getItem(cacheKey);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { data?: RoastData; timestamp?: number };
+    if (
+      !parsed?.data ||
+      typeof parsed.data.overallScore !== "number" ||
+      typeof parsed.timestamp !== "number" ||
+      Date.now() - parsed.timestamp > ROAST_CACHE_TTL_MS
+    ) {
+      return null;
+    }
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function saveCachedRoast(cacheKey: string | null, data: RoastData): void {
+  if (!cacheKey || typeof window === "undefined") return;
+  try {
+    localStorage.setItem(
+      cacheKey,
+      JSON.stringify({ data, timestamp: Date.now() })
+    );
+  } catch {
+    // Ignore quota/storage errors; the modal still works without caching.
+  }
+}
+
 const ACCENT = "#1E3A5F";
 const CANVAS = "#FFFFFF";
 const INK = "#1D1D1F";
@@ -83,8 +136,12 @@ interface AIRoastCardProps {
 
 export function AIRoastCard({ onClose }: AIRoastCardProps) {
   const resume = useAppSelector(selectResume);
-  const [roastData, setRoastData] = useState<RoastData | null>(null);
-  const [loading, setLoading] = useState(true);
+  const cacheKey = getRoastCacheKey(resume);
+  const [roastData, setRoastData] = useState<RoastData | null>(() =>
+    loadCachedRoast(cacheKey)
+  );
+  const [loading, setLoading] = useState(() => !loadCachedRoast(cacheKey));
+  const hasCachedRoastRef = useRef(roastData !== null);
   const [error, setError] = useState<string | null>(null);
   const [copied, setCopied] = useState(false);
   const [downloadLoading, setDownloadLoading] = useState(false);
@@ -98,6 +155,11 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
   }, []);
 
   useEffect(() => {
+    // A roast only depends on the resume content, which rarely changes.
+    // Serve the cached result immediately and skip the network round trip.
+    if (hasCachedRoastRef.current) return;
+
+    let cancelled = false;
     const generateRoast = async () => {
       try {
         const response = await fetch("/api/roast", {
@@ -106,17 +168,24 @@ export function AIRoastCard({ onClose }: AIRoastCardProps) {
           body: JSON.stringify({ resume }),
         });
         if (!response.ok) throw new Error("Failed to generate roast");
-        const data = await response.json();
+        const data = (await response.json()) as RoastData;
+        if (cancelled) return;
         setRoastData(data);
+        saveCachedRoast(cacheKey, data);
         captureRoastGenerated({ overallScore: data.overallScore });
       } catch {
-        setError("Couldn't generate your roast right now. Try again!");
+        if (!cancelled) {
+          setError("Couldn't generate your roast right now. Try again!");
+        }
       } finally {
-        setLoading(false);
+        if (!cancelled) setLoading(false);
       }
     };
     generateRoast();
-  }, [resume]);
+    return () => {
+      cancelled = true;
+    };
+  }, [resume, cacheKey]);
 
   useEffect(() => {
     if (roastData) {

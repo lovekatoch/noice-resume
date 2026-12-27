@@ -353,8 +353,13 @@ export const BONUS_TEMPLATES: TemplateMeta[] = [
 
 export const ALL_TEMPLATES = [...TEMPLATES, ...BONUS_TEMPLATES];
 
+// Precomputed index: O(1) lookup by slug instead of scanning the array.
+const TEMPLATE_BY_SLUG = new Map<string, TemplateMeta>(
+  ALL_TEMPLATES.map((template) => [template.slug, template])
+);
+
 export function getTemplateBySlug(slug: string): TemplateMeta | undefined {
-  return ALL_TEMPLATES.find((t) => t.slug === slug);
+  return TEMPLATE_BY_SLUG.get(slug);
 }
 
 export const SITE_URL = "https://noiceresume.pages.dev";

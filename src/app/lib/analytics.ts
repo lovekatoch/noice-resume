@@ -103,15 +103,99 @@ export interface DownloadStats {
   templates: Record<string, number>;
 }
 
-export async function fetchDownloadStats(): Promise<DownloadStats | null> {
-  const url = process.env.NEXT_PUBLIC_DOWNLOAD_COUNTER_WORKER_URL;
-  if (!url) return null;
+const STATS_STORAGE_KEY = "noiceresume_download_stats_cache_v1";
+const STATS_CACHE_TTL_MS = 5 * 60 * 1000;
+
+interface CachedDownloadStats {
+  data: DownloadStats;
+  expiresAt: number;
+}
+
+let memoryStatsCache: CachedDownloadStats | null = null;
+let inFlightStatsRequest: Promise<DownloadStats | null> | null = null;
+
+function readStoredStats(): CachedDownloadStats | null {
+  if (typeof window === "undefined") return null;
   try {
-    const resp = await fetch(`${url}/stats`);
-    if (!resp.ok) return null;
-    return (await resp.json()) as DownloadStats;
+    const raw = sessionStorage.getItem(STATS_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as CachedDownloadStats;
+    if (
+      !parsed ||
+      typeof parsed.expiresAt !== "number" ||
+      !parsed.data ||
+      typeof parsed.data.thisMonth !== "number"
+    ) {
+      return null;
+    }
+    return parsed;
   } catch {
     return null;
+  }
+}
+
+function writeStoredStats(entry: CachedDownloadStats): void {
+  if (typeof window === "undefined") return;
+  try {
+    sessionStorage.setItem(STATS_STORAGE_KEY, JSON.stringify(entry));
+  } catch {
+    // Storage may be unavailable or full; memory cache still works.
+  }
+}
+
+/**
+ * Returns download stats from a short-lived memory/sessionStorage cache.
+ * Stats only change slowly (worker caches them for 30s), so refetching on
+ * every mount is unnecessary. Concurrent callers share one in-flight request,
+ * and on network failure the last known snapshot is returned.
+ */
+export async function fetchDownloadStats(
+  options: { force?: boolean } = {}
+): Promise<DownloadStats | null> {
+  const url = process.env.NEXT_PUBLIC_DOWNLOAD_COUNTER_WORKER_URL;
+  if (!url) return null;
+
+  const now = Date.now();
+  if (!options.force) {
+    if (memoryStatsCache && memoryStatsCache.expiresAt > now) {
+      return memoryStatsCache.data;
+    }
+    const stored = readStoredStats();
+    if (stored) {
+      memoryStatsCache = stored;
+      if (stored.expiresAt > now) {
+        return stored.data;
+      }
+    }
+    if (inFlightStatsRequest) {
+      return inFlightStatsRequest;
+    }
+  }
+
+  const request = (async (): Promise<DownloadStats | null> => {
+    try {
+      const resp = await fetch(`${url}/stats`);
+      if (!resp.ok) return memoryStatsCache?.data ?? null;
+      const data = (await resp.json()) as DownloadStats;
+      const entry: CachedDownloadStats = {
+        data,
+        expiresAt: Date.now() + STATS_CACHE_TTL_MS,
+      };
+      memoryStatsCache = entry;
+      writeStoredStats(entry);
+      return data;
+    } catch {
+      return memoryStatsCache?.data ?? null;
+    }
+  })();
+
+  inFlightStatsRequest = request;
+  try {
+    return await request;
+  } finally {
+    if (inFlightStatsRequest === request) {
+      inFlightStatsRequest = null;
+    }
   }
 }
 

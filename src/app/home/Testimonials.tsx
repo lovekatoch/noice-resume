@@ -66,7 +66,7 @@ export const Testimonials = ({ children }: { children?: React.ReactNode }) => {
     <section className="mx-auto -mt-2 px-8 pb-24">
       <h2 className="mb-8 text-center text-3xl font-bold">
         People{" "}
-        <Image src={heartSrc} alt="love" className="-mt-1 inline-block w-7" />{" "}
+        <Image src={heartSrc} alt="love" className="-mt-1 inline-block w-7" loading="lazy" />{" "}
         OpenResume
       </h2>
       <div className="mx-auto mt-10 h-[235px] max-w-lg lg:h-[400px] lg:pt-28">
@@ -93,6 +93,7 @@ export const Testimonials = ({ children }: { children?: React.ReactNode }) => {
                     className="hidden h-24 w-24 select-none rounded-full lg:block"
                     src={src}
                     alt="profile"
+                    loading="lazy"
                   />
                   <div>
                     <blockquote>
@@ -116,6 +117,7 @@ export const Testimonials = ({ children }: { children?: React.ReactNode }) => {
                           className=" block h-12 w-12 select-none rounded-full"
                           src={src}
                           alt="profile"
+                          loading="lazy"
                         />
                         <div>
                           <div className="font-semibold">{name}</div>

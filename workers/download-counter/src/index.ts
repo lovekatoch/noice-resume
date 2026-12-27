@@ -16,6 +16,16 @@ interface IncrementPayload {
   fileType?: string;
 }
 
+type ExecutionContextLike = {
+  waitUntil(promise: Promise<unknown>): void;
+};
+
+const TEMPLATE_INDEX_KEY = "index:templates";
+const TEMPLATE_PREFIX = "template:";
+const STATS_EDGE_CACHE_KEY = "https://download-counter.internal/stats";
+const STATS_MAX_AGE_SECONDS = 30;
+const DAILY_TTL_SECONDS = 7776000;
+
 function getDateKey(date?: Date): string {
   const d = date || new Date();
   return d.toISOString().slice(0, 10);
@@ -35,6 +45,11 @@ function getMonthKey(date?: Date): string {
   return d.toISOString().slice(0, 7);
 }
 
+function parseCount(raw: string | null | undefined): number {
+  const parsed = parseInt(raw || "0", 10);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
 function corsHeaders(origin: string): Record<string, string> {
   const allowed =
     origin.endsWith(".pages.dev") ||
@@ -48,8 +63,85 @@ function corsHeaders(origin: string): Record<string, string> {
   };
 }
 
+function getEdgeCache(): Cache | null {
+  try {
+    const store = (caches as unknown as { default?: Cache }).default;
+    return store ?? null;
+  } catch {
+    return null;
+  }
+}
+
+function parseTemplateIndex(raw: string | null): Record<string, number> | null {
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    if (!parsed || typeof parsed !== "object" || Array.isArray(parsed)) {
+      return null;
+    }
+    const index: Record<string, number> = {};
+    for (const [slug, value] of Object.entries(parsed)) {
+      index[slug] = parseCount(String(value));
+    }
+    return index;
+  } catch {
+    return null;
+  }
+}
+
+async function listAllKeys(
+  kv: KVNamespace,
+  prefix: string
+): Promise<Array<{ name: string }>> {
+  const keys: Array<{ name: string }> = [];
+  let cursor: string | undefined;
+  do {
+    const page = await kv.list({ prefix, cursor });
+    for (const key of page.keys) keys.push({ name: key.name });
+    cursor = page.list_complete ? undefined : page.cursor;
+  } while (cursor);
+  return keys;
+}
+
+/**
+ * Rebuilds the template-count index from legacy `template:*` keys.
+ * All per-key reads are issued in parallel (no sequential N+1 loop).
+ */
+async function rebuildTemplateIndex(
+  env: Env
+): Promise<Record<string, number>> {
+  const keys = await listAllKeys(env.DOWNLOAD_COUNTER_KV, TEMPLATE_PREFIX);
+  const values = await Promise.all(
+    keys.map((key) => env.DOWNLOAD_COUNTER_KV.get(key.name))
+  );
+
+  const index: Record<string, number> = {};
+  keys.forEach((key, i) => {
+    const slug = key.name.slice(TEMPLATE_PREFIX.length);
+    index[slug] = parseCount(values[i]);
+  });
+
+  if (keys.length > 0) {
+    await env.DOWNLOAD_COUNTER_KV.put(TEMPLATE_INDEX_KEY, JSON.stringify(index));
+  }
+  return index;
+}
+
+async function resolveTemplateIndex(
+  env: Env,
+  rawIndex: string | null
+): Promise<{ index: Record<string, number>; fromIndex: boolean }> {
+  const parsed = parseTemplateIndex(rawIndex);
+  if (parsed) return { index: parsed, fromIndex: true };
+  return { index: await rebuildTemplateIndex(env), fromIndex: false };
+}
+
 export default {
-  async fetch(request: Request, env: Env): Promise<Response> {
+  async fetch(
+    request: Request,
+    env: Env,
+    ctx?: ExecutionContextLike
+  ): Promise<Response> {
     const url = new URL(request.url);
     const cors = corsHeaders(request.headers.get("Origin") || "");
 
@@ -62,7 +154,7 @@ export default {
     }
 
     if (request.method === "GET" && url.pathname === "/stats") {
-      return handleStats(env, cors);
+      return handleStats(env, cors, ctx);
     }
 
     return new Response("Not found", { status: 404 });
@@ -80,32 +172,94 @@ async function handleIncrement(
     const todayKey = `daily:${getDateKey(now)}`;
     const weekKey = `weekly:${getWeekKey(now)}`;
     const monthKey = `monthly:${getMonthKey(now)}`;
+    const template = body.template?.trim() || "";
+    const templateKey = template ? `${TEMPLATE_PREFIX}${template}` : null;
 
-    const total = await env.DOWNLOAD_COUNTER_KV.get("total");
-    const newTotal = (parseInt(total || "0", 10) + 1).toString();
+    // Single parallel read batch for everything an increment touches.
+    const [totalRaw, todayRaw, weekRaw, monthRaw, indexRaw, templateRaw] =
+      await Promise.all([
+        env.DOWNLOAD_COUNTER_KV.get("total"),
+        env.DOWNLOAD_COUNTER_KV.get(todayKey),
+        env.DOWNLOAD_COUNTER_KV.get(weekKey),
+        env.DOWNLOAD_COUNTER_KV.get(monthKey),
+        env.DOWNLOAD_COUNTER_KV.get(TEMPLATE_INDEX_KEY),
+        templateKey
+          ? env.DOWNLOAD_COUNTER_KV.get(templateKey)
+          : Promise.resolve(null),
+      ]);
 
-    await Promise.all([
-      env.DOWNLOAD_COUNTER_KV.put("total", newTotal),
-      env.DOWNLOAD_COUNTER_KV.put("last_download_at", now.toISOString()),
-    ]);
+    const newTotal = parseCount(totalRaw) + 1;
+    const today = parseCount(todayRaw) + 1;
+    const thisWeek = parseCount(weekRaw) + 1;
+    const thisMonth = parseCount(monthRaw) + 1;
 
-    void incrementDaily(env, todayKey);
-    void incrementDaily(env, weekKey);
-    void incrementDaily(env, monthKey);
+    const { index: templates, fromIndex } = await resolveTemplateIndex(
+      env,
+      indexRaw
+    );
 
-    if (body.template) {
-      const templateKey = `template:${body.template}`;
-      const templateCount = await env.DOWNLOAD_COUNTER_KV.get(templateKey);
-      const newTemplateCount = (parseInt(templateCount || "0", 10) + 1).toString();
-      void env.DOWNLOAD_COUNTER_KV.put(templateKey, newTemplateCount);
+    if (template) {
+      const existing = Math.max(
+        templates[template] ?? 0,
+        parseCount(templateRaw)
+      );
+      templates[template] = existing + 1;
     }
 
-    const stats = await computeStats(env);
+    const writes: Promise<void>[] = [
+      env.DOWNLOAD_COUNTER_KV.put("total", String(newTotal)),
+      env.DOWNLOAD_COUNTER_KV.put("last_download_at", now.toISOString()),
+      env.DOWNLOAD_COUNTER_KV.put(todayKey, String(today), {
+        expirationTtl: DAILY_TTL_SECONDS,
+      }),
+      env.DOWNLOAD_COUNTER_KV.put(weekKey, String(thisWeek), {
+        expirationTtl: DAILY_TTL_SECONDS,
+      }),
+      env.DOWNLOAD_COUNTER_KV.put(monthKey, String(thisMonth), {
+        expirationTtl: DAILY_TTL_SECONDS,
+      }),
+    ];
 
-    return new Response(JSON.stringify({ total: parseInt(newTotal, 10), ...stats }), {
-      status: 200,
-      headers: { "Content-Type": "application/json", ...cors },
-    });
+    if (templateKey) {
+      writes.push(
+        env.DOWNLOAD_COUNTER_KV.put(templateKey, String(templates[template]))
+      );
+    }
+
+    if (!fromIndex || template) {
+      writes.push(
+        env.DOWNLOAD_COUNTER_KV.put(
+          TEMPLATE_INDEX_KEY,
+          JSON.stringify(templates)
+        )
+      );
+    }
+
+    await Promise.all(writes);
+
+    // Drop the cached /stats snapshot so the next read reflects this increment.
+    const cache = getEdgeCache();
+    if (cache) {
+      try {
+        await cache.delete(new Request(STATS_EDGE_CACHE_KEY, { method: "GET" }));
+      } catch {
+        // Ignore cache invalidation failures.
+      }
+    }
+
+    return new Response(
+      JSON.stringify({
+        total: newTotal,
+        today,
+        thisWeek,
+        thisMonth,
+        templates,
+      } satisfies StatsResponse),
+      {
+        status: 200,
+        headers: { "Content-Type": "application/json", ...cors },
+      }
+    );
   } catch (error) {
     return new Response(
       JSON.stringify({
@@ -116,60 +270,86 @@ async function handleIncrement(
   }
 }
 
-async function incrementDaily(env: Env, key: string): Promise<void> {
-  const current = await env.DOWNLOAD_COUNTER_KV.get(key);
-  const newVal = (parseInt(current || "0", 10) + 1).toString();
-  await env.DOWNLOAD_COUNTER_KV.put(key, newVal, { expirationTtl: 7776000 });
-}
-
 async function computeStats(env: Env): Promise<Omit<StatsResponse, "total">> {
   const now = new Date();
   const todayKey = `daily:${getDateKey(now)}`;
   const weekKey = `weekly:${getWeekKey(now)}`;
   const monthKey = `monthly:${getMonthKey(now)}`;
 
-  const [todayRaw, weekRaw, monthRaw] = await Promise.all([
+  const [todayRaw, weekRaw, monthRaw, indexRaw] = await Promise.all([
     env.DOWNLOAD_COUNTER_KV.get(todayKey),
     env.DOWNLOAD_COUNTER_KV.get(weekKey),
     env.DOWNLOAD_COUNTER_KV.get(monthKey),
+    env.DOWNLOAD_COUNTER_KV.get(TEMPLATE_INDEX_KEY),
   ]);
 
-  const templateKeysRaw = await env.DOWNLOAD_COUNTER_KV.list({ prefix: "template:" });
-  const templates: Record<string, number> = {};
-  for (const key of templateKeysRaw.keys) {
-    const slug = key.name.replace("template:", "");
-    const val = await env.DOWNLOAD_COUNTER_KV.get(key.name);
-    templates[slug] = parseInt(val || "0", 10);
-  }
+  const { index: templates } = await resolveTemplateIndex(env, indexRaw);
 
   return {
-    today: parseInt(todayRaw || "0", 10),
-    thisWeek: parseInt(weekRaw || "0", 10),
-    thisMonth: parseInt(monthRaw || "0", 10),
+    today: parseCount(todayRaw),
+    thisWeek: parseCount(weekRaw),
+    thisMonth: parseCount(monthRaw),
     templates,
   };
 }
 
 async function handleStats(
   env: Env,
-  cors: Record<string, string>
+  cors: Record<string, string>,
+  ctx?: ExecutionContextLike
 ): Promise<Response> {
   try {
-    const total = await env.DOWNLOAD_COUNTER_KV.get("total");
-    const stats = await computeStats(env);
+    const responseHeaders = {
+      "Content-Type": "application/json",
+      "Cache-Control": `public, max-age=${STATS_MAX_AGE_SECONDS}, s-maxage=${STATS_MAX_AGE_SECONDS}`,
+      ...cors,
+    };
+    const cache = getEdgeCache();
+    const cacheKey = new Request(STATS_EDGE_CACHE_KEY, { method: "GET" });
+
+    if (cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) {
+          return new Response(await cached.text(), {
+            status: 200,
+            headers: responseHeaders,
+          });
+        }
+      } catch {
+        // Fall through to recompute if the edge cache is unavailable.
+      }
+    }
+
+    const [totalRaw, stats] = await Promise.all([
+      env.DOWNLOAD_COUNTER_KV.get("total"),
+      computeStats(env),
+    ]);
     const response: StatsResponse = {
-      total: parseInt(total || "0", 10),
+      total: parseCount(totalRaw),
       ...stats,
     };
+    const serialized = JSON.stringify(response);
 
-    return new Response(JSON.stringify(response), {
-      status: 200,
-      headers: {
-        "Content-Type": "application/json",
-        "Cache-Control": "public, max-age=30",
-        ...cors,
-      },
-    });
+    if (cache) {
+      try {
+        const put = cache.put(
+          cacheKey,
+          new Response(serialized, {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": `public, max-age=${STATS_MAX_AGE_SECONDS}`,
+            },
+          })
+        );
+        if (ctx) ctx.waitUntil(put);
+        else await put;
+      } catch {
+        // Cache write failures should never break the response.
+      }
+    }
+
+    return new Response(serialized, { status: 200, headers: responseHeaders });
   } catch (error) {
     return new Response(
       JSON.stringify({

@@ -29,6 +29,7 @@ export const LogoCloud = () => (
           className="col-span-3 h-full max-h-10 max-w-[130px] lg:col-span-1 lg:max-w-[160px]"
           src={src}
           alt={alt}
+          loading="lazy"
         />
       ))}
     </div>
