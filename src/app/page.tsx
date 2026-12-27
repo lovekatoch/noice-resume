@@ -96,31 +96,6 @@ function SectionHeader({
 
 // ─── CHROME ────────────────────────────────────────────────────────
 
-function AnnouncementBar() {
-  return (
-    <div
-      className="w-full text-[#282A30]"
-      style={{ backgroundColor: "#FFFFFF" }}
-    >
-      <div
-        className={`${containerClass} flex min-h-11 items-center justify-center gap-3 py-2.5 text-[13px] leading-[20px]`}
-      >
-        <p className="flex min-w-0 items-center gap-3">
-          <span className="whitespace-nowrap font-[510]">
-            Free, no sign-up
-          </span>
-          <span
-            className="hidden truncate md:inline"
-            style={{ color: "#6F6E77" }}
-          >
-            Your resume stays in your browser.
-          </span>
-        </p>
-      </div>
-    </div>
-  );
-}
-
 function LandingHeader() {
   return (
     <header
@@ -645,7 +620,6 @@ export default function Home() {
 
   return (
     <>
-      <AnnouncementBar />
       <LandingHeader />
       <main
         id="main"
