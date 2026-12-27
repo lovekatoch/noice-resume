@@ -32,24 +32,6 @@ export default function Create() {
   }, []);
 
   useEffect(() => {
-    const resolved = resolveTemplateId(searchParams.get("template"));
-    if (!resolved) return;
-    const meta = getTemplateMeta(resolved);
-    dispatch(changeSettings({ field: "template", value: resolved }));
-    if (meta.suggestedFont) {
-      dispatch(
-        changeSettings({ field: "fontFamily", value: meta.suggestedFont })
-      );
-    }
-    captureTemplateSelected({ template: resolved });
-    window.history.replaceState(
-      {},
-      "",
-      `${window.location.pathname}${window.location.hash}`
-    );
-  }, [searchParams, dispatch]);
-
-  useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
     window.addEventListener("resize", check);
@@ -101,6 +83,24 @@ export default function Create() {
       resumed: !isFirstRun,
       fromTemplate: fromTemplate ?? undefined,
     });
+  }, [searchParams, dispatch]);
+
+  useEffect(() => {
+    const resolved = resolveTemplateId(searchParams.get("template"));
+    if (!resolved) return;
+    const meta = getTemplateMeta(resolved);
+    dispatch(changeSettings({ field: "template", value: resolved }));
+    if (meta.suggestedFont) {
+      dispatch(
+        changeSettings({ field: "fontFamily", value: meta.suggestedFont })
+      );
+    }
+    captureTemplateSelected({ template: resolved });
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${window.location.hash}`
+    );
   }, [searchParams, dispatch]);
 
   return (
