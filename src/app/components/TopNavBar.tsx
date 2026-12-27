@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState, useCallback } from "react";
-import { BrandWordmark } from "components/Brand";
+import { BrandMark, BrandWordmark } from "components/Brand";
 import { ImportButton } from "components/ImportButton";
 import { ReferralDashboard } from "components/ReferralDashboard";
 import { useAppSelector } from "lib/redux/hooks";
@@ -46,7 +46,8 @@ export const TopNavBar = () => {
           style={{ color: "var(--fg)" }}
           aria-label="NoiceResume home"
         >
-          <BrandWordmark className="h-5 w-auto" />
+          <BrandMark className="h-5 w-auto sm:hidden" />
+          <BrandWordmark className="hidden h-5 w-auto sm:block" />
         </Link>
 
         <nav className="flex items-center gap-3">
