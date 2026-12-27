@@ -17,6 +17,29 @@
     border: 0;
   }
 
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 1rem;
+    z-index: 50;
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding: 0.625rem 1rem;
+    border-radius: 9999px;
+    background-color: var(--accent);
+    color: var(--on-accent);
+    font-size: 0.875rem;
+    font-weight: 600;
+    box-shadow: 0 10px 24px -12px rgba(30,58,95,0.55);
+    transform: translateY(-200%);
+    transition: transform 180ms var(--ease-glass);
+  }
+
+  .skip-link:focus {
+    transform: translateY(0);
+  }
+
   /* Ambient page canvas — soft pearl/blue wash behind glass surfaces */
   .ambient-canvas {
     background-color: var(--canvas);
