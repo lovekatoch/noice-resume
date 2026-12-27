@@ -57,7 +57,7 @@ const ResumeControlBar = ({
 
   return (
     <div
-      className="glass-panel glass-rim relative z-30 mx-3 mt-3 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] px-3 py-2 md:mx-4 md:px-4"
+      className="glass-panel glass-rim relative z-30 mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
       style={{ color: "var(--fg)" }}
     >
       {/* Zoom Slider */}

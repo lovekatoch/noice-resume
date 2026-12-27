@@ -62,7 +62,7 @@ export function SocialProofBar() {
 
   return (
     <div
-      className={`glass-panel mx-3 mt-2 flex items-center justify-center gap-1.5 overflow-hidden rounded-full px-4 text-xs transition-all duration-500 md:mx-4 ${
+      className={`glass-panel mx-2 mt-2 hidden items-center justify-center gap-1.5 overflow-hidden rounded-full px-4 text-xs transition-all duration-500 md:mx-4 md:flex ${
         visible ? "max-h-10 py-2 opacity-100" : "max-h-0 border-0 py-0 opacity-0"
       }`}
       style={{ color: "var(--muted)" }}

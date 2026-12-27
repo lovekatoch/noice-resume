@@ -156,7 +156,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
     },
     {
       icon: ArrowDownTrayIcon,
-      label: "Download",
+      label: "Download PDF",
       onClick: triggerDownload,
       disabled: !instance.url,
     },

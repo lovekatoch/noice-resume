@@ -262,7 +262,7 @@ export const ExportButton = ({
           ) : (
             <ArrowDownTrayIcon className="h-4 w-4" />
           )}
-          Download
+          Download PDF
         </button>
         <button
           onClick={() => setIsOpen(!isOpen)}

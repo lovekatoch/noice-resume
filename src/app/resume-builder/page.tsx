@@ -132,12 +132,12 @@ export default function Create() {
       />
       {/* Mobile tab bar — floating segmented glass capsule */}
       {isMobile && (
-        <div className="sticky top-14 z-30 px-4 pt-3">
+        <div className="sticky top-14 z-30 px-4 pt-2">
           <div className="glass-nav grid grid-cols-2 gap-1 p-1">
             <button
               onClick={() => setMobileTab("form")}
               aria-pressed={mobileTab === "form"}
-              className={`rounded-full py-2.5 text-center text-sm font-semibold transition-all ${
+              className={`rounded-full py-2 text-center text-sm font-semibold transition-all ${
                 mobileTab === "form"
                   ? "bg-white/80 text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.08)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
@@ -148,7 +148,7 @@ export default function Create() {
             <button
               onClick={() => setMobileTab("preview")}
               aria-pressed={mobileTab === "preview"}
-              className={`rounded-full py-2.5 text-center text-sm font-semibold transition-all ${
+              className={`rounded-full py-2 text-center text-sm font-semibold transition-all ${
                 mobileTab === "preview"
                   ? "bg-white/80 text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.08)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
@@ -161,9 +161,9 @@ export default function Create() {
       )}
 
       {showOnboarding && (
-        <div className="shrink-0 px-4 pt-3">
-          <div className="glass-panel glass-strong glass-rim flex items-start gap-3 rounded-[18px] px-4 py-3 text-sm">
-            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white"
+        <div className="shrink-0 px-3 pt-2 md:px-4 md:pt-3">
+          <div className="glass-panel glass-strong glass-rim flex items-start gap-2.5 rounded-[16px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:rounded-[18px] md:px-4 md:py-3">
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white md:mt-0"
               style={{ backgroundColor: "var(--accent)" }}
             >
               i
@@ -172,7 +172,7 @@ export default function Create() {
               <p className="font-medium" style={{ color: "var(--fg)" }}>
                 Get started in seconds
               </p>
-              <p className="text-[13px] mt-0.5 leading-snug" style={{ color: "var(--muted)" }}>
+              <p className="text-[12px] mt-0.5 leading-snug md:text-[13px]" style={{ color: "var(--muted)" }}>
                 We&rsquo;ve filled in sample content so you can preview the format. Edit any field or download as-is.
               </p>
             </div>
