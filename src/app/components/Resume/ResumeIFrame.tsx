@@ -80,17 +80,24 @@ const ResumeIframe = ({
   const [autoFitScale, setAutoFitScale] = useState(1);
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const updateAutoFit = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth;
-        const fitScale = containerWidth / documentWidth;
-        setAutoFitScale(fitScale);
+      const containerWidth = container.offsetWidth;
+      if (containerWidth > 0) {
+        setAutoFitScale(containerWidth / documentWidth);
       }
     };
 
     updateAutoFit();
+    const resizeObserver = new ResizeObserver(updateAutoFit);
+    resizeObserver.observe(container);
     window.addEventListener("resize", updateAutoFit);
-    return () => window.removeEventListener("resize", updateAutoFit);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateAutoFit);
+    };
   }, [documentWidth]);
 
   const effectiveScale = autoFitScale * scale;
