@@ -13,8 +13,9 @@ open-source resume projects. Their licences are reproduced below.
 
 ## Extended template pack
 
-- **Onyx, Rhyhorn, Azurill, Gengar** — inspired by the templates in Reactive
-  Resume (https://github.com/reactive-resume/reactive-resume).
+- **Onyx, Rhyhorn, Azurill, Gengar, Porygon, Lapras, Ditto, Leafish** —
+  inspired by the templates in Reactive Resume
+  (https://github.com/reactive-resume/reactive-resume).
 - **Ink, Harvard** — inspired by the RenderCV themes (https://github.com/rendercv/rendercv).
 
 ### Reactive Resume — MIT License

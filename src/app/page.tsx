@@ -15,6 +15,7 @@ import {
 } from "lib/structured-data";
 
 import { fetchDownloadStats } from "lib/analytics";
+import { TEMPLATE_META } from "lib/templates";
 
 // ─── ICONS ─────────────────────────────────────────────────────────
 
@@ -61,7 +62,7 @@ const FAQ = [
   },
   {
     q: "Can I change template, colour or font later?",
-    a: "Yes. Switch between nine layouts anytime from the preview toolbar, and adjust theme colour, font, font size and paper size in resume settings.",
+    a: `Yes. Switch between ${TEMPLATE_META.length} layouts anytime from the preview toolbar, and adjust theme colour, font, font size and paper size in resume settings.`,
   },
 ];
 
