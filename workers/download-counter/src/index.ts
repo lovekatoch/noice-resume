@@ -1,6 +1,21 @@
 interface Env {
   DOWNLOAD_COUNTER_KV: KVNamespace;
+  TRAFFIC_DB: D1Database;
   PUBLIC_URL: string;
+}
+
+interface D1PreparedStatement {
+  bind(...values: unknown[]): D1PreparedStatement;
+  first<T = Record<string, unknown>>(): Promise<T | null>;
+  all<T = Record<string, unknown>>(): Promise<{ results: T[] }>;
+  run(): Promise<unknown>;
+}
+
+interface D1Database {
+  prepare(query: string): D1PreparedStatement;
+  batch<T = Record<string, unknown>>(
+    statements: D1PreparedStatement[]
+  ): Promise<Array<{ results: T[] }>>;
 }
 
 interface StatsResponse {
@@ -15,6 +30,25 @@ interface IncrementPayload {
   template?: string;
   fileType?: string;
 }
+
+interface ViewPayload {
+  path?: string;
+  referrer?: string;
+}
+
+interface TrafficStats {
+  total: number;
+  today: number;
+  thisWeek: number;
+  thisMonth: number;
+  topPaths: Array<{ path: string; views: number }>;
+  topReferrers: Array<{ referrer: string; views: number }>;
+  topCountries: Array<{ country: string; views: number }>;
+  daily: Array<{ day: string; views: number }>;
+}
+
+const TRAFFIC_EDGE_CACHE_KEY = "https://download-counter.internal/traffic";
+const TRAFFIC_CACHE_SECONDS = 30;
 
 type ExecutionContextLike = {
   waitUntil(promise: Promise<unknown>): void;
@@ -54,7 +88,8 @@ function corsHeaders(origin: string): Record<string, string> {
   const allowed =
     origin.endsWith(".pages.dev") ||
     origin.endsWith("noiceresume.com") ||
-    origin === "http://localhost:3000";
+    /^http:\/\/localhost(:\d+)?$/.test(origin) ||
+    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
   return {
     "Access-Control-Allow-Origin": allowed ? origin : "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
@@ -155,6 +190,14 @@ export default {
 
     if (request.method === "GET" && url.pathname === "/stats") {
       return handleStats(env, cors, ctx);
+    }
+
+    if (request.method === "POST" && url.pathname === "/view") {
+      return handleView(request, env, cors);
+    }
+
+    if (request.method === "GET" && url.pathname === "/traffic") {
+      return handleTraffic(env, cors, ctx);
     }
 
     return new Response("Not found", { status: 404 });
@@ -339,6 +382,211 @@ async function handleStats(
             headers: {
               "Content-Type": "application/json",
               "Cache-Control": `public, max-age=${STATS_MAX_AGE_SECONDS}`,
+            },
+          })
+        );
+        if (ctx) ctx.waitUntil(put);
+        else await put;
+      } catch {
+        // Cache write failures should never break the response.
+      }
+    }
+
+    return new Response(serialized, { status: 200, headers: responseHeaders });
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        error: `Internal error: ${error instanceof Error ? error.message : "Unknown"}`,
+      }),
+      { status: 500, headers: { "Content-Type": "application/json", ...cors } }
+    );
+  }
+}
+
+function normalizePath(raw: unknown): string | null {
+  if (typeof raw !== "string") return null;
+  let path = raw.trim().split(/[?#]/)[0] || "/";
+  if (!path.startsWith("/")) path = `/${path}`;
+  if (!/^[A-Za-z0-9/_\-.~%]*$/.test(path)) return "/";
+  return path.slice(0, 180);
+}
+
+function normalizeReferrer(raw: unknown): string {
+  if (typeof raw !== "string") return "direct";
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)[0]
+    .split(":")[0]
+    .replace(/^www\./, "");
+  if (!cleaned) return "direct";
+  if (!/^[a-z0-9.-]+$/.test(cleaned)) return "other";
+  return cleaned.slice(0, 80);
+}
+
+async function handleView(
+  request: Request,
+  env: Env,
+  cors: Record<string, string>
+): Promise<Response> {
+  try {
+    const body = (await request.json().catch(() => ({}))) as ViewPayload;
+    const path = normalizePath(body.path);
+    if (!path) {
+      return new Response(JSON.stringify({ error: "Missing path" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...cors },
+      });
+    }
+
+    const now = new Date();
+    const referrer = normalizeReferrer(body.referrer);
+    const cf = (request as Request & { cf?: { country?: string } }).cf;
+    const country = (cf?.country || "XX").toUpperCase().slice(0, 2);
+
+    await env.TRAFFIC_DB.prepare(
+      "INSERT INTO pageviews (created_at, day, path, referrer, country) VALUES (?, ?, ?, ?, ?)"
+    )
+      .bind(now.toISOString(), getDateKey(now), path, referrer, country)
+      .run();
+
+    const cache = getEdgeCache();
+    if (cache) {
+      try {
+        await cache.delete(
+          new Request(TRAFFIC_EDGE_CACHE_KEY, { method: "GET" })
+        );
+      } catch {
+        // Ignore cache invalidation failures.
+      }
+    }
+
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", ...cors },
+    });
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        error: `Internal error: ${error instanceof Error ? error.message : "Unknown"}`,
+      }),
+      { status: 500, headers: { "Content-Type": "application/json", ...cors } }
+    );
+  }
+}
+
+type TrafficRow = {
+  total?: number;
+  views?: number;
+  path?: string;
+  referrer?: string;
+  country?: string;
+  day?: string;
+};
+
+async function computeTraffic(env: Env): Promise<TrafficStats> {
+  const now = new Date();
+  const todayKey = getDateKey(now);
+  const weekKey = getWeekKey(now);
+  const monthKey = getMonthKey(now);
+  const since30 = getDateKey(new Date(now.getTime() - 29 * 86400000));
+  const since14 = getDateKey(new Date(now.getTime() - 13 * 86400000));
+  const monthStart = `${monthKey}-01`;
+  const db = env.TRAFFIC_DB;
+
+  const results = await db.batch<TrafficRow>([
+    db.prepare("SELECT COUNT(*) AS total FROM pageviews"),
+    db.prepare("SELECT COUNT(*) AS views FROM pageviews WHERE day = ?").bind(todayKey),
+    db.prepare("SELECT COUNT(*) AS views FROM pageviews WHERE day >= ?").bind(weekKey),
+    db.prepare("SELECT COUNT(*) AS views FROM pageviews WHERE day >= ?").bind(monthStart),
+    db
+      .prepare(
+        "SELECT path, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY path ORDER BY views DESC LIMIT 15"
+      )
+      .bind(since30),
+    db
+      .prepare(
+        "SELECT referrer, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY referrer ORDER BY views DESC LIMIT 15"
+      )
+      .bind(since30),
+    db
+      .prepare(
+        "SELECT country, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY country ORDER BY views DESC LIMIT 10"
+      )
+      .bind(since30),
+    db
+      .prepare(
+        "SELECT day, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY day ORDER BY day ASC"
+      )
+      .bind(since14),
+  ]);
+
+  const rows = (index: number): TrafficRow[] => results[index]?.results ?? [];
+
+  return {
+    total: Number(rows(0)[0]?.total ?? 0),
+    today: Number(rows(1)[0]?.views ?? 0),
+    thisWeek: Number(rows(2)[0]?.views ?? 0),
+    thisMonth: Number(rows(3)[0]?.views ?? 0),
+    topPaths: rows(4).map((row) => ({
+      path: row.path ?? "/",
+      views: Number(row.views ?? 0),
+    })),
+    topReferrers: rows(5).map((row) => ({
+      referrer: row.referrer ?? "direct",
+      views: Number(row.views ?? 0),
+    })),
+    topCountries: rows(6).map((row) => ({
+      country: row.country ?? "XX",
+      views: Number(row.views ?? 0),
+    })),
+    daily: rows(7).map((row) => ({
+      day: row.day ?? "",
+      views: Number(row.views ?? 0),
+    })),
+  };
+}
+
+async function handleTraffic(
+  env: Env,
+  cors: Record<string, string>,
+  ctx?: ExecutionContextLike
+): Promise<Response> {
+  try {
+    const responseHeaders = {
+      "Content-Type": "application/json",
+      "Cache-Control": `public, max-age=${TRAFFIC_CACHE_SECONDS}, s-maxage=${TRAFFIC_CACHE_SECONDS}`,
+      ...cors,
+    };
+    const cache = getEdgeCache();
+    const cacheKey = new Request(TRAFFIC_EDGE_CACHE_KEY, { method: "GET" });
+
+    if (cache) {
+      try {
+        const cached = await cache.match(cacheKey);
+        if (cached) {
+          return new Response(await cached.text(), {
+            status: 200,
+            headers: responseHeaders,
+          });
+        }
+      } catch {
+        // Fall through to recompute if the edge cache is unavailable.
+      }
+    }
+
+    const traffic = await computeTraffic(env);
+    const serialized = JSON.stringify(traffic);
+
+    if (cache) {
+      try {
+        const put = cache.put(
+          cacheKey,
+          new Response(serialized, {
+            headers: {
+              "Content-Type": "application/json",
+              "Cache-Control": `public, max-age=${TRAFFIC_CACHE_SECONDS}, s-maxage=${TRAFFIC_CACHE_SECONDS}`,
             },
           })
         );

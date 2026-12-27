@@ -27,7 +27,7 @@ export default function PrivacyPage() {
           <section>
             <h2 className="mb-3 text-base font-[590]" style={{ color: "var(--fg)" }}>Cookies and tracking</h2>
             <p>
-              We use minimal, anonymized analytics to understand how many people visit the site and which pages are viewed. No personal identifiers are collected. We do not use third-party tracking cookies, advertising cookies, or fingerprinting.
+              We count page views and referrer domains through our own Cloudflare Worker to understand which pages are useful. These counts do not use cookies and are not linked to an IP address, account, or personal identifier. We do not use third-party tracking cookies, advertising cookies, or fingerprinting.
             </p>
           </section>
 

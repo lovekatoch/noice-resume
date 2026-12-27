@@ -7,5 +7,10 @@ binding = "DOWNLOAD_COUNTER_KV"
 id = "7913788cd1964277b6d10da7506984f1"
 preview_id = "5ff3d935e1b74c82bba322fcc222658a"
 
+[[d1_databases]]
+binding = "TRAFFIC_DB"
+database_name = "noiceresume-traffic"
+database_id = "f63888cb-739c-4c04-b01d-f1712fcb71a1"
+
 [vars]
 PUBLIC_URL = "https://noiceresume.com"

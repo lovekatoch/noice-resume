@@ -8,6 +8,46 @@ export function PageViewTracker() {
   const pathname = usePathname();
   const hasTrackedAttribution = useRef(false);
   const hasTrackedCampaign = useRef(false);
+  const lastView = useRef<{ path: string; at: number } | null>(null);
+
+  useEffect(() => {
+    if (!pathname || typeof window === "undefined") return;
+    const now = Date.now();
+    if (
+      lastView.current &&
+      lastView.current.path === pathname &&
+      now - lastView.current.at < 1500
+    ) {
+      return;
+    }
+    lastView.current = { path: pathname, at: now };
+
+    const workerUrl = process.env.NEXT_PUBLIC_DOWNLOAD_COUNTER_WORKER_URL;
+    if (!workerUrl) return;
+
+    let referrer = "direct";
+    try {
+      if (document.referrer) {
+        const host = new URL(document.referrer).hostname
+          .toLowerCase()
+          .replace(/^www\./, "");
+        if (host && host !== window.location.hostname) {
+          referrer = host;
+        } else if (host) {
+          referrer = "internal";
+        }
+      }
+    } catch {
+      referrer = "other";
+    }
+
+    void fetch(`${workerUrl}/view`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ path: pathname, referrer }),
+      keepalive: true,
+    }).catch(() => {});
+  }, [pathname]);
 
   useEffect(() => {
     if (hasTrackedAttribution.current) return;
