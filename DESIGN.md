@@ -395,6 +395,31 @@ Inverted light pill on the dark canvas.
 - Don't ship production deploys without explicit Board (Love) approval; use
   `npm run deploy` for the `v2` preview only.
 
+## Landing fun layer
+
+The landing page adds a playful layer on top of the Linear-derived system for a
+Gen Z audience. It stays opt-in per section and keeps product copy truthful.
+
+- **Palette tokens:** `--fun-lime #C9F25C`, `--fun-yellow #FFD84D`,
+  `--fun-coral #FF7A66`, `--fun-sky #74D7FF`, `--fun-violet #B69CFF`,
+  `--fun-pink #FF8FC8`. Use these as fills behind dark ink for stickers, marquee
+  pills, step icons and small accents, never as text on canvas.
+- **Stickers and marquee:** pill-shaped labels with `#15130C` ink and slight
+  rotation; the marquee band pauses on hover and holds still under reduced
+  motion. One marquee, one hero deck: don't stack more tickers.
+- **Hero resume deck:** lightweight HTML/CSS resume mockups (Porygon, Lapras,
+  Ditto, Leafish) in a tilted paper card. Auto-cycles every 3.6s, pauses on
+  hover/focus, supports dot selection and shuffle, and stays static under
+  reduced motion. No `<iframe>` PDF embed.
+- **Surfaces:** `Reveal` scroll entrances (opacity + translate), `SpotlightCard`
+  pointer glow, template card lift + preview zoom, `Mascot` paper-sheet
+  character before the final CTA.
+- **Motion rules:** animate `transform` and `opacity` only, disable tilt/glow
+  hover effects on touch (`@media (hover: hover)`), pause/disable all looping
+  animation under `prefers-reduced-motion`, and keep focus states intact. This
+  layer is the sanctioned exception to the "no glow shadows / gradient blobs"
+  rule, which still applies to product chrome and builder surfaces.
+
 ## Migration Notes
 
 - Legacy `.notion-*` aliases in `globals.css` now map to dark tokens

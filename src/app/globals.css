@@ -253,6 +253,14 @@
   --error: #EB5757;
   --warning: #F0BF00;
 
+  /* Fun layer — candy accents for playful landing moments */
+  --fun-lime: #C9F25C;
+  --fun-yellow: #FFD84D;
+  --fun-coral: #FF7A66;
+  --fun-sky: #74D7FF;
+  --fun-violet: #B69CFF;
+  --fun-pink: #FF8FC8;
+
   /* Legacy aliases (backward compatibility) */
   --notion-white: var(--surface);
   --notion-warm-white: var(--bg);
@@ -605,4 +613,384 @@ textarea::placeholder {
 }
 .share-btn:active {
   transform: translateY(0) scale(0.98);
+}
+
+/* ─────────────────────────────────────────────────────────────────
+   FUN LAYER — playful landing visuals & motion
+   ───────────────────────────────────────────────────────────────── */
+
+/* Scroll reveal */
+.reveal {
+  opacity: 0;
+  transform: translateY(20px);
+  transition:
+    opacity 720ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 720ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition-delay: var(--reveal-delay, 0ms);
+  will-change: opacity, transform;
+}
+.reveal[data-variant="scale"] {
+  transform: translateY(14px) scale(0.97);
+}
+.reveal[data-variant="fade"] {
+  transform: none;
+}
+.reveal.is-visible {
+  opacity: 1;
+  transform: none;
+}
+
+/* Hero entrance */
+@keyframes hero-rise {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.hero-rise {
+  animation: hero-rise 760ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: var(--rise-delay, 0ms);
+}
+
+/* Drifting background blobs */
+@keyframes blob-float {
+  0%, 100% { transform: translate3d(0, 0, 0) scale(1); }
+  33% { transform: translate3d(28px, -22px, 0) scale(1.08); }
+  66% { transform: translate3d(-22px, 16px, 0) scale(0.94); }
+}
+.fun-blob {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  animation: blob-float 20s ease-in-out infinite;
+  will-change: transform;
+}
+
+/* Soft dot grid backdrop */
+.dot-grid {
+  background-image: radial-gradient(rgba(255, 255, 255, 0.13) 1px, transparent 1px);
+  background-size: 24px 24px;
+  -webkit-mask-image: radial-gradient(ellipse 70% 70% at 50% 35%, #000 10%, transparent 72%);
+  mask-image: radial-gradient(ellipse 70% 70% at 50% 35%, #000 10%, transparent 72%);
+}
+
+/* Hand-drawn squiggle underline */
+.squiggle {
+  position: absolute;
+  left: 0;
+  bottom: -0.14em;
+  width: 100%;
+  height: 0.24em;
+  overflow: visible;
+  pointer-events: none;
+}
+.squiggle path {
+  fill: none;
+  stroke: var(--fun-lime);
+  stroke-width: 4;
+  stroke-linecap: round;
+  vector-effect: non-scaling-stroke;
+  stroke-dasharray: 420;
+  stroke-dashoffset: 420;
+  animation: squiggle-draw 900ms cubic-bezier(0.22, 1, 0.36, 1) 420ms forwards;
+}
+@keyframes squiggle-draw {
+  to { stroke-dashoffset: 0; }
+}
+
+/* Floating stickers / badges */
+@keyframes float-soft {
+  0%, 100% { transform: translateY(0) rotate(var(--sticker-rot, 0deg)); }
+  50% { transform: translateY(-7px) rotate(var(--sticker-rot, 0deg)); }
+}
+.fun-float {
+  animation: float-soft 5s ease-in-out infinite;
+  animation-delay: var(--float-delay, 0ms);
+}
+@keyframes twinkle {
+  0%, 100% { transform: scale(0.85) rotate(0deg); opacity: 0.55; }
+  50% { transform: scale(1.15) rotate(18deg); opacity: 1; }
+}
+.fun-twinkle {
+  animation: twinkle 3.2s ease-in-out infinite;
+  animation-delay: var(--twinkle-delay, 0ms);
+}
+
+/* Interactive spotlight surface */
+.spotlight-card {
+  position: relative;
+  overflow: hidden;
+}
+.spotlight-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 300ms ease;
+  background: radial-gradient(
+    380px circle at var(--spot-x, 50%) var(--spot-y, 50%),
+    var(--spot-color, rgba(255, 255, 255, 0.08)),
+    transparent 66%
+  );
+}
+.spotlight-card:hover::after {
+  opacity: 1;
+}
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* Fun CTA hover */
+.fun-cta {
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 200ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms var(--ease-glass),
+    border-color 160ms var(--ease-glass);
+}
+.fun-cta::after {
+  content: "";
+  position: absolute;
+  top: -60%;
+  bottom: -60%;
+  left: 0;
+  width: 32%;
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.55), transparent);
+  transform: translateX(-180%) skewX(-18deg);
+  pointer-events: none;
+}
+.fun-cta:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 12px 26px -14px rgba(255, 255, 255, 0.4);
+}
+.fun-cta:hover::after {
+  animation: cta-shine 820ms ease;
+}
+.fun-cta:active {
+  transform: translateY(0) scale(0.98);
+}
+@keyframes cta-shine {
+  from { transform: translateX(-180%) skewX(-18deg); }
+  to { transform: translateX(460%) skewX(-18deg); }
+}
+.fun-cta .cta-arrow {
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fun-cta:hover .cta-arrow {
+  transform: translateX(3px);
+}
+
+/* Marquee band */
+.marquee {
+  overflow: hidden;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 7%, #000 93%, transparent);
+}
+.marquee-track {
+  display: flex;
+  width: max-content;
+  animation: marquee-scroll 36s linear infinite;
+  will-change: transform;
+}
+.marquee:hover .marquee-track {
+  animation-play-state: paused;
+}
+.marquee-group {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 12px;
+  padding-right: 12px;
+}
+@keyframes marquee-scroll {
+  from { transform: translate3d(0, 0, 0); }
+  to { transform: translate3d(-50%, 0, 0); }
+}
+.fun-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+  border-radius: 9999px;
+  padding: 8px 14px;
+  font-size: 13px;
+  font-weight: 590;
+  line-height: 1;
+  color: #15130C;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.fun-pill:hover {
+  transform: translateY(-2px) rotate(0deg) !important;
+}
+
+/* Hero resume deck */
+.hero-deck-tilt {
+  transform: rotateY(-6deg) rotateX(2deg) rotateZ(-1.5deg);
+  transform-style: preserve-3d;
+  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.resume-paper {
+  background: #FFFFFF;
+  box-shadow:
+    0 40px 80px -30px rgba(0, 0, 0, 0.75),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 70px -20px var(--deck-glow, rgba(113, 112, 255, 0.55));
+  transition: box-shadow 500ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .resume-paper:hover {
+    transform: translateY(-3px);
+  }
+}
+@keyframes resume-swap {
+  from { opacity: 0; transform: translateY(8px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.resume-swap {
+  animation: resume-swap 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.deck-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
+}
+.deck-dot[aria-current="true"] {
+  width: 20px;
+  background: var(--fun-lime);
+}
+
+/* Template cards */
+.template-card {
+  background-color: var(--surface);
+  border: 1px solid var(--border);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    box-shadow 420ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+.tpl-preview img {
+  transition: transform 850ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+@media (hover: hover) {
+  .template-card:hover {
+    transform: translateY(-6px) rotate(-0.35deg);
+    border-color: var(--tpl-accent, var(--border-strong));
+    box-shadow: 0 26px 50px -26px var(--tpl-glow, rgba(113, 112, 255, 0.55));
+  }
+  .template-card:hover .tpl-preview img {
+    transform: scale(1.035) translateY(-1.5%);
+  }
+}
+
+/* Step cards */
+.fun-step-card {
+  background-color: var(--canvas);
+  border: 1px solid var(--border);
+  transition:
+    transform 380ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 220ms ease,
+    background-color 220ms ease;
+}
+@media (hover: hover) {
+  .fun-step-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--border-strong);
+    background-color: var(--surface);
+  }
+}
+.step-icon {
+  transition: transform 420ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+.fun-step-card:hover .step-icon {
+  transform: rotate(4deg) scale(1.07);
+}
+
+/* FAQ panel open */
+@keyframes faq-open {
+  from { opacity: 0; transform: translateY(-6px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.faq-panel-enter {
+  animation: faq-open 260ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Mascot */
+.mascot-float {
+  animation: float-soft 4.8s ease-in-out infinite;
+  --sticker-rot: -3deg;
+}
+.mascot-eyes {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: mascot-blink 4.6s ease-in-out infinite;
+}
+@keyframes mascot-blink {
+  0%, 90%, 100% { transform: scaleY(1); }
+  93% { transform: scaleY(0.12); }
+  96% { transform: scaleY(1); }
+}
+.mascot-wave {
+  transform-box: fill-box;
+  transform-origin: 20% 80%;
+  animation: mascot-wave 2.8s ease-in-out infinite;
+}
+@keyframes mascot-wave {
+  0%, 60%, 100% { transform: rotate(0deg); }
+  70% { transform: rotate(-14deg); }
+  80% { transform: rotate(8deg); }
+  90% { transform: rotate(-6deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+  .marquee-track,
+  .fun-blob,
+  .fun-float,
+  .fun-twinkle,
+  .hero-rise,
+  .resume-swap,
+  .faq-panel-enter,
+  .mascot-float,
+  .mascot-eyes,
+  .mascot-wave,
+  .squiggle path {
+    animation: none !important;
+  }
+  .squiggle path {
+    stroke-dashoffset: 0 !important;
+  }
+  .fun-cta,
+  .fun-cta:hover,
+  .fun-cta:active,
+  .fun-cta:hover .cta-arrow,
+  .resume-paper,
+  .resume-paper:hover,
+  .step-icon,
+  .fun-step-card:hover,
+  .fun-step-card:hover .step-icon,
+  .template-card,
+  .template-card:hover,
+  .tpl-preview img,
+  .template-card:hover .tpl-preview img,
+  .fun-pill,
+  .fun-pill:hover {
+    transform: none !important;
+    transition: none !important;
+  }
+  .fun-cta:hover::after {
+    display: none;
+  }
 }
