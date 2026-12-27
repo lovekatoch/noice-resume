@@ -137,20 +137,20 @@ export default function Create() {
             <button
               onClick={() => setMobileTab("form")}
               aria-pressed={mobileTab === "form"}
-              className={`rounded-full py-2 text-center text-sm font-semibold transition-all ${
+              className={`rounded-[10px] py-2 text-center text-sm font-medium transition-colors ${
                 mobileTab === "form"
-                  ? "bg-white/80 text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.08)]"
+                  ? "bg-white text-[var(--accent)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
-              Edit Details
+              Edit details
             </button>
             <button
               onClick={() => setMobileTab("preview")}
               aria-pressed={mobileTab === "preview"}
-              className={`rounded-full py-2 text-center text-sm font-semibold transition-all ${
+              className={`rounded-[10px] py-2 text-center text-sm font-medium transition-colors ${
                 mobileTab === "preview"
-                  ? "bg-white/80 text-[var(--accent)] shadow-[inset_0_1px_0_rgba(255,255,255,0.95),0_2px_8px_rgba(15,23,42,0.08)]"
+                  ? "bg-white text-[var(--accent)] shadow-[0_1px_2px_rgba(15,23,42,0.08)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
@@ -162,8 +162,8 @@ export default function Create() {
 
       {showOnboarding && (
         <div className="shrink-0 px-3 pt-2 md:px-4 md:pt-3">
-          <div className="glass-panel glass-strong glass-rim flex items-start gap-2.5 rounded-[16px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:rounded-[18px] md:px-4 md:py-3">
-            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-full text-[10px] font-bold text-white md:mt-0"
+          <div className="glass-panel glass-strong flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:px-4 md:py-3">
+            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] text-[11px] font-semibold text-white md:mt-0"
               style={{ backgroundColor: "var(--accent)" }}
             >
               i
@@ -185,18 +185,18 @@ export default function Create() {
                   }));
                   window.location.reload();
                 }}
-                className="shrink-0 rounded-full px-3 py-1 text-xs font-medium transition-all hover:opacity-70"
+                className="shrink-0 rounded-[8px] px-3 py-1 text-xs font-medium transition-colors hover:bg-black/[0.04]"
                 style={{ color: "var(--error, #DC2626)", border: "1px solid rgba(220,38,38,0.2)" }}
                 aria-label="Clear all fields"
               >
-                Clear All
+                Clear all
               </button>
               <button
                 onClick={() => {
                   setShowOnboarding(false);
                   captureOnboardingHintDismissed();
                 }}
-                className="shrink-0 rounded-full p-1 transition-opacity hover:opacity-60"
+                className="shrink-0 rounded-[8px] p-1 transition-colors hover:bg-black/[0.04]"
                 style={{ color: "var(--muted-subtle)" }}
                 aria-label="Dismiss"
               >

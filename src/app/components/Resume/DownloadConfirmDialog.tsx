@@ -142,7 +142,7 @@ export function DownloadConfirmDialog({
         aria-describedby={descriptionId}
         aria-busy={isBusy}
         tabIndex={-1}
-        className="animate-share-modal relative w-full max-w-[420px] rounded-[28px] p-6 outline-none md:p-7"
+        className="animate-share-modal relative w-full max-w-[420px] rounded-[16px] p-6 outline-none md:p-7"
         style={{
           backgroundColor: "var(--surface)",
           border: "1px solid var(--border)",
@@ -152,7 +152,7 @@ export function DownloadConfirmDialog({
       >
         <div className="flex items-start gap-3">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]"
             style={{
               color: "var(--accent)",
               backgroundColor: "var(--accent-light)",
@@ -183,7 +183,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isExporting}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full transition-colors hover:bg-[var(--accent-light)] disabled:opacity-40"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] transition-colors hover:bg-black/[0.04] disabled:opacity-40"
             style={{ color: "var(--muted)" }}
             aria-label="Close download dialog"
           >
@@ -192,22 +192,22 @@ export function DownloadConfirmDialog({
         </div>
 
         <div
-          className="mt-5 rounded-[18px] px-4 py-3.5"
+          className="mt-5 rounded-[10px] px-4 py-3.5"
           style={{
-            backgroundColor: "rgba(30,58,95,0.045)",
+            backgroundColor: "var(--bg)",
             border: "1px solid var(--border)",
           }}
         >
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <p
-                className="text-[11px] font-semibold uppercase tracking-[0.08em]"
+                className="text-xs font-medium"
                 style={{ color: "var(--muted)" }}
               >
                 File to save
               </p>
               <p
-                className="mt-1 truncate text-sm font-semibold"
+                className="mt-1 truncate text-sm font-medium"
                 style={{ color: "var(--fg)" }}
                 title={fileName}
               >
@@ -215,7 +215,7 @@ export function DownloadConfirmDialog({
               </p>
             </div>
             <span
-              className="shrink-0 rounded-full px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide"
+              className="shrink-0 rounded-[6px] px-2 py-0.5 text-[11px] font-medium"
               style={{
                 backgroundColor: "var(--border)",
                 color: "var(--body)",
@@ -249,7 +249,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isExporting}
-            className="rounded-full px-5 py-2.5 text-sm font-medium transition-colors hover:bg-[var(--accent-light)] disabled:opacity-40"
+            className="rounded-[10px] px-5 py-2.5 text-sm font-medium transition-colors hover:bg-black/[0.04] disabled:opacity-40"
             style={{
               border: "1px solid var(--border-strong)",
               color: "var(--body)",
@@ -263,7 +263,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isBusy}
-            className="cta-primary inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="cta-primary inline-flex min-w-[150px] items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isBusy ? (
               <span

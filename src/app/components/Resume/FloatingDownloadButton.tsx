@@ -179,7 +179,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       />
       <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end gap-2" ref={menuRef}>
         {isOpen && (
-          <div className="glass-panel glass-strong glass-rim overflow-hidden rounded-[18px] p-1.5">
+          <div className="glass-panel glass-strong overflow-hidden rounded-[12px] p-1.5">
             {menuItems.map((item) => {
               const Icon = item.icon;
               return (
@@ -187,12 +187,12 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
                   key={item.label}
                   onClick={item.onClick}
                   disabled={item.disabled}
-                  className="flex w-full items-center gap-3 rounded-[12px] px-3 py-2.5 text-left text-sm transition-colors"
+                  className="flex w-full items-center gap-3 rounded-[8px] px-3 py-2.5 text-left text-sm transition-colors"
                   style={{
                     color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
                     backgroundColor: "transparent",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "var(--accent-light)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(15,23,42,0.04)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -204,7 +204,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         )}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="glass-panel glass-strong animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-full text-[var(--fg)] transition-transform hover:scale-105 active:scale-95"
+          className="glass-panel glass-strong animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[rgba(15,23,42,0.16)] active:scale-95"
           aria-label="More actions"
           aria-expanded={isOpen}
           aria-haspopup="menu"
