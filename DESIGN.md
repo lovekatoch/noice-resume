@@ -314,8 +314,9 @@ Inverted light pill on the dark canvas.
 1. White announcement strip (product truth: free, no sign-up, browser-only).
 2. 72px sticky translucent header with wordmark, section anchors, Import PDF
    (secondary pill), Open builder (inverted primary pill).
-3. Hero: left-aligned H1, restrained supporting copy, inverted primary button,
-   translucent Import PDF button, text link, optional monthly download count.
+3. Hero: centered, text-only H1 with squiggle underline, restrained supporting
+   copy, inverted primary button, translucent Import PDF button, optional
+   monthly download count and Continue link. No resume mockup card.
 4. Mono uppercase trust line + 4-cell joined hairline stat grid.
 5. Templates carousel: hairline panel controls with 1px bordered joined cards,
    white paper preview thumbnails inside dark frames.
@@ -402,11 +403,10 @@ Gen Z audience. It stays opt-in per section and keeps product copy truthful.
   pills, step icons and small accents, never as text on canvas.
 - **Stickers and marquee:** pill-shaped labels with `#15130C` ink and slight
   rotation; the marquee band pauses on hover and holds still under reduced
-  motion. One marquee, one hero deck: don't stack more tickers.
-- **Hero resume deck:** lightweight HTML/CSS resume mockups (Porygon, Lapras,
-  Ditto, Leafish) in a tilted paper card. Auto-cycles every 3.6s, pauses on
-  hover/focus, supports dot selection and shuffle, and stays static under
-  reduced motion. No `<iframe>` PDF embed.
+  motion. One marquee: don't stack more tickers.
+- **Hero:** text-only and centered — tag pill, H1 with squiggle underline,
+  supporting copy and CTAs. The former resume-deck mockup was removed on
+  request; keep the squiggle and `hero-rise` stagger as the only hero motion.
 - **Surfaces:** `Reveal` scroll entrances (opacity + translate), `SpotlightCard`
   pointer glow, template card lift + preview zoom, `Mascot` paper-sheet
   character before the final CTA.

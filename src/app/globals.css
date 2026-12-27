@@ -828,44 +828,7 @@ textarea::placeholder {
   transform: translateY(-2px) rotate(0deg) !important;
 }
 
-/* Hero resume deck */
-.hero-deck-tilt {
-  transform: rotateY(-6deg) rotateX(2deg) rotateZ(-1.5deg);
-  transform-style: preserve-3d;
-  transition: transform 520ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
-}
-.resume-paper {
-  background: #FFFFFF;
-  box-shadow:
-    0 40px 80px -30px rgba(0, 0, 0, 0.75),
-    0 0 0 1px rgba(255, 255, 255, 0.1),
-    0 0 70px -20px var(--deck-glow, rgba(113, 112, 255, 0.55));
-  transition: box-shadow 500ms ease, transform 320ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-@media (hover: hover) {
-  .resume-paper:hover {
-    transform: translateY(-3px);
-  }
-}
-@keyframes resume-swap {
-  from { opacity: 0; transform: translateY(8px) scale(0.985); }
-  to { opacity: 1; transform: translateY(0) scale(1); }
-}
-.resume-swap {
-  animation: resume-swap 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
-}
-.deck-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 9999px;
-  background: rgba(255, 255, 255, 0.18);
-  transition: width 300ms cubic-bezier(0.22, 1, 0.36, 1), background-color 300ms ease;
-}
-.deck-dot[aria-current="true"] {
-  width: 20px;
-  background: var(--fun-lime);
-}
+/* Hero deck styles removed — the landing hero is text-only. */
 
 /* Template cards */
 .template-card {
@@ -961,7 +924,6 @@ textarea::placeholder {
   .fun-float,
   .fun-twinkle,
   .hero-rise,
-  .resume-swap,
   .faq-panel-enter,
   .mascot-float,
   .mascot-eyes,
@@ -976,8 +938,6 @@ textarea::placeholder {
   .fun-cta:hover,
   .fun-cta:active,
   .fun-cta:hover .cta-arrow,
-  .resume-paper,
-  .resume-paper:hover,
   .step-icon,
   .fun-step-card:hover,
   .fun-step-card:hover .step-icon,

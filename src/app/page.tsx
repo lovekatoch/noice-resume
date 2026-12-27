@@ -10,7 +10,6 @@ import StructuredData from "components/StructuredData";
 import { Reveal } from "components/fun/Reveal";
 import { SpotlightCard } from "components/fun/SpotlightCard";
 import { Marquee } from "components/fun/Marquee";
-import { HeroResumeDeck } from "components/fun/HeroResumeDeck";
 import { Mascot } from "components/fun/Mascot";
 import {
   organizationSchema,
@@ -265,92 +264,86 @@ function Hero({ monthCount }: { monthCount: number }) {
       </div>
 
       <div className={`${containerClass} relative`}>
-        <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,440px)] lg:gap-10">
-          <div className="max-w-[620px]">
-            <div
-              className="hero-rise inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium leading-none text-[var(--fg)]"
-              style={{
-                borderColor: "var(--border)",
-                backgroundColor: "var(--surface)",
-                animationDelay: "0ms",
-              }}
-            >
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--fun-yellow)] text-[#15130C]">
-                <Sparkle />
-              </span>
-              Less formatting, more you
-            </div>
+        <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
+          <div
+            className="hero-rise inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium leading-none text-[var(--fg)]"
+            style={{
+              borderColor: "var(--border)",
+              backgroundColor: "var(--surface)",
+              animationDelay: "0ms",
+            }}
+          >
+            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--fun-yellow)] text-[#15130C]">
+              <Sparkle />
+            </span>
+            Less formatting, more you
+          </div>
 
-            <h1
-              className="hero-rise mt-5 font-body text-[28px] font-[590] leading-[34px] tracking-[-0.34px] text-[var(--fg)] [text-wrap:balance] md:text-[44px] md:leading-[48px] md:tracking-[-0.5px]"
-              style={{ animationDelay: "90ms" }}
+          <h1
+            className="hero-rise mt-5 font-body text-[34px] font-[590] leading-[40px] tracking-[-0.4px] text-[var(--fg)] [text-wrap:balance] md:text-[52px] md:leading-[57px] md:tracking-[-0.6px]"
+            style={{ animationDelay: "90ms" }}
+          >
+            Present yourself at the{" "}
+            <span className="relative inline-block">
+              level you belong
+              <svg
+                className="squiggle"
+                viewBox="0 0 300 16"
+                preserveAspectRatio="none"
+                aria-hidden="true"
+              >
+                <path d="M4 10C52 3 98 3 146 9C194 15 244 13 296 5" />
+              </svg>
+            </span>
+          </h1>
+
+          <p
+            className="hero-rise mt-5 max-w-[560px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]"
+            style={{ animationDelay: "170ms" }}
+          >
+            Start from a blank page or bring your old PDF. Edit on the left, watch the
+            page redraw on the right, then download the PDF.
+          </p>
+
+          <div
+            className="hero-rise mt-8 flex w-full flex-col items-stretch gap-3 sm:w-auto sm:flex-row sm:items-center sm:justify-center"
+            style={{ animationDelay: "240ms" }}
+          >
+            <button
+              onClick={handleStartFresh}
+              className="cta-primary fun-cta group inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-[510]"
             >
-              Present yourself at the{" "}
-              <span className="relative inline-block">
-                level you belong
-                <svg
-                  className="squiggle"
-                  viewBox="0 0 300 16"
-                  preserveAspectRatio="none"
-                  aria-hidden="true"
+              Begin your resume
+              <ArrowRight className="cta-arrow" />
+            </button>
+            <ImportButton className="w-full sm:w-auto" />
+          </div>
+
+          {(monthCount > 0 || savedName) && (
+            <div
+              className="hero-rise mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
+              style={{ animationDelay: "320ms" }}
+            >
+              {monthCount > 0 && (
+                <p className="text-[13px] leading-[20px] text-[var(--muted)]">
+                  <span className="font-[510] tabular-nums text-[var(--fg)]">
+                    {monthCount.toLocaleString()}+
+                  </span>{" "}
+                  resumes built this month
+                </p>
+              )}
+
+              {savedName && (
+                <button
+                  onClick={handleContinue}
+                  className="inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
                 >
-                  <path d="M4 10C52 3 98 3 146 9C194 15 244 13 296 5" />
-                </svg>
-              </span>
-            </h1>
-
-            <p
-              className="hero-rise mt-5 max-w-[520px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]"
-              style={{ animationDelay: "170ms" }}
-            >
-              Start from a blank page or bring your old PDF. Edit on the left, watch the
-              page redraw on the right, then download the PDF.
-            </p>
-
-            <div
-              className="hero-rise mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center"
-              style={{ animationDelay: "240ms" }}
-            >
-              <button
-                onClick={handleStartFresh}
-                className="cta-primary fun-cta group inline-flex h-11 items-center justify-center gap-2 whitespace-nowrap rounded-full px-5 text-[15px] font-[510]"
-              >
-                Begin your resume
-                <ArrowRight className="cta-arrow" />
-              </button>
-              <ImportButton className="w-full sm:w-auto" />
+                  Continue &ldquo;{savedName}&rdquo;
+                  <ArrowRight />
+                </button>
+              )}
             </div>
-
-            {(monthCount > 0 || savedName) && (
-              <div
-                className="hero-rise mt-6 flex flex-wrap items-center gap-x-5 gap-y-2"
-                style={{ animationDelay: "320ms" }}
-              >
-                {monthCount > 0 && (
-                  <p className="text-[13px] leading-[20px] text-[var(--muted)]">
-                    <span className="font-[510] tabular-nums text-[var(--fg)]">
-                      {monthCount.toLocaleString()}+
-                    </span>{" "}
-                    resumes built this month
-                  </p>
-                )}
-
-                {savedName && (
-                  <button
-                    onClick={handleContinue}
-                    className="inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
-                  >
-                    Continue &ldquo;{savedName}&rdquo;
-                    <ArrowRight />
-                  </button>
-                )}
-              </div>
-            )}
-          </div>
-
-          <div className="hero-rise" style={{ animationDelay: "180ms" }}>
-            <HeroResumeDeck />
-          </div>
+          )}
         </div>
       </div>
     </section>
