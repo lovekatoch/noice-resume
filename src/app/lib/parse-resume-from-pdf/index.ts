@@ -78,11 +78,13 @@ export const parseResumeFromPdf = async (
   const resume = extractResumeFromSections(sections);
   const parseQuality = computeParseQuality(textItems, resume);
 
-  if (parseQuality < 10) {
+  if (parseQuality < 30) {
     return {
-      success: true,
+      success: false,
       resume,
       textItems,
+      error:
+        "Low parse quality detected. The PDF may be a multi-column layout, contain mostly images, or use an unsupported format. For best results, try a single-column text-based resume.",
       parseQuality,
     };
   }

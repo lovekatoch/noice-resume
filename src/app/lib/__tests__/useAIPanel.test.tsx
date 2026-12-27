@@ -1,15 +1,26 @@
 import { renderHook, act } from "@testing-library/react";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 
+const MOCK_RESPONSE = { content: "Mock AI text" };
+
+const mockFetch = (body: object, ok = true) =>
+  jest.fn().mockResolvedValue({
+    ok,
+    headers: new Map(Object.entries({ "Content-Type": "application/json" })),
+    json: jest.fn().mockResolvedValue(body),
+  });
+
+const mockFetchNoHeaders = (body: object, ok = true) =>
+  jest.fn().mockResolvedValue({
+    ok,
+    headers: new Map(),
+    json: jest.fn().mockResolvedValue(body),
+  });
+
 beforeEach(() => {
-  jest.useFakeTimers();
+  jest.restoreAllMocks();
+  sessionStorage.clear();
 });
-
-afterEach(() => {
-  jest.useRealTimers();
-});
-
-const MOCK_TEXT = "Mock AI text";
 
 describe("useAIPanel", () => {
   it("should start closed with no streaming text", () => {
@@ -23,38 +34,44 @@ describe("useAIPanel", () => {
   });
 
   it("should open panel and start loading", () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const { result } = renderHook(() =>
-      useAIPanel({ onAccept: jest.fn(), generateMock: () => MOCK_TEXT })
+      useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
     });
     expect(result.current.aiPanelOpen).toBe(true);
     expect(result.current.isLoading).toBe(true);
     expect(result.current.streamingText).toBe("");
   });
 
-  it("should finish loading after timeout and set text", () => {
+  it("should finish loading after API response and set text", async () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const { result } = renderHook(() =>
-      useAIPanel({ onAccept: jest.fn(), generateMock: () => MOCK_TEXT })
+      useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
     });
-    act(() => {
-      jest.advanceTimersByTime(1500);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
     });
     expect(result.current.isLoading).toBe(false);
-    expect(result.current.streamingText).toBe(MOCK_TEXT);
+    expect(result.current.streamingText).toBe(MOCK_RESPONSE.content);
   });
 
-  it("should call onAccept and close on accept", () => {
+  it("should call onAccept and close on accept", async () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const onAccept = jest.fn();
     const { result } = renderHook(() =>
-      useAIPanel({ onAccept, generateMock: () => MOCK_TEXT })
+      useAIPanel({ onAccept })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
     });
     act(() => {
       result.current.handleAccept("Accepted text");
@@ -64,12 +81,16 @@ describe("useAIPanel", () => {
     expect(result.current.streamingText).toBe("");
   });
 
-  it("should close panel and reset state", () => {
+  it("should close panel and reset state", async () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const { result } = renderHook(() =>
-      useAIPanel({ onAccept: jest.fn(), generateMock: () => MOCK_TEXT })
+      useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel(2);
+      result.current.openPanel("prompt", 2);
+    });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
     });
     expect(result.current.aiTargetIdx).toBe(2);
     act(() => {
@@ -81,19 +102,21 @@ describe("useAIPanel", () => {
     expect(result.current.isLoading).toBe(false);
   });
 
-  it("should regenerate and reload", () => {
-    const generateMock = jest
+  it("should regenerate and reload", async () => {
+    const firstFetch = mockFetch({ content: "First text" });
+    const secondFetch = mockFetch({ content: "Regenerated text" });
+    global.fetch = jest
       .fn()
-      .mockReturnValueOnce("First text")
-      .mockReturnValueOnce("Regenerated text");
+      .mockImplementationOnce(firstFetch)
+      .mockImplementationOnce(secondFetch);
     const { result } = renderHook(() =>
-      useAIPanel({ onAccept: jest.fn(), generateMock })
+      useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
     });
-    act(() => {
-      jest.advanceTimersByTime(1500);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
     });
     expect(result.current.streamingText).toBe("First text");
 
@@ -103,43 +126,75 @@ describe("useAIPanel", () => {
     expect(result.current.isLoading).toBe(true);
     expect(result.current.streamingText).toBe("");
 
-    act(() => {
-      jest.advanceTimersByTime(1500);
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
     });
     expect(result.current.isLoading).toBe(false);
     expect(result.current.streamingText).toBe("Regenerated text");
   });
 
   it("should set aiTargetIdx via openPanel", () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const { result } = renderHook(() =>
       useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel(3);
+      result.current.openPanel("prompt", 3);
     });
     expect(result.current.aiTargetIdx).toBe(3);
   });
 
   it("should not set aiTargetIdx when opening without index", () => {
+    global.fetch = mockFetch(MOCK_RESPONSE);
     const { result } = renderHook(() =>
       useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
     });
     expect(result.current.aiTargetIdx).toBeNull();
   });
 
-  it("should use default mock text when generateMock is not provided", () => {
+  it("should handle API error", async () => {
+    global.fetch = mockFetch({ error: "Bad request" }, false);
     const { result } = renderHook(() =>
       useAIPanel({ onAccept: jest.fn() })
     );
     act(() => {
-      result.current.openPanel();
+      result.current.openPanel("prompt");
     });
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(result.current.isLoading).toBe(false);
+    expect(result.current.error).toBeTruthy();
+  });
+
+  it("should call /api/enhance with correct payload", async () => {
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: true,
+      headers: new Map(Object.entries({ "content-type": "application/json" })),
+      json: jest.fn().mockResolvedValue({ content: "result" }),
+    });
+    global.fetch = fetchMock;
+    const { result } = renderHook(() =>
+      useAIPanel({ onAccept: jest.fn() })
+    );
     act(() => {
-      jest.advanceTimersByTime(1500);
+      result.current.openPanel("My prompt", 0, "skills context");
     });
-    expect(result.current.streamingText).toBeTruthy();
+    await act(async () => {
+      await new Promise((r) => setTimeout(r, 0));
+    });
+    expect(fetchMock).toHaveBeenCalledWith("/api/enhance", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        prompt: "My prompt",
+        context: "skills context",
+        stream: true,
+      }),
+      signal: expect.any(AbortSignal),
+    });
   });
 });

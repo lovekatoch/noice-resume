@@ -1,246 +1,455 @@
-# Design System Inspired by Spotify
+---
+version: 1.0
+name: NoiceResume-brand-identity
+description: >-
+  NoiceResume's modern luxury brand identity framework —
+  brand pillars, tone of voice, visual direction, and complete design system.
+  Inspired by Apple, Linear, and Stripe. No ornament without purpose.
 
-## 1. Visual Theme & Atmosphere
+colors:
+  accent: "#1E3A5F"
+  accent-hover: "#264B78"
+  accent-light: "rgba(30,58,95,0.08)"
+  canvas: "#F5F5F7"
+  canvas-soft: "#FAFAFA"
+  canvas-inverse: "#1D1D1F"
+  surface: "#FFFFFF"
+  surface-elevated: "#FFFFFF"
+  fg: "#1D1D1F"
+  body: "#4A4A52"
+  muted: "#6E6E73"
+  muted-subtle: "#A1A1A6"
+  border: "rgba(0,0,0,0.06)"
+  border-strong: "rgba(0,0,0,0.10)"
+  on-accent: "#FFFFFF"
+  on-inverse: "#FFFFFF"
+  on-inverse-soft: "#A1A1A6"
+  success: "#27A644"
+  error: "#DC2626"
 
-Spotify's web interface is a dark, immersive music player that wraps listeners in a near-black cocoon (`#121212`, `#181818`, `#1f1f1f`) where album art and content become the primary source of color. The design philosophy is "content-first darkness" — the UI recedes into shadow so that music, podcasts, and playlists can glow. Every surface is a shade of charcoal, creating a theater-like environment where the only true color comes from the iconic Spotify Green (`#1ed760`) and the album artwork itself.
+typography:
+  display-xl:
+    fontFamily: "'EB Garamond', 'Times New Roman', serif"
+    fontSize: 60px
+    fontWeight: 300
+    lineHeight: 1.08
+    letterSpacing: -0.03em
+  display-lg:
+    fontFamily: "'EB Garamond', serif"
+    fontSize: 48px
+    fontWeight: 300
+    lineHeight: 1.1
+    letterSpacing: -0.02em
+  display-md:
+    fontFamily: "'EB Garamond', serif"
+    fontSize: 36px
+    fontWeight: 300
+    lineHeight: 1.15
+    letterSpacing: -0.01em
+  display-sm:
+    fontFamily: "'EB Garamond', serif"
+    fontSize: 28px
+    fontWeight: 300
+    lineHeight: 1.2
+    letterSpacing: 0
+  title-lg:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 20px
+    fontWeight: 600
+    lineHeight: 1.3
+    letterSpacing: 0
+  title-md:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 17px
+    fontWeight: 600
+    lineHeight: 1.35
+    letterSpacing: 0
+  body-md:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 16px
+    fontWeight: 400
+    lineHeight: 1.6
+    letterSpacing: 0
+  body-sm:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 15px
+    fontWeight: 400
+    lineHeight: 1.55
+    letterSpacing: 0
+  caption:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 14px
+    fontWeight: 400
+    lineHeight: 1.5
+    letterSpacing: 0
+  caption-uppercase:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 12px
+    fontWeight: 600
+    lineHeight: 1.4
+    letterSpacing: 0.06em
+    textTransform: uppercase
+  button:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 15px
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: 0
+  nav-link:
+    fontFamily: "'Inter', sans-serif"
+    fontSize: 14px
+    fontWeight: 500
+    lineHeight: 1
+    letterSpacing: 0
 
-The typography uses SpotifyMixUI and SpotifyMixUITitle — proprietary fonts from the CircularSp family (Circular by Lineto, customized for Spotify) with an extensive fallback stack that includes Arabic, Hebrew, Cyrillic, Greek, Devanagari, and CJK fonts, reflecting Spotify's global reach. The type system is compact and functional: 700 (bold) for emphasis and navigation, 600 (semibold) for secondary emphasis, and 400 (regular) for body. Buttons use uppercase with positive letter-spacing (1.4px–2px) for a systematic, label-like quality.
+rounded:
+  none: 0px
+  sm: 6px
+  md: 8px
+  lg: 12px
+  xl: 16px
+  xxl: 24px
+  pill: 9999px
 
-What distinguishes Spotify is its pill-and-circle geometry. Primary buttons use 500px–9999px radius (full pill), circular play buttons use 50% radius, and search inputs are 500px pills. Combined with heavy shadows (`rgba(0,0,0,0.5) 0px 8px 24px`) on elevated elements and a unique inset border-shadow combo (`rgb(18,18,18) 0px 1px 0px, rgb(124,124,124) 0px 0px 0px 1px inset`), the result is an interface that feels like a premium audio device — tactile, rounded, and built for touch.
+spacing:
+  xxs: 4px
+  xs: 8px
+  sm: 12px
+  base: 16px
+  md: 20px
+  lg: 24px
+  xl: 32px
+  xxl: 48px
+  section: 96px
 
-**Key Characteristics:**
-- Near-black immersive dark theme (`#121212`–`#1f1f1f`) — UI disappears behind content
-- Spotify Green (`#1ed760`) as singular brand accent — never decorative, always functional
-- SpotifyMixUI/CircularSp font family with global script support
-- Pill buttons (500px–9999px) and circular controls (50%) — rounded, touch-optimized
-- Uppercase button labels with wide letter-spacing (1.4px–2px)
-- Heavy shadows on elevated elements (`rgba(0,0,0,0.5) 0px 8px 24px`)
-- Semantic colors: negative red (`#f3727f`), warning orange (`#ffa42b`), announcement blue (`#539df5`)
-- Album art as the primary color source — the UI is achromatic by design
+shadow:
+  card: "0 1px 2px rgba(50,50,93,0.08), 0 2px 6px rgba(50,50,93,0.06)"
+  lifted: "0 4px 12px rgba(50,50,93,0.10), 0 1px 3px rgba(50,50,93,0.06)"
+  cta: "rgba(30,58,95,0.30) 0px 8px 24px -4px"
+---
 
-## 2. Color Palette & Roles
+# NoiceResume Brand Identity
 
-### Primary Brand
-- **Spotify Green** (`#1ed760`): Primary brand accent — play buttons, active states, CTAs
-- **Near Black** (`#121212`): Deepest background surface
-- **Dark Surface** (`#181818`): Cards, containers, elevated surfaces
-- **Mid Dark** (`#1f1f1f`): Button backgrounds, interactive surfaces
+## Brand Manifesto
 
-### Text
-- **White** (`#ffffff`): `--text-base`, primary text
-- **Silver** (`#b3b3b3`): Secondary text, muted labels, inactive nav
-- **Near White** (`#cbcbcb`): Slightly brighter secondary text
-- **Light** (`#fdfdfd`): Near-pure white for maximum emphasis
+Most resume builders feel like templates from 2010 — cluttered, desperate, desperate to sell you something. NoiceResume is different.
 
-### Semantic
-- **Negative Red** (`#f3727f`): `--text-negative`, error states
-- **Warning Orange** (`#ffa42b`): `--text-warning`, warning states
-- **Announcement Blue** (`#539df5`): `--text-announcement`, info states
+We believe your career story deserves better than a Google Doc. It deserves **craft**. It deserves **clarity**. It deserves a tool that respects you enough to get out of your way.
 
-### Surface & Border
-- **Dark Card** (`#252525`): Elevated card surface
-- **Mid Card** (`#272727`): Alternate card surface
-- **Border Gray** (`#4d4d4d`): Button borders on dark
-- **Light Border** (`#7c7c7c`): Outlined button borders, muted links
-- **Separator** (`#b3b3b3`): Divider lines
-- **Light Surface** (`#eeeeee`): Light-mode buttons (rare)
-- **Spotify Green Border** (`#1db954`): Green accent border variant
+Modern luxury isn't about gold foil or flashy gradients. It's about **confidence through restraint** — the quiet signal that everything has been considered, every pixel has purpose, and nothing is there by accident.
+
+NoiceResume is for people who are going places. Your resume is the first thing they see. Make it count.
+
+## Brand Pillars
+
+### 1. Crystalline Clarity
+
+Every element on the page has a reason to exist. If it doesn't serve the user's goal, it doesn't belong. We edit ruthlessly — in copy, in layout, in features.
+
+> *"Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away."* — Antoine de Saint-Exupéry
+
+**In practice:**
+- Generous whitespace as a design element, not empty space
+- Single primary action per page section
+- Copy that says exactly what it means, in as few words as possible
+- UI that reveals complexity progressively, never all at once
+
+### 2. Quiet Authority
+
+We don't shout. We don't use aggressive CTAs, flashy animations, or fake urgency. Our confidence comes from what we do, not what we say.
+
+> *"The highest form of luxury is not needing to prove it."*
+
+**In practice:**
+- Deep Navy as anchor color — conveys trust without trying
+- No saturated accent colors, no neon, no gradients-for-effect
+- Micro-interactions that feel solid and considered
+- Testimonials from real usage, never fabricated
+
+### 3. Crafted Precision
+
+Typography is the foundation of good design. We obsess over letter-spacing, line-height, and rhythm because these details separate amateur from professional.
+
+> *"God is in the details."* — Ludwig Mies van der Rohe
+
+**In practice:**
+- EB Garamond at weight 300 for display — editorial, refined, timeless
+- Inter for body — modern, legible, precise
+- Consistent 4px spacing grid
+- Every transition tuned to 200-300ms ease
+- Borders at `rgba(0,0,0,0.06)` — present but never dominant
+
+### 4. Forward Motion
+
+We're building for people who are going places. Every interaction should feel like progress. The tool should be one step ahead, never a bottleneck.
+
+> *"The best tool is the one you forget you're using."*
+
+**In practice:**
+- AI suggestions that feel helpful, not gimmicky
+- Keyboard-navigable flows
+- Instant feedback on every action
+- No account required — because the first impression should be the product, not a sign-up form
+
+## Tone of Voice
+
+| Attribute | Description | Example |
+|-----------|-------------|---------|
+| **Direct** | Say what you mean. No fluff, no jargon. | "Upload your existing PDF or start fresh." *Not:* "Leverage our cutting-edge ingestion pipeline to seamlessly onboard your existing career artifacts." |
+| **Warm** | Human, not corporate. Approachable, not saccharine. | "Your resume never leaves your browser." *Not:* "We take your data privacy and security seriously with enterprise-grade encryption protocols." |
+| **Confident** | We know what we're doing. We don't need to prove it. | "Recruiters spend seconds on each resume. Make yours count." *Not:* "Our revolutionary AI-powered platform will transform your job search experience!" |
+| **Ambitious** | For people who are going places. Aspirational but grounded. | "Your next role starts here." *Not:* "Dream big and unlock your true potential!" |
+
+### Voice Rules
+
+1. **No emoji.** Ever. Not in copy, not in UI, not in marketing. Emoji signals casual/cheap. We signal premium.
+2. **No fake testimonials.** Every quote is from a real user or not present at all.
+3. **No exclamation marks in body copy.** Reserve for confirmations and encouragements only.
+4. **No superlatives.** "Best," "amazing," "incredible" — if you have to say it, it's not true.
+5. **Verbs over adjectives.** "Land interviews at top companies" > "Create an amazing, professional resume."
+6. **Second person.** "Your resume," not "a resume." Direct address builds connection.
+7. **Short sentences.** Average 15-20 words. One idea per sentence.
+
+## Visual Direction
+
+### Color Philosophy
+
+The palette is intentionally restrained. We use **Deep Navy** (#1E3A5F) as the single signature color — it conveys depth, trust, and quiet confidence without the aggression of a bright primary.
+
+The canvas is **warm off-white** (#F5F5F7) — warmer than pure white, cooler than beige. It creates a soft, approachable foundation that makes content the hero.
+
+**Why Deep Navy?**
+- Associated with trust, authority, and depth
+- Pairs naturally with warm off-white and pure white
+- Distinctive without being loud
+- Works equally well as a button, a text accent, or a background
+
+### Typography System
+
+The type pairing tells the brand story:
+- **EB Garamond** (serif, weight 300) — Heritage, craftsmanship, editorial quality. Used for headlines and display copy. The light weight conveys lightness and confidence.
+- **Inter** (sans-serif) — Modern, functional, precise. Used for body, navigation, buttons, captions. At 400 weight for body, 500-600 for emphasis.
+
+The serif+sans-serif pairing signals that NoiceResume bridges tradition (the classic resume format) with modernity (AI-powered, digital-first).
+
+### Space
+
+Generous whitespace is our most expensive design material. 96px section rhythm. Cards breathe at 24px internal padding. The page never feels crowded because we don't try to fill it.
+
+### Light & Texture
+
+- Cards float on a 1px border (`rgba(0,0,0,0.06)`) and a soft shadow — present but barely perceptible
+- Dot pattern texture for visual interest without competing with content
+- No heavy gradients, no orbs, no atmospheric decoration
+- Subtle hover states (opacity shifts, 1px lifts) for interactivity cues
+
+## Design System
+
+### Colors
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `accent` | #1E3A5F | Primary CTAs, link accents, active states |
+| `accent-hover` | #264B78 | Button hover, link hover |
+| `accent-light` | rgba(30,58,95,0.08) | Icon backgrounds, subtle accent fills |
+| `canvas` | #F5F5F7 | Page background |
+| `canvas-soft` | #FAFAFA | Alt section background |
+| `canvas-inverse` | #1D1D1F | Dark mode / hero backgrounds |
+| `surface` | #FFFFFF | Cards, inputs, elevated surfaces |
+| `fg` | #1D1D1F | Primary text, headings |
+| `body` | #4A4A52 | Body text |
+| `muted` | #86868B | Secondary text, placeholders |
+| `muted-subtle` | #A1A1A6 | Tertiary text, disabled |
+| `border` | rgba(0,0,0,0.06) | Default borders, dividers |
+| `border-strong` | rgba(0,0,0,0.10) | Focused inputs, active borders |
+| `on-accent` | #FFFFFF | Text on accent backgrounds |
+| `success` | #27A644 | Success states |
+| `error` | #DC2626 | Error states |
+
+### Typography Tokens
+
+| Token | Size | Weight | Line Height | Letter Spacing | Usage |
+|-------|------|--------|-------------|----------------|-------|
+| `display-xl` | 60px | 300 | 1.08 | -0.03em | Landing page hero |
+| `display-lg` | 48px | 300 | 1.1 | -0.02em | Section headings |
+| `display-md` | 36px | 300 | 1.15 | -0.01em | Sub-section headings |
+| `display-sm` | 28px | 300 | 1.2 | 0 | Card group titles |
+| `title-lg` | 20px | 600 | 1.3 | 0 | Feature card titles |
+| `title-md` | 17px | 600 | 1.35 | 0 | Component titles |
+| `body-md` | 16px | 400 | 1.6 | 0 | Default body text |
+| `body-sm` | 15px | 400 | 1.55 | 0 | Footer, secondary text |
+| `caption` | 14px | 400 | 1.5 | 0 | Photo captions |
+| `caption-uppercase` | 12px | 600 | 1.4 | 0.06em | Badges, labels |
+| `button` | 15px | 500 | 1 | 0 | CTA buttons |
+| `nav-link` | 14px | 500 | 1 | 0 | Top nav links |
+
+### Spacing
+
+Base unit: **4px**. Section rhythm: **96px**.
+
+| Token | Value |
+|-------|-------|
+| `xxs` | 4px |
+| `xs` | 8px |
+| `sm` | 12px |
+| `base` | 16px |
+| `md` | 20px |
+| `lg` | 24px |
+| `xl` | 32px |
+| `xxl` | 48px |
+| `section` | 96px |
+
+### Border Radius
+
+| Token | Value | Usage |
+|-------|-------|-------|
+| `none` | 0px | Reserved |
+| `sm` | 6px | Buttons |
+| `md` | 8px | Inputs, cards |
+| `lg` | 12px | Larger components |
+| `xl` | 16px | Feature cards |
+| `xxl` | 24px | Special containers |
+| `pill` | 9999px | CTAs, badges |
 
 ### Shadows
-- **Heavy** (`rgba(0,0,0,0.5) 0px 8px 24px`): Dialogs, menus, elevated panels
-- **Medium** (`rgba(0,0,0,0.3) 0px 8px 8px`): Cards, dropdowns
-- **Inset Border** (`rgb(18,18,18) 0px 1px 0px, rgb(124,124,124) 0px 0px 0px 1px inset`): Input border-shadow combo
 
-## 3. Typography Rules
+| Token | Value | Usage |
+|-------|-------|-------|
+| `card` | 0 1px 2px rgba(50,50,93,0.08), 0 2px 6px rgba(50,50,93,0.06) | Default card |
+| `lifted` | 0 4px 12px rgba(50,50,93,0.10), 0 1px 3px rgba(50,50,93,0.06) | Hovered card |
+| `cta` | rgba(30,58,95,0.30) 0px 8px 24px -4px | Primary button |
 
-### Font Families
-- **Title**: `SpotifyMixUITitle`, fallbacks: `CircularSp-Arab, CircularSp-Hebr, CircularSp-Cyrl, CircularSp-Grek, CircularSp-Deva, Helvetica Neue, helvetica, arial, Hiragino Sans, Hiragino Kaku Gothic ProN, Meiryo, MS Gothic`
-- **UI / Body**: `SpotifyMixUI`, same fallback stack
+## Components
 
-### Hierarchy
+### Top Navigation
 
-| Role | Font | Size | Weight | Line Height | Letter Spacing | Notes |
-|------|------|------|--------|-------------|----------------|-------|
-| Section Title | SpotifyMixUITitle | 24px (1.50rem) | 700 | normal | normal | Bold title weight |
-| Feature Heading | SpotifyMixUI | 18px (1.13rem) | 600 | 1.30 (tight) | normal | Semibold section heads |
-| Body Bold | SpotifyMixUI | 16px (1.00rem) | 700 | normal | normal | Emphasized text |
-| Body | SpotifyMixUI | 16px (1.00rem) | 400 | normal | normal | Standard body |
-| Button Uppercase | SpotifyMixUI | 14px (0.88rem) | 600–700 | 1.00 (tight) | 1.4px–2px | `text-transform: uppercase` |
-| Button | SpotifyMixUI | 14px (0.88rem) | 700 | normal | 0.14px | Standard button |
-| Nav Link Bold | SpotifyMixUI | 14px (0.88rem) | 700 | normal | normal | Navigation |
-| Nav Link | SpotifyMixUI | 14px (0.88rem) | 400 | normal | normal | Inactive nav |
-| Caption Bold | SpotifyMixUI | 14px (0.88rem) | 700 | 1.50–1.54 | normal | Bold metadata |
-| Caption | SpotifyMixUI | 14px (0.88rem) | 400 | normal | normal | Metadata |
-| Small Bold | SpotifyMixUI | 12px (0.75rem) | 700 | 1.50 | normal | Tags, counts |
-| Small | SpotifyMixUI | 12px (0.75rem) | 400 | normal | normal | Fine print |
-| Badge | SpotifyMixUI | 10.5px (0.66rem) | 600 | 1.33 | normal | `text-transform: capitalize` |
-| Micro | SpotifyMixUI | 10px (0.63rem) | 400 | normal | normal | Smallest text |
+- Background: `canvas`
+- Text: `fg`
+- Height: 56px
+- Max width: 1200px, centered
+- Layout: Logo left, nav links center, CTA right
+- Mobile: Hamburger below 768px
+
+### Primary Button
+
+- Background: `accent`
+- Text: `on-accent`
+- Border radius: `pill` (9999px)
+- Height: 44px
+- Padding: 0 28px
+- Shadow: `cta`
+- Hover: opacity 90%
+- Active: scale 0.98
+
+### Secondary/Outline Button
+
+- Background: `surface`
+- Text: `fg`
+- Border: 1px `border`
+- Border radius: `pill`
+- Height: 44px
+- Hover: background `canvas`
+
+### Tertiary/Text Button
+
+- Background: transparent
+- Text: `accent`
+- No border/shadow
+
+### Feature Card
+
+- Background: `surface`
+- Border: 1px `border`
+- Border radius: `xl` (16px)
+- Padding: 24px
+- Hover: translateY(-1px), shadow `lifted`
+
+### Input
+
+- Background: `surface`
+- Text: `fg`
+- Border: 1px `border`
+- Border radius: `md` (8px)
+- Height: 40px
+- Padding: 0 8px
+- Focus: border-color `accent`, box-shadow accent 2px
+
+### Badge
+
+- Background: `accent-light`
+- Text: `accent`
+- Border radius: `pill`
+- Padding: 4px 16px
+- Type: `caption-uppercase`
+
+## Motion
 
 ### Principles
-- **Bold/regular binary**: Most text is either 700 (bold) or 400 (regular), with 600 used sparingly. This creates a clear visual hierarchy through weight contrast rather than size variation.
-- **Uppercase buttons as system**: Button labels use uppercase + wide letter-spacing (1.4px–2px), creating a systematic "label" voice distinct from content text.
-- **Compact sizing**: The range is 10px–24px — narrower than most systems. Spotify's type is compact and functional, designed for scanning playlists, not reading articles.
-- **Global script support**: The extensive fallback stack (Arabic, Hebrew, Cyrillic, Greek, Devanagari, CJK) reflects Spotify's 180+ market reach.
 
-## 4. Component Stylings
+1. **Subtle.** 200-300ms ease. No bouncy springs, no dramatic entrances.
+2. **Purposeful.** Movement communicates state changes, hierarchy, and affordances.
+3. **Performant.** Use `transform` and `opacity` only. GPU-accelerated properties.
 
-### Buttons
+### Tokens
 
-**Dark Pill**
-- Background: `#1f1f1f`
-- Text: `#ffffff` or `#b3b3b3`
-- Padding: 8px 16px
-- Radius: 9999px (full pill)
-- Use: Navigation pills, secondary actions
+| Token | Duration | Easing | Usage |
+|-------|----------|--------|-------|
+| `fast` | 150ms | ease | Color transitions, hover states |
+| `base` | 200ms | ease | Card hover lifts, button active |
+| `slow` | 300ms | ease-out | Section entrances, page transitions |
 
-**Dark Large Pill**
-- Background: `#181818`
-- Text: `#ffffff`
-- Padding: 0px 43px
-- Radius: 500px
-- Use: Primary app navigation buttons
+### Patterns
 
-**Light Pill**
-- Background: `#eeeeee`
-- Text: `#181818`
-- Radius: 500px
-- Use: Light-mode CTAs (cookie consent, marketing)
+- **Card hover:** translateY(-1px) at 200ms
+- **Button active:** scale(0.98) at 150ms
+- **Section entrance:** translateY(8px) → 0 with opacity 0→1 at 300ms
+- **Form focus:** border-color transition at 150ms
 
-**Outlined Pill**
-- Background: transparent
-- Text: `#ffffff`
-- Border: `1px solid #7c7c7c`
-- Padding: 4px 16px 4px 36px (asymmetric for icon)
-- Radius: 9999px
-- Use: Follow buttons, secondary actions
-
-**Circular Play**
-- Background: `#1f1f1f`
-- Text: `#ffffff`
-- Padding: 12px
-- Radius: 50% (circle)
-- Use: Play/pause controls
-
-### Cards & Containers
-- Background: `#181818` or `#1f1f1f`
-- Radius: 6px–8px
-- No visible borders on most cards
-- Hover: slight background lightening
-- Shadow: `rgba(0,0,0,0.3) 0px 8px 8px` on elevated
-
-### Inputs
-- Search input: `#1f1f1f` background, `#ffffff` text
-- Radius: 500px (pill)
-- Padding: 12px 96px 12px 48px (icon-aware)
-- Focus: border becomes `#000000`, outline `1px solid`
-
-### Navigation
-- Dark sidebar with SpotifyMixUI 14px weight 700 for active, 400 for inactive
-- `#b3b3b3` muted color for inactive items, `#ffffff` for active
-- Circular icon buttons (50% radius)
-- Spotify logo top-left in green
-
-## 5. Layout Principles
-
-### Spacing System
-- Base unit: 8px
-- Scale: 1px, 2px, 3px, 4px, 5px, 6px, 8px, 10px, 12px, 14px, 15px, 16px, 20px
-
-### Grid & Container
-- Sidebar (fixed) + main content area
-- Grid-based album/playlist cards
-- Full-width now-playing bar at bottom
-- Responsive content area fills remaining space
-
-### Whitespace Philosophy
-- **Dark compression**: Spotify packs content densely — playlist grids, track lists, and navigation are all tightly spaced. The dark background provides visual rest between elements without needing large gaps.
-- **Content density over breathing room**: This is an app, not a marketing site. Every pixel serves the listening experience.
-
-### Border Radius Scale
-- Minimal (2px): Badges, explicit tags
-- Subtle (4px): Inputs, small elements
-- Standard (6px): Album art containers, cards
-- Comfortable (8px): Sections, dialogs
-- Medium (10px–20px): Panels, overlay elements
-- Large (100px): Large pill buttons
-- Pill (500px): Primary buttons, search input
-- Full Pill (9999px): Navigation pills, search
-- Circle (50%): Play buttons, avatars, icons
-
-## 6. Depth & Elevation
-
-| Level | Treatment | Use |
-|-------|-----------|-----|
-| Base (Level 0) | `#121212` background | Deepest layer, page background |
-| Surface (Level 1) | `#181818` or `#1f1f1f` | Cards, sidebar, containers |
-| Elevated (Level 2) | `rgba(0,0,0,0.3) 0px 8px 8px` | Dropdown menus, hover cards |
-| Dialog (Level 3) | `rgba(0,0,0,0.5) 0px 8px 24px` | Modals, overlays, menus |
-| Inset (Border) | `rgb(18,18,18) 0px 1px 0px, rgb(124,124,124) 0px 0px 0px 1px inset` | Input borders |
-
-**Shadow Philosophy**: Spotify uses notably heavy shadows for a dark-themed app. The 0.5 opacity shadow at 24px blur creates a dramatic "floating in darkness" effect for dialogs and menus, while the 0.3 opacity at 8px blur provides a more subtle card lift. The unique inset border-shadow combination on inputs creates a recessed, tactile quality.
-
-## 7. Do's and Don'ts
+## Do's and Don'ts
 
 ### Do
-- Use near-black backgrounds (`#121212`–`#1f1f1f`) — depth through shade variation
-- Apply Spotify Green (`#1ed760`) only for play controls, active states, and primary CTAs
-- Use pill shape (500px–9999px) for all buttons — circular (50%) for play controls
-- Apply uppercase + wide letter-spacing (1.4px–2px) on button labels
-- Keep typography compact (10px–24px range) — this is an app, not a magazine
-- Use heavy shadows (`0.3–0.5 opacity`) for elevated elements on dark backgrounds
-- Let album art provide color — the UI itself is achromatic
+- Use Deep Navy as the single signature accent color
+- Use EB Garamond at weight 300 for all display/heading copy
+- Use Inter at 400/500/600 for all body, UI, and navigation
+- Lead with generous whitespace — let content breathe
+- Use pill-shaped buttons for all CTAs
+- Keep borders subtle (`rgba(0,0,0,0.06)`)
+- One primary action per section
 
 ### Don't
-- Don't use Spotify Green decoratively or on backgrounds — it's functional only
-- Don't use light backgrounds for primary surfaces — the dark immersion is core
-- Don't skip the pill/circle geometry on buttons — square buttons break the identity
-- Don't use thin/subtle shadows — on dark backgrounds, shadows need to be heavy to be visible
-- Don't add additional brand colors — green + achromatic grays is the complete palette
-- Don't use relaxed line-heights — Spotify's typography is compact and dense
-- Don't expose raw gray borders — use shadow-based or inset borders instead
+- Don't introduce secondary accent colors or gradients as decoration
+- Don't bold display copy — Garamond stays at weight 300
+- Don't use emoji in copy or UI
+- Don't use exclamation marks in body copy
+- Don't include fake testimonials or inflated social proof
+- Don't use sharp angles (0px radius) on interactive elements
+- Don't fill whitespace just because it's there
+- Don't use "amazing," "incredible," "revolutionary," or similar superlatives
 
-## 8. Responsive Behavior
+## Responsive Behavior
 
-### Breakpoints
-| Name | Width | Key Changes |
-|------|-------|-------------|
-| Mobile Small | <425px | Compact mobile layout |
-| Mobile | 425–576px | Standard mobile |
-| Tablet | 576–768px | 2-column grid |
-| Tablet Large | 768–896px | Expanded layout |
-| Desktop Small | 896–1024px | Sidebar visible |
-| Desktop | 1024–1280px | Full desktop layout |
-| Large Desktop | >1280px | Expanded grid |
+| Breakpoint | Width | Changes |
+|------------|-------|---------|
+| Mobile | < 640px | Hero: 60px → 36px; cards 1-up; nav hamburger |
+| Tablet | 640-1024px | Cards 2-up; hero at 48px |
+| Desktop | 1024-1280px | Full layout; cards 3-up |
+| Wide | > 1280px | Content caps at 1200px |
 
 ### Collapsing Strategy
-- Sidebar: full → collapsed → hidden
-- Album grid: 5 columns → 3 → 2 → 1
-- Now-playing bar: maintained at all sizes
-- Search: pill input maintained, width adjusts
-- Navigation: sidebar → bottom bar on mobile
+- Top nav → hamburger below 768px
+- Feature grids: 3-up → 2-up → 1-up
+- Hero shrinks proportionally
 
-## 9. Agent Prompt Guide
+## Migration & Coexistence
 
-### Quick Color Reference
-- Background: Near Black (`#121212`)
-- Surface: Dark Card (`#181818`)
-- Text: White (`#ffffff`)
-- Secondary text: Silver (`#b3b3b3`)
-- Accent: Spotify Green (`#1ed760`)
-- Border: `#4d4d4d`
-- Error: Negative Red (`#f3727f`)
+This brand identity replaces the earlier ElevenLabs-inspired design analysis (DESIGN.md v0). Some legacy class names (`notion-card`, `notion-input`, etc.) remain in the codebase for backward compatibility. New components should use the tokens defined here.
 
-### Example Component Prompts
-- "Create a dark card: #181818 background, 8px radius. Title at 16px SpotifyMixUI weight 700, white text. Subtitle at 14px weight 400, #b3b3b3. Shadow rgba(0,0,0,0.3) 0px 8px 8px on hover."
-- "Design a pill button: #1f1f1f background, white text, 9999px radius, 8px 16px padding. 14px SpotifyMixUI weight 700, uppercase, letter-spacing 1.4px."
-- "Build a circular play button: Spotify Green (#1ed760) background, #000000 icon, 50% radius, 12px padding."
-- "Create search input: #1f1f1f background, white text, 500px radius, 12px 48px padding. Inset border: rgb(124,124,124) 0px 0px 0px 1px inset."
-- "Design navigation sidebar: #121212 background. Active items: 14px weight 700, white. Inactive: 14px weight 400, #b3b3b3."
+### Migration Path
+1. Components reference CSS custom properties (`--accent`, `--canvas`, etc.)
+2. Tailwind utility classes use the extended theme colors
+3. Legacy `.notion-*` classes remain functional but are deprecated
 
-### Iteration Guide
-1. Start with #121212 — everything lives in near-black darkness
-2. Spotify Green for functional highlights only (play, active, CTA)
-3. Pill everything — 500px for large, 9999px for small, 50% for circular
-4. Uppercase + wide tracking on buttons — the systematic label voice
-5. Heavy shadows (0.3–0.5 opacity) for elevation — light shadows are invisible on dark
-6. Album art provides all the color — the UI stays achromatic
+---
+
+*Last updated: 2026-05-16*
+*Brand identity v1.0*

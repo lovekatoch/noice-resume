@@ -6,9 +6,11 @@ import {
 import { AISuggestButton } from "components/AISuggestButton";
 import { SparkleIconButton } from "components/SparkleIconButton";
 import { AIPanel } from "components/AIPanel";
+import { ErrorBoundary } from "components/ErrorBoundary";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import { selectSkills, changeSkills } from "lib/redux/resumeSlice";
 import { selectThemeColor } from "lib/redux/settingsSlice";
+import { captureFormFieldEdited } from "lib/analytics";
 import { useState } from "react";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 
@@ -17,18 +19,18 @@ export const SkillsForm = () => {
   const dispatch = useAppDispatch();
   const { descriptions } = skills;
   const form = "skills";
-  const themeColor = useAppSelector(selectThemeColor) || "#4338CA";
+  const themeColor = useAppSelector(selectThemeColor) || "#1E3A5F";
 
   // Skills stored as comma-separated string for plain textarea display
   const skillsTextValue = descriptions.join(", ");
 
   const handleSkillsTextChange = (_name: string, value: string) => {
-    // Parse comma-separated text back into array for storage
     const newDescriptions = value
       .split(",")
       .map((s) => s.trim())
       .filter(Boolean);
     dispatch(changeSkills({ field: "descriptions", value: newDescriptions }));
+    captureFormFieldEdited({ sectionType: "skills", fieldName: "descriptions", action: "edit" });
   };
 
   const [aiMode, setAiMode] = useState<"replace" | "append">("replace");
@@ -43,7 +45,11 @@ export const SkillsForm = () => {
     handleRegenerate,
     error,
     regenerateCount,
-    globalEnhanceCount,
+    isCooldown,
+    cooldownRemaining,
+    handleRetry,
+    isOffline,
+    cachedSuggestion,
   } = useAIPanel({
     onAccept: (text) => {
       const newSkills = text
@@ -64,11 +70,11 @@ export const SkillsForm = () => {
 
   const handleSuggestSkills = (mode: "replace" | "append") => {
     setAiMode(mode);
-    openPanel(buildPrompt());
+    openPanel(buildPrompt(), undefined, undefined, "skills", descriptions.length);
   };
 
   const handleSparkleClick = () => {
-    openPanel(buildPrompt());
+    openPanel(buildPrompt(), undefined, undefined, "skills", descriptions.length);
   };
 
   return (
@@ -76,7 +82,7 @@ export const SkillsForm = () => {
       <div className="col-span-full grid grid-cols-6 gap-3">
         <div className="relative col-span-full">
           <div className="flex items-center gap-2 mb-1">
-            <span className="text-base font-medium text-gray-700">Skills List</span>
+            <span className="text-base font-medium" style={{ color: "var(--muted)" }}>Skills List</span>
             {descriptions.length > 0 && (
               <SparkleIconButton onClick={handleSparkleClick} color={themeColor} size="small" />
             )}
@@ -97,17 +103,23 @@ export const SkillsForm = () => {
           </div>
         )}
       </div>
-      <AIPanel
-        isOpen={aiPanelOpen}
-        onClose={closePanel}
-        onAccept={handleAccept}
-        onRegenerate={handleRegenerate}
-        streamingText={streamingText}
-        isLoading={isLoading}
-        error={error}
-        regenerateCount={regenerateCount}
-        globalEnhanceCount={globalEnhanceCount}
-      />
+      <ErrorBoundary>
+        <AIPanel
+          isOpen={aiPanelOpen}
+          onClose={closePanel}
+          onAccept={handleAccept}
+          onRegenerate={handleRegenerate}
+          onRetry={handleRetry}
+          streamingText={streamingText}
+          isLoading={isLoading}
+          error={error}
+          regenerateCount={regenerateCount}
+          isCooldown={isCooldown}
+          cooldownRemaining={cooldownRemaining}
+          isOffline={isOffline}
+          cachedSuggestion={cachedSuggestion}
+        />
+      </ErrorBoundary>
     </Form>
   );
 };

@@ -1,6 +1,7 @@
 "use client";
-import { StateProvider } from "lib/redux/state-context";
+import { Provider } from "react-redux";
+import { store } from "lib/redux/store";
 
 export const ReduxProvider = ({ children }: { children: React.ReactNode }) => {
-  return <StateProvider>{children}</StateProvider>;
+  return <Provider store={store}>{children}</Provider>;
 };

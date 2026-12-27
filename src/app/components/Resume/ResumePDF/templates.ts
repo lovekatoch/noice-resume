@@ -1,10 +1,8 @@
 /* NoiceResume Template-specific configs */
 import { spacing } from "components/Resume/ResumePDF/styles";
+import type { TemplateId } from "lib/templates";
 
-export type TemplateId =
-  | "executive-simple"
-  | "sb2nov-modern"
-  | "stackoverflow";
+export type { TemplateId };
 
 export type SectionVariant =
   | "accent-bar"
@@ -64,5 +62,77 @@ export const TEMPLATE_CONFIGS: Record<TemplateId, TemplateConfig> = {
     showTopBar: false,
     sectionSpacing: spacing[4],
     pageLayout: "two-column",
+  },
+  onyx: {
+    id: "onyx",
+    name: "Onyx",
+    desc: "",
+    bannerHeader: false,
+    headerLayout: "left-right",
+    sectionStyle: "text-only",
+    headingFont: "Helvetica",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "standard",
+  },
+  rhyhorn: {
+    id: "rhyhorn",
+    name: "Rhyhorn",
+    desc: "",
+    bannerHeader: false,
+    headerLayout: "left-right",
+    sectionStyle: "border-bottom",
+    headingFont: "Helvetica",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "standard",
+  },
+  azurill: {
+    id: "azurill",
+    name: "Azurill",
+    desc: "",
+    bannerHeader: false,
+    headerLayout: "center",
+    sectionStyle: "text-only",
+    headingFont: "Helvetica",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "two-column",
+  },
+  gengar: {
+    id: "gengar",
+    name: "Gengar",
+    desc: "",
+    bannerHeader: true,
+    headerLayout: "left-right",
+    sectionStyle: "border-bottom",
+    headingFont: "Helvetica",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "two-column",
+  },
+  ink: {
+    id: "ink",
+    name: "Ink",
+    desc: "",
+    bannerHeader: false,
+    headerLayout: "left-right",
+    sectionStyle: "text-only",
+    headingFont: "Lora",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "standard",
+  },
+  harvard: {
+    id: "harvard",
+    name: "Harvard",
+    desc: "",
+    bannerHeader: false,
+    headerLayout: "center",
+    sectionStyle: "text-only",
+    headingFont: "Lora",
+    showTopBar: false,
+    sectionSpacing: spacing[5],
+    pageLayout: "standard",
   },
 };

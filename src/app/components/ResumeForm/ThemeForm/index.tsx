@@ -1,6 +1,5 @@
 "use client";
 import { useState } from "react";
-import { BaseForm } from "components/ResumeForm/Form";
 import { InputGroupWrapper } from "components/ResumeForm/Form/InputGroup";
 import { THEME_COLORS } from "components/ResumeForm/ThemeForm/constants";
 import {
@@ -17,6 +16,7 @@ import {
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import type { FontFamily } from "components/fonts/constants";
 import { Cog6ToothIcon, ChevronDownIcon, ChevronUpIcon } from "@heroicons/react/24/outline";
+import { useSound } from "lib/sound/provider";
 
 export const ThemeForm = () => {
   const settings = useAppSelector(selectSettings);
@@ -24,28 +24,33 @@ export const ThemeForm = () => {
   const themeColor = settings.themeColor || DEFAULT_THEME_COLOR;
   const dispatch = useAppDispatch();
   const [collapsed, setCollapsed] = useState(true);
+  const { play } = useSound();
 
   const handleSettingsChange = (field: GeneralSetting, value: string) => {
     dispatch(changeSettings({ field, value }));
   };
 
   return (
-    <BaseForm>
+    <section
+      className="glass-panel glass-strong glass-rim mx-2 mt-2 overflow-hidden rounded-[18px] md:mx-4"
+      style={{ padding: "4px 8px" }}
+    >
       <div className="flex flex-col gap-0">
         {/* Collapsible Header */}
         <button
           type="button"
           onClick={() => {
             setCollapsed(!collapsed);
+            void play(collapsed ? "overlay.expand" : "overlay.collapse");
           }}
-          className="flex w-full items-center justify-between rounded-md px-3 py-2 transition-colors hover:bg-[var(--border)]"
+          className="flex w-full items-center justify-between rounded-[14px] px-3 py-1.5 transition-colors hover:bg-white/45 md:py-2"
           aria-expanded={!collapsed}
         >
           <div className="flex items-center gap-2">
-            <Cog6ToothIcon className="h-5 w-5" style={{ color: "var(--muted)" }} aria-hidden="true" />
-            <h1 className="text-base font-semibold" style={{ color: "var(--fg)" }}>
+            <Cog6ToothIcon className="h-5 w-5" style={{ color: "var(--accent)" }} aria-hidden="true" />
+            <span className="text-[15px] font-semibold" style={{ color: "var(--fg)" }}>
               Resume Settings
-            </h1>
+            </span>
           </div>
           {collapsed ? (
             <ChevronDownIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
@@ -131,6 +136,6 @@ export const ThemeForm = () => {
           </div>
         )}
       </div>
-    </BaseForm>
+    </section>
   );
 };

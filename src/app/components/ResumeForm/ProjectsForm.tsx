@@ -5,6 +5,7 @@ import {
 } from "components/ResumeForm/Form/InputGroup";
 import { SparkleIconButton } from "components/SparkleIconButton";
 import { AIPanel } from "components/AIPanel";
+import { ErrorBoundary } from "components/ErrorBoundary";
 import type { CreateHandleChangeArgsWithDescriptions } from "components/ResumeForm/types";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import {
@@ -13,13 +14,14 @@ import {
   deleteSectionInFormByIdx,
 } from "lib/redux/resumeSlice";
 import { selectThemeColor } from "lib/redux/settingsSlice";
+import { captureFormFieldEdited } from "lib/analytics";
 import type { ResumeProject } from "lib/redux/types";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 
 export const ProjectsForm = () => {
   const projects = useAppSelector(selectProjects);
   const dispatch = useAppDispatch();
-  const themeColor = useAppSelector(selectThemeColor) || "#4338CA";
+  const themeColor = useAppSelector(selectThemeColor) || "#1E3A5F";
 
   const {
     aiPanelOpen,
@@ -32,7 +34,11 @@ export const ProjectsForm = () => {
     handleRegenerate,
     error,
     regenerateCount,
-    globalEnhanceCount,
+    isCooldown,
+    cooldownRemaining,
+    handleRetry,
+    isOffline,
+    cachedSuggestion,
   } = useAIPanel({
     onAccept: (text) => {
       if (aiTargetIdx !== null) {
@@ -46,7 +52,7 @@ export const ProjectsForm = () => {
     const section = projects[idx];
     const prompt = `[project]
 Project: ${section.project}\n${section.date ? `Duration: ${section.date}` : ''}\n${(section.descriptions || []).length > 0 ? `\nExisting bullets:\n${section.descriptions.join('\n')}` : ''}`;
-    openPanel(prompt, idx);
+    openPanel(prompt, idx, undefined, "project", section.descriptions.length);
   };
 
   return (
@@ -56,10 +62,13 @@ Project: ${section.project}\n${section.date ? `Duration: ${section.date}` : ''}\
           ...args: CreateHandleChangeArgsWithDescriptions<ResumeProject>
         ) => {
           if (args[0] === "descriptions") {
-            dispatch(changeProjects({ idx, field: args[0], value: args[1] }));
+            dispatch(changeProjects({ idx, field: "descriptions", value: args[1] }));
+          } else if (args[0] === "project") {
+            dispatch(changeProjects({ idx, field: "project", value: args[1] }));
           } else {
-            dispatch(changeProjects({ idx, field: args[0], value: args[1] }));
+            dispatch(changeProjects({ idx, field: "date", value: args[1] }));
           }
+          captureFormFieldEdited({ sectionType: "projects", fieldName: args[0], action: "edit" });
         };
         const showMoveUp = idx !== 0;
         const showMoveDown = idx !== projects.length - 1;
@@ -103,34 +112,40 @@ Project: ${section.project}\n${section.date ? `Duration: ${section.date}` : ''}\
             />
             <div className="col-span-full">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-base font-medium text-gray-700">Description</span>
+                <span className="text-base font-medium" style={{ color: "var(--muted)" }}>Description</span>
                 {descriptions.length > 0 && (
                   <SparkleIconButton onClick={() => handleSparkleClick(idx)} color={themeColor} size="small" />
                 )}
               </div>
               <BulletListTextarea
-                name="descriptions"
                 label=""
+                labelClassName="col-span-full"
+                name="descriptions"
                 placeholder="Bullet points"
                 value={descriptions}
                 onChange={handleProjectChange}
-                labelClassName="col-span-full"
               />
             </div>
           </FormSection>
         );
       })}
-      <AIPanel
-        isOpen={aiPanelOpen}
-        onClose={closePanel}
-        onAccept={handleAccept}
-        onRegenerate={handleRegenerate}
-        streamingText={streamingText}
-        isLoading={isLoading}
-        error={error}
-        regenerateCount={regenerateCount}
-        globalEnhanceCount={globalEnhanceCount}
-      />
+      <ErrorBoundary>
+        <AIPanel
+          isOpen={aiPanelOpen}
+          onClose={closePanel}
+          onAccept={handleAccept}
+          onRegenerate={handleRegenerate}
+          onRetry={handleRetry}
+          streamingText={streamingText}
+          isLoading={isLoading}
+          error={error}
+          regenerateCount={regenerateCount}
+          isCooldown={isCooldown}
+          cooldownRemaining={cooldownRemaining}
+          isOffline={isOffline}
+          cachedSuggestion={cachedSuggestion}
+        />
+      </ErrorBoundary>
     </Form>
   );
 };

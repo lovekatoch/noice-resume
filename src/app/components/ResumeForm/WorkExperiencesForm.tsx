@@ -5,6 +5,7 @@ import {
 } from "components/ResumeForm/Form/InputGroup";
 import { SparkleIconButton } from "components/SparkleIconButton";
 import { AIPanel } from "components/AIPanel";
+import { ErrorBoundary } from "components/ErrorBoundary";
 import type { CreateHandleChangeArgsWithDescriptions } from "components/ResumeForm/types";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import {
@@ -13,13 +14,14 @@ import {
   selectWorkExperiences,
 } from "lib/redux/resumeSlice";
 import { selectThemeColor } from "lib/redux/settingsSlice";
+import { captureFormFieldEdited } from "lib/analytics";
 import type { ResumeWorkExperience } from "lib/redux/types";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 
 export const WorkExperiencesForm = () => {
   const workExperiences = useAppSelector(selectWorkExperiences);
   const dispatch = useAppDispatch();
-  const themeColor = useAppSelector(selectThemeColor) || "#4338CA";
+  const themeColor = useAppSelector(selectThemeColor) || "#1E3A5F";
 
   const {
     aiPanelOpen,
@@ -32,7 +34,11 @@ export const WorkExperiencesForm = () => {
     handleRegenerate,
     error,
     regenerateCount,
-    globalEnhanceCount,
+    isCooldown,
+    cooldownRemaining,
+    handleRetry,
+    isOffline,
+    cachedSuggestion,
   } = useAIPanel({
     onAccept: (text) => {
       if (aiTargetIdx !== null) {
@@ -46,7 +52,7 @@ export const WorkExperiencesForm = () => {
   const handleSparkleClick = (idx: number) => {
     const section = workExperiences[idx];
     const prompt = `[description]\n${(section.descriptions || []).join("\n") || "(no existing content)"}`;
-    openPanel(prompt, idx);
+    openPanel(prompt, idx, undefined, "work_experience", section.descriptions.length);
   };
 
   return (
@@ -60,6 +66,7 @@ export const WorkExperiencesForm = () => {
           } else {
             dispatch(changeWorkExperiences({ idx, field: args[0], value: args[1] }));
           }
+          captureFormFieldEdited({ sectionType: "workExperiences", fieldName: args[0], action: "edit" });
         };
         const showMoveUp = idx !== 0;
         const showMoveDown = idx !== workExperiences.length - 1;
@@ -112,7 +119,7 @@ export const WorkExperiencesForm = () => {
             />
             <div className="col-span-full">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-base font-medium text-gray-700">Description</span>
+                <span className="text-base font-medium" style={{ color: "var(--muted)" }}>Description</span>
                 {descriptions.length > 0 && (
                   <SparkleIconButton onClick={() => handleSparkleClick(idx)} color={themeColor} size="small" />
                 )}
@@ -129,17 +136,23 @@ export const WorkExperiencesForm = () => {
           </FormSection>
         );
       })}
-      <AIPanel
-        isOpen={aiPanelOpen}
-        onClose={closePanel}
-        onAccept={handleAccept}
-        onRegenerate={handleRegenerate}
-        streamingText={streamingText}
-        isLoading={isLoading}
-        error={error}
-        regenerateCount={regenerateCount}
-        globalEnhanceCount={globalEnhanceCount}
-      />
+      <ErrorBoundary>
+        <AIPanel
+          isOpen={aiPanelOpen}
+          onClose={closePanel}
+          onAccept={handleAccept}
+          onRegenerate={handleRegenerate}
+          onRetry={handleRetry}
+          streamingText={streamingText}
+          isLoading={isLoading}
+          error={error}
+          regenerateCount={regenerateCount}
+          isCooldown={isCooldown}
+          cooldownRemaining={cooldownRemaining}
+          isOffline={isOffline}
+          cachedSuggestion={cachedSuggestion}
+        />
+      </ErrorBoundary>
     </Form>
   );
 };

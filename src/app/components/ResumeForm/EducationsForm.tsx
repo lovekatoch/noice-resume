@@ -5,6 +5,7 @@ import {
 } from "components/ResumeForm/Form/InputGroup";
 import { SparkleIconButton } from "components/SparkleIconButton";
 import { AIPanel } from "components/AIPanel";
+import { ErrorBoundary } from "components/ErrorBoundary";
 import type { CreateHandleChangeArgsWithDescriptions } from "components/ResumeForm/types";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import {
@@ -16,13 +17,14 @@ import type { ResumeEducation } from "lib/redux/types";
 import {
   selectThemeColor,
 } from "lib/redux/settingsSlice";
+import { captureFormFieldEdited } from "lib/analytics";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 
 export const EducationsForm = () => {
   const educations = useAppSelector(selectEducations);
   const dispatch = useAppDispatch();
   const form = "educations";
-  const themeColor = useAppSelector(selectThemeColor) || "#4338CA";
+  const themeColor = useAppSelector(selectThemeColor) || "#1E3A5F";
 
   const {
     aiPanelOpen,
@@ -35,7 +37,11 @@ export const EducationsForm = () => {
     handleRegenerate,
     error,
     regenerateCount,
-    globalEnhanceCount,
+    isCooldown,
+    cooldownRemaining,
+    handleRetry,
+    isOffline,
+    cachedSuggestion,
   } = useAIPanel({
     onAccept: (text) => {
       if (aiTargetIdx !== null) {
@@ -48,7 +54,7 @@ export const EducationsForm = () => {
     const section = educations[idx];
     const prompt = `[education]
 Institution: ${section.school}\nDegree: ${section.degree}\n${section.gpa ? `GPA: ${section.gpa}` : 'GPA: N/A'}\nDuration: ${section.date || 'N/A'}\n${(section.descriptions || []).length > 0 ? `\nNotes:\n${section.descriptions.join('\n')}` : ''}`;
-    openPanel(prompt, idx);
+    openPanel(prompt, idx, undefined, "education", section.descriptions.length);
   };
 
   return (
@@ -62,6 +68,7 @@ Institution: ${section.school}\nDegree: ${section.degree}\n${section.gpa ? `GPA:
           } else {
             dispatch(changeEducations({ idx, field: args[0], value: args[1] }));
           }
+          captureFormFieldEdited({ sectionType: "educations", fieldName: args[0], action: "edit" });
         };
 
         const showMoveUp = idx !== 0;
@@ -124,7 +131,7 @@ Institution: ${section.school}\nDegree: ${section.degree}\n${section.gpa ? `GPA:
             />
             <div className="col-span-full">
               <div className="flex items-center gap-2 mb-1">
-                <span className="text-base font-medium text-gray-700">Additional Information (Optional)</span>
+                <span className="text-base font-medium" style={{ color: "var(--muted)" }}>Additional Information (Optional)</span>
                 {descriptions.length > 0 && (
                   <SparkleIconButton onClick={() => handleSparkleClick(idx)} color={themeColor} size="small" />
                 )}
@@ -141,17 +148,23 @@ Institution: ${section.school}\nDegree: ${section.degree}\n${section.gpa ? `GPA:
           </FormSection>
         );
       })}
-      <AIPanel
-        isOpen={aiPanelOpen}
-        onClose={closePanel}
-        onAccept={handleAccept}
-        onRegenerate={handleRegenerate}
-        streamingText={streamingText}
-        isLoading={isLoading}
-        error={error}
-        regenerateCount={regenerateCount}
-        globalEnhanceCount={globalEnhanceCount}
-      />
+      <ErrorBoundary>
+        <AIPanel
+          isOpen={aiPanelOpen}
+          onClose={closePanel}
+          onAccept={handleAccept}
+          onRegenerate={handleRegenerate}
+          onRetry={handleRetry}
+          streamingText={streamingText}
+          isLoading={isLoading}
+          error={error}
+          regenerateCount={regenerateCount}
+          isCooldown={isCooldown}
+          cooldownRemaining={cooldownRemaining}
+          isOffline={isOffline}
+          cachedSuggestion={cachedSuggestion}
+        />
+      </ErrorBoundary>
     </Form>
   );
 };

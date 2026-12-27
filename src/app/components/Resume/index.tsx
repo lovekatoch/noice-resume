@@ -4,9 +4,11 @@ import { ResumeIframeCSR } from "components/Resume/ResumeIFrame";
 import { ResumePDF } from "components/Resume/ResumePDF";
 import { ResumeControlBarCSR } from "components/Resume/ResumeControlBar";
 import { ThemeForm } from "components/ResumeForm/ThemeForm";
+import { SocialProofBar } from "components/SocialProofBar";
 import { useAppSelector, useAppDispatch } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings, changeSettings } from "lib/redux/settingsSlice";
+import { getTemplateSelection } from "lib/templates";
 import { DEBUG_RESUME_PDF_FLAG } from "lib/constants";
 import {
   useRegisterReactPDFFont,
@@ -14,15 +16,15 @@ import {
 } from "components/fonts/hooks";
 import { NonEnglishFontsCSSLazyLoader } from "components/fonts/NonEnglishFontsCSSLoader";
 
-function formatResumeFileName(name: string): string {
+function getResumeBaseName(name: string): string {
   if (!name || name.trim() === "") {
-    return `Resume_${new Date().getFullYear()}.pdf`;
+    return `Resume_${new Date().getFullYear()}`;
   }
   const normalized = name.trim().replace(/\s+/g, "_");
-  return `${normalized}_Resume_${new Date().getFullYear()}.pdf`;
+  return `${normalized}_Resume_${new Date().getFullYear()}`;
 }
 
-export const Resume = () => {
+export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
   const [zoomLevel, setZoomLevel] = useState(100);
   const resume = useAppSelector(selectResume);
   const settings = useAppSelector(selectSettings);
@@ -43,26 +45,40 @@ export const Resume = () => {
 
   const handleTemplateChange = useCallback(
     (templateId: string) => {
-      dispatch(changeSettings({ field: "template", value: templateId }));
+      const selection = getTemplateSelection(
+        settings.template,
+        settings.fontFamily,
+        templateId
+      );
+      dispatch(changeSettings({ field: "template", value: selection.template }));
+      if (selection.fontFamily) {
+        dispatch(
+          changeSettings({ field: "fontFamily", value: selection.fontFamily })
+        );
+      }
     },
-    [dispatch]
+    [dispatch, settings.template, settings.fontFamily]
   );
 
   return (
     <>
       <NonEnglishFontsCSSLazyLoader />
-      <div id="resume-preview" className="relative flex h-full w-full flex-col bg-[var(--bg)]">
+      <div id="resume-preview" className="relative flex h-full w-full flex-col bg-transparent">
         <ResumeControlBarCSR
           document={document}
-          fileName={formatResumeFileName(resume.profile.name)}
+          baseFileName={getResumeBaseName(resume.profile.name)}
           scale={effectiveScale}
           zoomLevel={zoomLevel}
           onZoomChange={handleZoomChange}
           template={settings.template}
           onTemplateChange={handleTemplateChange}
+          resume={resume}
+          settings={settings}
+          onMilestone={onMilestone}
         />
         <ThemeForm />
-        <section className="flex-1 overflow-y-auto p-2 pb-4 scroll-mt-16 md:p-4 md:pb-4">
+        <SocialProofBar />
+        <section className="relative flex-1 overflow-y-auto px-2 pb-5 pt-2 scroll-mt-16 sm:px-3 md:px-5 md:pb-5 md:pt-4">
           <div className="flex justify-center">
             <ResumeIframeCSR
               documentSize={settings.documentSize}

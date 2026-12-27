@@ -1,82 +1,73 @@
 "use client";
 import { useEffect, useRef } from "react";
 import {
-  ArrowDownTrayIcon,
   MagnifyingGlassPlusIcon,
   MinusIcon,
 } from "@heroicons/react/24/outline";
 import { usePDF } from "@react-pdf/renderer";
 import dynamic from "next/dynamic";
-import { Tooltip } from "components/Tooltip";
+import { ExportButton } from "components/Resume/ExportButton";
+import { useSound } from "lib/sound/provider";
+import { captureTemplateSelected } from "lib/analytics";
+import type { Resume } from "lib/redux/types";
+import type { Settings } from "lib/redux/settingsSlice";
+import { TEMPLATE_META } from "lib/templates";
 
-const ACCENT_GRADIENT = "linear-gradient(135deg, #8B5CF6, #06B6D4)";
-
-const TEMPLATES = [
-  { id: "executive-simple", name: "Classic" },
-  { id: "sb2nov-modern", name: "Modern" },
-  { id: "stackoverflow", name: "StackOverflow" },
-];
+const TEMPLATES = TEMPLATE_META.map(({ id, name }) => ({ id, name }));
 
 const ResumeControlBar = ({
   document: pdfDocument,
-  fileName,
+  baseFileName,
   scale,
   zoomLevel,
   onZoomChange,
   template,
   onTemplateChange,
+  resume,
+  settings,
+  onMilestone,
 }: {
   document: JSX.Element;
-  fileName: string;
+  baseFileName: string;
   scale: number;
   zoomLevel: number;
   onZoomChange: (percentage: number) => void;
   template: string;
   onTemplateChange: (templateId: string) => void;
+  resume: Resume;
+  settings: Settings;
+  onMilestone?: () => void;
 }) => {
   const [instance, update] = usePDF({ document: pdfDocument });
+  const { play } = useSound();
   const lastZoomRef = useRef(zoomLevel);
 
   useEffect(() => {
     update();
   }, [update, pdfDocument]);
 
-  const handleDownloadClick = () => {
-    if (instance.url) {
-      const link = globalThis.document.createElement("a");
-      link.href = instance.url;
-      link.download = fileName;
-      link.click();
-    }
-  };
-
   const handleZoomSliderChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const value = parseInt(e.target.value, 10);
     onZoomChange(value);
     if (Math.abs(value - lastZoomRef.current) >= 10) {
       lastZoomRef.current = value;
+      void play("interaction.subtle");
     }
   };
 
   return (
     <div
-      className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2 border-b px-4 py-2"
-      style={{
-        backgroundColor: "rgba(18,18,26,0.95)",
-        borderColor: "var(--border)",
-        color: "var(--fg)",
-        backdropFilter: "blur(8px)",
-      }}
+      className="glass-panel glass-rim relative z-30 mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[20px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
+      style={{ color: "var(--fg)" }}
     >
       {/* Zoom Slider */}
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-1.5 rounded-full bg-white/40 px-1.5 py-1 ring-1 ring-white/70">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="flex h-6 w-6 items-center justify-center rounded transition-colors"
-          style={{ color: "var(--muted)" }}
+          className="flex h-7 w-7 items-center justify-center rounded-full transition-colors hover:bg-white/80"
           aria-label="Zoom out"
         >
-          <MinusIcon className="h-3.5 w-3.5" />
+          <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
         </button>
         <input
           type="range"
@@ -84,28 +75,26 @@ const ResumeControlBar = ({
           max="150"
           value={zoomLevel}
           onChange={handleZoomSliderChange}
-          className="h-1 w-24 cursor-pointer appearance-none rounded-full"
-          style={{
-            background: `linear-gradient(to right, #8B5CF6 0%, #06B6D4 ${((zoomLevel - 100) / 50) * 100}%, rgba(255,255,255,0.1) ${((zoomLevel - 100) / 50) * 100}%)`,
-          }}
+          className="h-1 w-16 cursor-pointer appearance-none rounded-full sm:w-24"
+          style={{ backgroundColor: "rgba(15,23,42,0.12)", accentColor: "var(--accent)" }}
+          aria-label="Zoom level"
         />
         <MagnifyingGlassPlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
-        <span className="min-w-[2.5rem] text-sm font-medium" style={{ color: "var(--fg)" }}>
+        <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums" style={{ color: "var(--fg)" }}>
           {zoomLevel}%
         </span>
       </div>
 
-      {/* Template Dropdown + Download Button */}
+      {/* Template Dropdown + Export Button — same row on mobile */}
       <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
         <select
           value={template}
-          onChange={(e) => onTemplateChange(e.target.value)}
-          className="rounded-md border px-3 py-1.5 text-sm font-medium outline-none transition-all cursor-pointer"
-          style={{
-            backgroundColor: "rgba(255,255,255,0.04)",
-            borderColor: "var(--border)",
-            color: "var(--fg)",
+          onChange={(e) => {
+            captureTemplateSelected({ template: e.target.value });
+            onTemplateChange(e.target.value);
+            void play("overlay.open");
           }}
+          className="h-9 cursor-pointer rounded-full border border-white/70 bg-white/50 px-3.5 text-sm font-medium text-[var(--fg)] shadow-[inset_0_1px_0_rgba(255,255,255,0.85)] outline-none transition-colors hover:bg-white/75 focus-visible:border-[var(--accent)]"
           aria-label="Select template"
         >
           {TEMPLATES.map((tpl) => (
@@ -114,23 +103,25 @@ const ResumeControlBar = ({
             </option>
           ))}
         </select>
-        <Tooltip text="Download Resume">
-          <button
-            aria-label="Download Resume"
-            onClick={handleDownloadClick}
-            className="flex items-center justify-center gap-1.5 rounded-md px-4 py-1.5 text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98] whitespace-nowrap"
-            style={{ background: ACCENT_GRADIENT }}
-          >
-            <ArrowDownTrayIcon className="h-4 w-4" />
-            Download
-          </button>
-        </Tooltip>
+        <ExportButton
+          pdfUrl={instance.url}
+          baseFileName={baseFileName}
+          resume={resume}
+          settings={settings}
+          template={template}
+          onMilestone={onMilestone}
+        />
       </div>
     </div>
   );
 };
 
+/**
+ * Load ResumeControlBar client side since it uses usePDF, which is a web specific API
+ */
 export const ResumeControlBarCSR = dynamic(
   () => Promise.resolve(ResumeControlBar),
-  { ssr: false }
+  {
+    ssr: false,
+  }
 );

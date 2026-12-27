@@ -28,7 +28,10 @@ export const InputGroupWrapper = ({
   children?: React.ReactNode;
   action?: React.ReactNode;
 }) => (
-  <label className={`text-base font-medium text-gray-700 ${className}`}>
+  <label
+    className={`flex flex-col gap-1.5 text-[13px] font-semibold leading-none ${className}`}
+    style={{ color: "var(--body)" }}
+  >
     <span className="inline-flex items-center gap-2">
       {label}
       {action}
@@ -38,7 +41,13 @@ export const InputGroupWrapper = ({
 );
 
 export const INPUT_CLASS_NAME =
-  "mt-1 px-3 py-2.5 rounded-lg border text-[var(--fg)] outline-none font-normal text-base w-full bg-[var(--surface)] transition-all duration-150 focus:border-[var(--accent)] focus:shadow-[0_0_0_3px_var(--accent-light)]";
+  "form-input px-3.5 py-2 border outline-none font-normal text-base w-full";
+
+export const INPUT_STYLE: React.CSSProperties = {
+  backgroundColor: "var(--input-bg)",
+  color: "var(--fg)",
+  borderColor: "var(--input-border)",
+};
 
 export const Input = <K extends string>({
   name,
@@ -59,7 +68,7 @@ export const Input = <K extends string>({
         onClick={(e) => e.stopPropagation()}
         onMouseDown={(e) => e.stopPropagation()}
         className={INPUT_CLASS_NAME}
-        style={{ borderColor: "var(--border)" }}
+        style={INPUT_STYLE}
       />
     </InputGroupWrapper>
   );
@@ -82,7 +91,7 @@ export const Textarea = <T extends string>({
         ref={textareaRef}
         name={name}
         className={`${INPUT_CLASS_NAME} resize-none overflow-hidden`}
-        style={{ borderColor: "var(--border)" }}
+        style={INPUT_STYLE}
         placeholder={placeholder}
         value={value}
         onChange={(e) => onChange(name, e.target.value)}
@@ -142,7 +151,7 @@ const BulletListTextareaGeneral = <T extends string>({
         className={`${INPUT_CLASS_NAME} cursor-text [&>div]:list-item ${
           showBulletPoints ? "pl-7" : "[&>div]:list-['']"
         }`}
-        style={{ borderColor: "var(--border)" }}
+        style={INPUT_STYLE}
         // Note: placeholder currently doesn't work
         placeholder={placeholder}
         onChange={(e) => {

@@ -2,29 +2,34 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useState, useCallback } from "react";
+import { BrandLogo } from "components/Brand";
 import { ImportButton } from "components/ImportButton";
+import { ReferralDashboard } from "components/ReferralDashboard";
+import { useAppSelector } from "lib/redux/hooks";
+import { selectResume } from "lib/redux/resumeSlice";
 
-function Logo() {
+function GiftIcon() {
   return (
-    <svg width="28" height="28" viewBox="0 0 32 32" fill="none">
-      <rect x="2" y="2" width="28" height="28" rx="8" stroke="url(#lg)" strokeWidth="1.5" fill="rgba(139,92,246,0.08)" />
-      <path d="M10 12h12M10 16h8M10 20h10" stroke="url(#lg)" strokeWidth="1.5" strokeLinecap="round" />
-      <circle cx="24" cy="24" r="5" fill="url(#lg)" opacity="0.3" />
-      <circle cx="24" cy="24" r="2" fill="url(#lg)" />
-      <defs>
-        <linearGradient id="lg" x1="0" y1="0" x2="32" y2="32">
-          <stop stopColor="#8B5CF6" />
-          <stop offset="1" stopColor="#06B6D4" />
-        </linearGradient>
-      </defs>
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+      <polyline points="20 12 20 22 4 22 4 12" /><rect x="2" y="7" width="20" height="5" /><line x1="12" y1="22" x2="12" y2="7" /><path d="M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7z" /><path d="M12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z" />
     </svg>
   );
 }
 
 export const TopNavBar = () => {
   const pathname = usePathname();
+  const resume = useAppSelector(selectResume);
+  const [showReferral, setShowReferral] = useState(false);
 
-  // Hide on landing page
+  const handleOpenReferral = useCallback(() => {
+    setShowReferral(true);
+  }, []);
+
+  const handleCloseReferral = useCallback(() => {
+    setShowReferral(false);
+  }, []);
+
   if (pathname === "/") return null;
 
   const isEditor = pathname === "/resume-builder";
@@ -32,30 +37,43 @@ export const TopNavBar = () => {
   return (
     <header
       aria-label="Site Header"
-      className="border-b"
-      style={{
-        backgroundColor: "rgba(18,18,26,0.9)",
-        borderColor: "var(--border)",
-        backdropFilter: "blur(12px)",
-      }}
+      className="sticky top-0 z-40 px-4 pt-3 md:px-8"
     >
-      <div
-        className="flex items-center justify-between py-3 px-4 md:px-12 w-full"
-        style={{ maxWidth: 1200 }}
-      >
-        <Link href="/" className="flex items-center gap-2">
-          <Logo />
-          <span className="text-sm font-semibold tracking-tight" style={{ color: "var(--fg)" }}>
-            noiceresume
-          </span>
+      <div className="glass-nav mx-auto flex h-11 w-full max-w-[1200px] items-center justify-between px-4 md:px-5">
+        <Link
+          href="/"
+          className="flex items-center rounded-full"
+          style={{ color: "var(--fg)" }}
+          aria-label="NoiceResume home"
+        >
+          <BrandLogo className="h-5 w-auto" />
         </Link>
 
-        {isEditor && (
-          <div className="flex-shrink-0">
-            <ImportButton compact />
-          </div>
-        )}
+        <nav className="flex items-center gap-3">
+          {isEditor && (
+            <>
+              <button
+                onClick={handleOpenReferral}
+                className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all hover:opacity-80"
+                style={{ backgroundColor: "var(--canvas)", border: "1px solid var(--border)", color: "var(--accent)" }}
+              >
+                <GiftIcon />
+                Refer
+              </button>
+              <div className="flex-shrink-0">
+                <ImportButton compact />
+              </div>
+            </>
+          )}
+        </nav>
       </div>
+
+      {showReferral && (
+        <ReferralDashboard
+          onClose={handleCloseReferral}
+          profileName={resume.profile.name || undefined}
+        />
+      )}
     </header>
   );
 };

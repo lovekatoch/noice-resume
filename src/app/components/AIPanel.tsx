@@ -1,21 +1,24 @@
 import { useEffect, useState, useRef } from "react";
+import { AIErrorFallback } from "./AIErrorFallback";
 
 interface AIPanelProps {
   isOpen: boolean;
   onClose: () => void;
   onAccept: (text: string) => void;
   onRegenerate: () => void;
+  onRetry?: () => void;
   streamingText: string;
   isLoading: boolean;
   error?: string;
   regenerateCount?: number;
   maxRegenerate?: number;
-  globalEnhanceCount?: number;
-  globalLimit?: number;
+  isCooldown?: boolean;
+  cooldownRemaining?: number;
+  isOffline?: boolean;
+  cachedSuggestion?: string | null;
 }
 
 const MAX_REGENERATE = 3;
-const GLOBAL_LIMIT = 10;
 
 export const AIPanel = ({
   isOpen,
@@ -27,8 +30,11 @@ export const AIPanel = ({
   error,
   regenerateCount = 0,
   maxRegenerate = MAX_REGENERATE,
-  globalEnhanceCount = 0,
-  globalLimit = GLOBAL_LIMIT,
+  isCooldown = false,
+  cooldownRemaining = 0,
+  isOffline = false,
+  cachedSuggestion = null,
+  onRetry,
 }: AIPanelProps) => {
   const [mounted, setMounted] = useState(false);
   const [visible, setVisible] = useState(false);
@@ -108,21 +114,23 @@ export const AIPanel = ({
         <div className="flex justify-center pt-3 pb-2">
           <div
             className="rounded-full"
-            style={{ width: 36, height: 4, backgroundColor: "rgba(255,255,255,0.15)" }}
+            style={{ width: 36, height: 4, backgroundColor: "rgba(0,0,0,0.15)" }}
           />
         </div>
 
         <div className="flex items-center justify-between px-5 pb-3">
           <h2 className="text-base font-semibold inline-flex items-center gap-1.5" style={{ color: "var(--fg)" }}>
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 sparkle-animate" style={{ color: "#8B5CF6" }}>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" className="h-4 w-4 sparkle-animate" style={{ color: "var(--accent)" }}>
               <path fillRule="evenodd" d="M9 4.5a.75.75 0 0 1 .721.544l.813 2.846a3.75 3.75 0 0 0 2.576 2.576l2.846.813a.75.75 0 0 1 0 1.442l-2.846.813a3.75 3.75 0 0 0-2.576 2.576l-.813 2.846a.75.75 0 0 1-1.442 0l-.813-2.846a3.75 3.75 0 0 0-2.576-2.576l-2.846-.813a.75.75 0 0 1 0-1.442l2.846-.813A3.75 3.75 0 0 0 7.466 7.89l.813-2.846A.75.75 0 0 1 9 4.5ZM18 1.5a.75.75 0 0 1 .728.568l.258 1.036c.236.94.97 1.674 1.91 1.91l1.036.258a.75.75 0 0 1 0 1.456l-1.036.258c-.94.236-1.674.97-1.91 1.91l-.258 1.036a.75.75 0 0 1-1.456 0l-.258-1.036a2.625 2.625 0 0 0-1.91-1.91l-1.036-.258a.75.75 0 0 1 0-1.456l1.036-.258a2.625 2.625 0 0 0 1.91-1.91l.258-1.036A.75.75 0 0 1 18 1.5ZM16.5 15a.75.75 0 0 1 .712.513l.394 1.183c.15.447.5.799.948.948l1.183.395a.75.75 0 0 1 0 1.422l-1.183.395c-.447.15-.799.5-.948.948l-.395 1.183a.75.75 0 0 1-1.422 0l-.395-1.183a1.5 1.5 0 0 0-.948-.948l-1.183-.395a.75.75 0 0 1 0-1.422l1.183-.395c.447-.15.799-.5.948-.948l.395-1.183A.75.75 0 0 1 16.5 15Z" clipRule="evenodd" />
             </svg>
             Smart Suggestions
           </h2>
           <button
             onClick={onClose}
-            className="rounded-md p-1 hover:bg-[rgba(255,255,255,0.1)]"
-            style={{ color: "var(--muted)" }}
+            className="rounded-md p-1 transition-colors"
+            style={{ color: "var(--muted)", backgroundColor: "transparent" }}
+            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "var(--surface-2)"}
+            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "transparent"}
             aria-label="Close"
           >
             <svg xmlns="http://www.w3.org/2000/svg" className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
@@ -131,14 +139,43 @@ export const AIPanel = ({
           </button>
         </div>
 
-        {/* Usage counter */}
+        {/* Status display */}
         <div className="px-5 pb-3">
-          <p className="text-xs" style={{ color: "var(--muted)" }}>
-            Enhancements: {globalEnhanceCount}/{globalLimit}
-            {regenerateCount > 0 && (
-              <span className="ml-3">Regenerate: {regenerateRemaining}/{maxRegenerate} left</span>
-            )}
-          </p>
+          {isOffline ? (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              <span className="inline-flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M3 15a4 4 0 004 4h9a5 5 0 10-.1-9.999 5.002 5.002 0 10-9.78 2.096A4.001 4.001 0 003 15z" />
+                </svg>
+                Offline — showing cached suggestions
+              </span>
+            </p>
+          ) : isCooldown ? (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              <span className="inline-flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+                Next enhancement available in {cooldownRemaining}s
+              </span>
+            </p>
+          ) : cachedSuggestion ? (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              <span className="inline-flex items-center gap-1">
+                <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M5 8h14M5 8a2 2 0 110-4h14a2 2 0 110 4M5 8v10a2 2 0 002 2h10a2 2 0 002-2V8m-9 4h4" />
+                </svg>
+                Showing cached suggestion — AI unavailable
+              </span>
+            </p>
+          ) : (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              Ready to enhance
+              {regenerateCount > 0 && (
+                <span className="ml-3">Regenerate: {regenerateRemaining}/{maxRegenerate} left</span>
+              )}
+            </p>
+          )}
         </div>
 
         <div
@@ -155,20 +192,19 @@ export const AIPanel = ({
             </div>
           )}
 
-          {error && (
-            <div className="flex items-center gap-2 text-red-600">
-              <svg xmlns="http://www.w3.org/2000/svg" className="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
-                <path strokeLinecap="round" strokeLinejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
-              </svg>
-              <span className="text-sm">{error}</span>
-            </div>
+          {error && !streamingText && (
+            <AIErrorFallback
+              error={new Error(error)}
+              reset={() => onRetry?.()}
+              onDismiss={onClose}
+            />
           )}
 
           {streamingText && (
             <div
               className="rounded-lg border p-3.5"
               style={{
-                backgroundColor: "var(--bg)",
+                backgroundColor: "var(--canvas)",
                 borderColor: "var(--border)",
                 animation: "fadeSlideUp 300ms ease-out",
               }}
@@ -225,18 +261,14 @@ export const AIPanel = ({
         >
           <button onClick={onClose} disabled={isLoading}
             className="rounded-md px-4 py-2 text-sm font-medium transition-colors"
-            style={{ backgroundColor: "var(--bg)", color: "var(--fg)", border: "1px solid var(--border)" }}>
+            style={{ backgroundColor: "var(--canvas)", color: "var(--fg)", border: "1px solid var(--border)" }}>
             Cancel
           </button>
           <button
             onClick={onRegenerate}
             disabled={regenerateDisabled}
-            className="rounded-md px-4 py-2 text-sm font-medium transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-40"
-            style={{
-              background: "linear-gradient(135deg, rgba(139,92,246,0.15), rgba(6,182,212,0.15))",
-              color: "#C4B5FD",
-              border: "1px solid rgba(139,92,246,0.3)",
-            }}
+            className="rounded-md px-4 py-2 text-sm font-medium transition-colors disabled:opacity-40"
+            style={{ backgroundColor: "var(--canvas)", color: "var(--fg)", border: "1px solid var(--border)" }}
           >
             {regenerateCount > 0
               ? `Regenerate (${regenerateRemaining} left)`
@@ -245,8 +277,8 @@ export const AIPanel = ({
           <button
             onClick={() => onAccept(streamingText)}
             disabled={isLoading || !streamingText}
-            className="rounded-md px-4 py-2 text-sm font-semibold text-white transition-all hover:scale-[1.02] active:scale-[0.98] disabled:opacity-50"
-            style={{ background: "linear-gradient(135deg, #8B5CF6, #06B6D4)" }}>
+            className="rounded-md px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-50"
+            style={{ backgroundColor: "var(--accent)" }}>
             Accept
           </button>
         </div>

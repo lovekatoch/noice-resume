@@ -4,6 +4,7 @@ import { useAppSelector } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 
 export const AutoSaveIndicator = () => {
+  // Moved to bottom-left so it never sits under the bottom-right actions menu
   const [show, setShow] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout>>();
   const resume = useAppSelector(selectResume);
@@ -25,11 +26,11 @@ export const AutoSaveIndicator = () => {
 
   return (
     <div
-      className="fixed bottom-6 right-6 z-40 rounded-lg px-3 py-1.5 text-sm font-medium shadow-lg"
+      role="status"
+      aria-live="polite"
+      className="glass-panel glass-strong fixed bottom-6 left-6 z-40 rounded-full px-3.5 py-1.5 text-sm font-medium"
       style={{
-        backgroundColor: "#1A1A26",
-        color: "#22c55e",
-        border: "1px solid rgba(255,255,255,0.1)",
+        color: "#15803D",
         opacity: show ? 1 : 0,
         transition: "opacity 200ms ease",
         pointerEvents: "none",

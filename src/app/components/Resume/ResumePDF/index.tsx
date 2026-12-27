@@ -12,6 +12,7 @@ import type { Resume } from "lib/redux/types";
 import { SuppressResumePDFErrorMessage } from "components/Resume/ResumePDF/common/SuppressResumePDFErrorMessage";
 import { TEMPLATE_CONFIGS } from "components/Resume/ResumePDF/templates";
 import type { TemplateId } from "components/Resume/ResumePDF/templates";
+import { TEMPLATE_LAYOUTS } from "components/Resume/ResumePDF/layouts";
 
 /**
  * Note: ResumePDF is supposed to be rendered inside PDFViewer. However,
@@ -52,6 +53,19 @@ export const ResumePDF = ({
   const themeColor = settings.themeColor || DEFAULT_FONT_COLOR;
   const templateId = (settings.template || "executive-simple") as TemplateId;
   const templateCfg = TEMPLATE_CONFIGS[templateId] || TEMPLATE_CONFIGS["executive-simple"];
+
+  // Layouts from the extended template pack own their full page markup.
+  const ExtendedLayout = TEMPLATE_LAYOUTS[templateId];
+  if (ExtendedLayout) {
+    return (
+      <ExtendedLayout
+        resume={resume}
+        settings={settings}
+        isPDF={isPDF}
+        themeColor={themeColor}
+      />
+    );
+  }
 
   // Map templateId to sectionVariant
   const sectionVariant =

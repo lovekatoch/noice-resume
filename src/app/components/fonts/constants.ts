@@ -33,7 +33,7 @@ const SANS_SERIF_ENGLISH_FONT_FAMILIES = [
   "Roboto",
 ] as const;
 
-const SERIF_ENGLISH_FONT_FAMILIES = [] as const;
+const SERIF_ENGLISH_FONT_FAMILIES = ["Lora"] as const;
 
 export const ENGLISH_FONT_FAMILIES = [
   ...SANS_SERIF_ENGLISH_FONT_FAMILIES,
@@ -57,6 +57,8 @@ export const FONT_FAMILY_TO_STANDARD_SIZE_IN_PT: Record<FontFamily, number> = {
   Inter: 11,
   Lato: 11,
   Roboto: 11,
+  // Serif Fonts
+  Lora: 11,
   // Non-English Fonts
   NotoSansSC: 11,
 };
@@ -66,6 +68,7 @@ export const FONT_FAMILY_TO_DISPLAY_NAME: Record<FontFamily, string> = {
   Inter: "Inter",
   Lato: "Lato",
   Roboto: "Roboto",
+  Lora: "Lora",
   // Non-English Fonts
   NotoSansSC: "思源黑体(简体)",
 };

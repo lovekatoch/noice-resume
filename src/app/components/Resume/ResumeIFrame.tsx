@@ -80,17 +80,24 @@ const ResumeIframe = ({
   const [autoFitScale, setAutoFitScale] = useState(1);
 
   useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+
     const updateAutoFit = () => {
-      if (containerRef.current) {
-        const containerWidth = containerRef.current.offsetWidth;
-        const fitScale = containerWidth / documentWidth;
-        setAutoFitScale(fitScale);
+      const containerWidth = container.offsetWidth;
+      if (containerWidth > 0) {
+        setAutoFitScale(containerWidth / documentWidth);
       }
     };
 
     updateAutoFit();
+    const resizeObserver = new ResizeObserver(updateAutoFit);
+    resizeObserver.observe(container);
     window.addEventListener("resize", updateAutoFit);
-    return () => window.removeEventListener("resize", updateAutoFit);
+    return () => {
+      resizeObserver.disconnect();
+      window.removeEventListener("resize", updateAutoFit);
+    };
   }, [documentWidth]);
 
   const effectiveScale = autoFitScale * scale;
@@ -107,7 +114,7 @@ const ResumeIframe = ({
     <div className="flex justify-center w-full">
       <div
         ref={containerRef}
-        className="w-full bg-white border border-[var(--border)]"
+        className="w-full overflow-hidden rounded-[14px] bg-[var(--surface)] shadow-[0_28px_70px_-32px_rgba(15,23,42,0.34),0_6px_18px_-6px_rgba(15,23,42,0.10)] ring-1 ring-black/[0.06]"
         style={{
           aspectRatio: `${documentWidth} / ${documentHeight}`,
         }}

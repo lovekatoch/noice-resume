@@ -1,10 +1,3 @@
-/**
- * NOTE: This route is unused in production.
- * The project uses Next.js static export (output: 'export'), so API routes
- * are NOT deployed. AI enhancement is handled by useAIPanel.ts calling the
- * Cloudflare Worker directly. This file is kept as reference only.
- */
-
 import { NextRequest } from "next/server";
 
 const WORKER_URL = "https://ai-enhance.lovekashyapkatoch.workers.dev";
@@ -29,7 +22,7 @@ export async function POST(request: NextRequest) {
         "Content-Type": "application/json",
         Authorization: `Bearer ${AI_SECRET}`,
       },
-      body: JSON.stringify({ prompt, context }),
+      body: JSON.stringify({ prompt, context, stream: true }),
     });
 
     if (!response.ok) {
@@ -43,10 +36,12 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // Return the JSON response
+    // Return the response — forward the upstream content type
+    // (text/event-stream for streaming, application/json for legacy)
     return new Response(response.body, {
+      status: response.status,
       headers: {
-        "Content-Type": "application/json",
+        "Content-Type": response.headers.get("Content-Type") || "application/json",
       },
     });
   } catch (error) {
