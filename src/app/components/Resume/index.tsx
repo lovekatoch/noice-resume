@@ -8,6 +8,7 @@ import { SocialProofBar } from "components/SocialProofBar";
 import { useAppSelector, useAppDispatch } from "lib/redux/hooks";
 import { selectResume } from "lib/redux/resumeSlice";
 import { selectSettings, changeSettings } from "lib/redux/settingsSlice";
+import { getTemplateSelection } from "lib/templates";
 import { DEBUG_RESUME_PDF_FLAG } from "lib/constants";
 import {
   useRegisterReactPDFFont,
@@ -44,9 +45,19 @@ export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
 
   const handleTemplateChange = useCallback(
     (templateId: string) => {
-      dispatch(changeSettings({ field: "template", value: templateId }));
+      const selection = getTemplateSelection(
+        settings.template,
+        settings.fontFamily,
+        templateId
+      );
+      dispatch(changeSettings({ field: "template", value: selection.template }));
+      if (selection.fontFamily) {
+        dispatch(
+          changeSettings({ field: "fontFamily", value: selection.fontFamily })
+        );
+      }
     },
-    [dispatch]
+    [dispatch, settings.template, settings.fontFamily]
   );
 
   return (

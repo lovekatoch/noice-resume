@@ -4,7 +4,8 @@ import { useState, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ImportButton } from "components/ImportButton";
-import { captureTemplateBrowsed } from "lib/analytics";
+import { BrandWordmark } from "components/Brand";
+import { TemplateCarousel } from "components/TemplateCarousel";
 import StructuredData from "components/StructuredData";
 import {
   organizationSchema,
@@ -136,12 +137,15 @@ function Hero({ monthCount }: { monthCount: number }) {
       style={{ backgroundColor: "var(--canvas)" }}
     >
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        {/* Brand mark — quiet, so the headline owns the first screen */}
-        <img
-          src="/noiceresume-logo.svg"
-          alt="NoiceResume"
-          className="mx-auto mb-8 block h-auto w-[150px] md:mb-10 md:w-[170px]"
-        />
+        {/* Brand wordmark — the main-site logo, quiet above the headline */}
+        <Link
+          href="/"
+          aria-label="NoiceResume home"
+          className="mx-auto mb-8 flex w-fit items-center md:mb-10"
+          style={{ color: "var(--fg)" }}
+        >
+          <BrandWordmark className="h-6 w-auto md:h-7" />
+        </Link>
 
         {/* Eyebrow — first stop on the scan path */}
         <p
@@ -210,63 +214,14 @@ function Hero({ monthCount }: { monthCount: number }) {
 }
 
 function TemplatePreviews() {
-  const TEMPLATES = [
-    { src: "/sample-resumes/resume-classic-1.png", name: "Classic", description: "Refined. Timeless. Built for tradition.", id: "executive-simple" },
-    { src: "/sample-resumes/resume-modern-1.png", name: "Modern", description: "Clean lines, bold presence — for contemporary roles.", id: "sb2nov-modern" },
-    { src: "/sample-resumes/resume-stackoverflow-1.png", name: "Compact", description: "Maximum substance, minimum footprint.", id: "stackoverflow" },
-  ];
-
-  useEffect(() => {
-    captureTemplateBrowsed({ templateCount: TEMPLATES.length });
-  }, []);
-
   return (
-    <section className="px-6 py-16 md:py-24" style={{ backgroundColor: "var(--surface)" }}>
+    <section
+      id="templates"
+      className="px-6 py-16 md:py-24"
+      style={{ backgroundColor: "var(--surface)" }}
+    >
       <div className="mx-auto max-w-5xl">
-        <SectionHeader
-          eyebrow="Templates"
-          title="Curated templates"
-          description="Three distinct designs, each crafted for executive presence."
-        />
-
-        <div className="scrollbar-none flex snap-x snap-mandatory gap-5 overflow-x-auto pb-4 md:grid md:grid-cols-3 md:overflow-visible md:pb-0">
-          {TEMPLATES.map((t) => (
-            <Link
-              key={t.name}
-              href={`/resume-builder?template=${t.id}`}
-              className="group flex w-[82%] shrink-0 snap-start flex-col overflow-hidden rounded-2xl border border-[color:var(--border)] transition-all duration-200 hover:-translate-y-1 hover:border-[color:var(--border-strong)] hover:shadow-lifted md:w-auto"
-              style={{ backgroundColor: "var(--surface)" }}
-            >
-              <div className="overflow-hidden" style={{ borderBottom: "1px solid var(--border)" }}>
-                <img
-                  src={t.src}
-                  alt={`${t.name} resume template preview`}
-                  className="block h-auto w-full transition-transform duration-300 group-hover:scale-[1.02]"
-                  loading="lazy"
-                  decoding="async"
-                  width={1700}
-                  height={2200}
-                />
-              </div>
-              <div className="flex flex-1 flex-col px-5 py-4">
-                <div className="flex items-center justify-between gap-2">
-                  <h3 className="text-base font-semibold" style={{ color: "var(--fg)" }}>
-                    {t.name}
-                  </h3>
-                  <span
-                    className="text-[13px] font-medium opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100"
-                    style={{ color: "var(--accent)" }}
-                  >
-                    Use template &rarr;
-                  </span>
-                </div>
-                <p className="mt-1 text-sm leading-relaxed" style={{ color: "var(--body)" }}>
-                  {t.description}
-                </p>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <TemplateCarousel />
       </div>
     </section>
   );
@@ -386,7 +341,16 @@ function FinalCTA() {
           </Link>
         </div>
         <p className="mt-4 text-sm" style={{ color: "var(--muted)" }}>
-          Built with <span style={{ color: "var(--accent)" }}>&#x2764;</span> by Love
+          Built with <span style={{ color: "var(--accent)" }}>&#x2764;</span> by{" "}
+          <a
+            href="https://www.linkedin.com/in/lovekatoch"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="font-medium underline-offset-4 hover:underline"
+            style={{ color: "var(--accent)" }}
+          >
+            Love
+          </a>
         </p>
       </footer>
     </section>

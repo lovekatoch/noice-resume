@@ -11,6 +11,7 @@ import { setResume, initialResumeState } from "lib/redux/resumeSlice";
 import { initialSettings } from "lib/redux/settingsSlice";
 import { END_HOME_RESUME } from "home/constants";
 import { captureBuilderSession, captureTemplateSelected, captureFirstRunPreFill, captureQuickStartSelected, captureOnboardingHintDismissed, captureSectionAutoShown } from "lib/analytics";
+import { getTemplateMeta, resolveTemplateId } from "lib/templates";
 import StructuredData from "components/StructuredData";
 import { breadcrumbSchema, howToSchema, SITE_URL } from "lib/structured-data";
 
@@ -29,11 +30,21 @@ export default function Create() {
   }, []);
 
   useEffect(() => {
-    const template = searchParams.get("template");
-    if (template) {
-      dispatch(changeSettings({ field: "template", value: template }));
-      captureTemplateSelected({ template });
+    const resolved = resolveTemplateId(searchParams.get("template"));
+    if (!resolved) return;
+    const meta = getTemplateMeta(resolved);
+    dispatch(changeSettings({ field: "template", value: resolved }));
+    if (meta.suggestedFont) {
+      dispatch(
+        changeSettings({ field: "fontFamily", value: meta.suggestedFont })
+      );
     }
+    captureTemplateSelected({ template: resolved });
+    window.history.replaceState(
+      {},
+      "",
+      `${window.location.pathname}${window.location.hash}`
+    );
   }, [searchParams, dispatch]);
 
   useEffect(() => {

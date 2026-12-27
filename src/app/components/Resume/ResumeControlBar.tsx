@@ -11,12 +11,9 @@ import { useSound } from "lib/sound/provider";
 import { captureTemplateSelected } from "lib/analytics";
 import type { Resume } from "lib/redux/types";
 import type { Settings } from "lib/redux/settingsSlice";
+import { TEMPLATE_META } from "lib/templates";
 
-const TEMPLATES = [
-  { id: "executive-simple", name: "Classic" },
-  { id: "sb2nov-modern", name: "Modern" },
-  { id: "stackoverflow", name: "Compact" },
-];
+const TEMPLATES = TEMPLATE_META.map(({ id, name }) => ({ id, name }));
 
 const ResumeControlBar = ({
   document: pdfDocument,

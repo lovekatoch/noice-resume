@@ -1,0 +1,14 @@
+{
+  "name": "NoiceResume",
+  "short_name": "NoiceResume",
+  "description": "A free, modern resume builder with live PDF preview.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0F1011",
+  "theme_color": "#0F1011",
+  "icons": [
+    { "src": "/brand/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "/brand/icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
