@@ -644,9 +644,6 @@ export default function Home() {
 
   return (
     <>
-      <a href="#main" className="skip-link">
-        Skip to content
-      </a>
       <AnnouncementBar />
       <LandingHeader />
       <main

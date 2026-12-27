@@ -17,29 +17,6 @@
     border: 0;
   }
 
-  .skip-link {
-    position: fixed;
-    top: 0.75rem;
-    left: 1rem;
-    z-index: 50;
-    display: inline-flex;
-    align-items: center;
-    min-height: 2.5rem;
-    padding: 0 1rem;
-    border-radius: 9999px;
-    background-color: #e5e5e6;
-    color: #08090a;
-    font-size: 0.875rem;
-    font-weight: 510;
-    box-shadow: none;
-    transform: translateY(-200%);
-    transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  .skip-link:focus {
-    transform: translateY(0);
-  }
-
   /* Quiet page canvas — near-black ground, depth from layered surfaces and hairlines */
   .ambient-canvas {
     background-color: var(--canvas);
