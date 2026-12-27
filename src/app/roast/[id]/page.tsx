@@ -40,40 +40,40 @@ export const metadata: Metadata = {
 
 export default function RoastLandingPage() {
   return (
-    <main className="min-h-screen flex flex-col items-center justify-center p-6" style={{ backgroundColor: "#F5F5F7" }}>
+    <main className="min-h-screen flex flex-col items-center justify-center p-6" style={{ backgroundColor: "var(--canvas)" }}>
       <div
-        className="w-full max-w-md rounded-2xl overflow-hidden"
+        className="w-full max-w-md rounded-[12px] overflow-hidden"
         style={{
-          backgroundColor: "#FFFFFF",
-          boxShadow: "0 25px 60px rgba(0,0,0,0.12)",
+          backgroundColor: "var(--surface)",
+          border: "1px solid var(--border)",
         }}
       >
         {/* Logo header */}
         <div className="flex items-center justify-center pt-8 pb-4 gap-2">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="#1E3A5F">
+          <svg width="24" height="24" viewBox="0 0 32 32" fill="var(--accent)" aria-hidden="true">
             <rect x="4" y="4" width="24" height="24" rx="6" />
-            <text x="16" y="21" textAnchor="middle" fill="white" fontSize="16" fontWeight="bold">N</text>
+            <text x="16" y="21" textAnchor="middle" fill="#08090A" fontSize="16" fontWeight="bold">N</text>
           </svg>
-          <span className="text-lg font-semibold" style={{ color: "#1D1D1F" }}>NoiceResume</span>
+          <span className="font-body text-[17px] font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>NoiceResume</span>
         </div>
 
         {/* Roast card preview placeholder */}
         <div className="px-6 pb-4">
           <div
-            className="rounded-xl p-6 text-center"
-            style={{ backgroundColor: "#F5F5F7" }}
+            className="rounded-[8px] p-6 text-center"
+            style={{ backgroundColor: "var(--surface-2)", border: "1px solid var(--border)" }}
           >
             <div className="flex justify-center mb-4">
               <svg width="80" height="80" viewBox="0 0 80 80">
-                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(0,0,0,0.06)" strokeWidth="4" />
-                <circle cx="40" cy="40" r="34" fill="none" stroke="#1E3A5F" strokeWidth="4" strokeLinecap="round" strokeDasharray="213.6" strokeDashoffset="42.7" transform="rotate(-90 40 40)" />
-                <text x="40" y="45" textAnchor="middle" fill="#1D1D1F" fontSize="28" fontFamily="Inter, sans-serif" fontWeight="700">?</text>
+                <circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,0.1)" strokeWidth="4" />
+                <circle cx="40" cy="40" r="34" fill="none" stroke="var(--accent)" strokeWidth="4" strokeLinecap="round" strokeDasharray="213.6" strokeDashoffset="42.7" transform="rotate(-90 40 40)" />
+                <text x="40" y="45" textAnchor="middle" fill="var(--fg)" fontSize="28" fontFamily="Inter, sans-serif" fontWeight="700">?</text>
               </svg>
             </div>
-            <p className="text-lg font-semibold mb-2" style={{ color: "#1D1D1F" }}>
+            <h1 className="font-body text-[19px] font-[590] leading-[24px] mb-2" style={{ color: "var(--fg)" }}>
               Someone roasted their resume
-            </p>
-            <p className="text-sm leading-relaxed" style={{ color: "#4A4A52" }}>
+            </h1>
+            <p className="text-sm leading-relaxed" style={{ color: "var(--muted)" }}>
               See what AI thinks of your resume. Get a personalized score, a hilarious roast, and actionable tips to improve.
             </p>
           </div>
@@ -83,12 +83,11 @@ export default function RoastLandingPage() {
         <div className="px-6 pb-8">
           <Link
             href="/resume-builder"
-            className="block w-full text-center py-3.5 rounded-xl text-base font-semibold transition-opacity hover:opacity-90"
-            style={{ backgroundColor: "#1E3A5F", color: "white" }}
+            className="cta-primary block w-full text-center py-3 rounded-full text-[15px] font-[510]"
           >
             Build your free resume →
           </Link>
-          <p className="text-xs text-center mt-3" style={{ color: "#86868B" }}>
+          <p className="text-xs text-center mt-3" style={{ color: "var(--muted-subtle)" }}>
             No sign-up required · AI-powered · Free forever
           </p>
         </div>

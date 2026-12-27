@@ -35,13 +35,10 @@ function HeroSection({ template }: { template: TemplateMeta }) {
   return (
     <section className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="pointer-events-none absolute inset-0 -z-10" style={{
-        backgroundImage: `
-          radial-gradient(ellipse 70% 50% at 50% 0%, rgba(30,58,95,0.06) 0%, transparent 60%),
-          radial-gradient(ellipse 30% 40% at 80% 30%, rgba(30,58,95,0.03) 0%, transparent 50%)
-        `,
+        backgroundImage: `radial-gradient(ellipse 55% 45% at 50% 0%, rgba(113,112,255,0.10) 0%, transparent 70%)`,
       }} />
       <div className="relative z-10 mx-auto w-full max-w-2xl text-center">
-        <h1 className="text-[clamp(2.2rem,5vw,3.2rem)] mb-4 font-semibold tracking-[-1.8px]" style={{ color: "var(--fg)", fontFamily: "Inter, -apple-system, system-ui, sans-serif" }}>
+        <h1 className="mb-4 font-body text-[clamp(2rem,5vw,2.75rem)] font-[590] leading-[1.1] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           {template.headline}
         </h1>
         <p className="mx-auto mb-10 max-w-lg text-base leading-relaxed" style={{ color: "var(--body)" }}>
@@ -53,8 +50,7 @@ function HeroSection({ template }: { template: TemplateMeta }) {
               localStorage.removeItem("open-resume-state");
               router.push("/resume-builder");
             }}
-            className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-            style={{ backgroundColor: "var(--accent)" }}
+            className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
           >
             Build Your Resume
             <ArrowRightIcon />
@@ -100,7 +96,7 @@ function BenefitsSection({ template }: { template: TemplateMeta }) {
   return (
     <section className="px-6 py-20 md:py-28" style={{ backgroundColor: "var(--surface)" }}>
       <div className="mx-auto max-w-4xl">
-        <h2 className="mb-14 text-center text-2xl font-semibold tracking-[-0.6px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-14 text-center text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Why use this template?
         </h2>
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
@@ -124,7 +120,7 @@ function DescriptionSection({ template }: { template: TemplateMeta }) {
   return (
     <section className="px-6 py-20 md:py-28" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="mx-auto max-w-3xl">
-        <h2 className="mb-6 text-xl font-semibold tracking-[-0.4px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-6 text-xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           About this template
         </h2>
         <p className="text-base leading-relaxed" style={{ color: "var(--body)" }}>
@@ -141,10 +137,10 @@ function CTASection() {
   return (
     <section className="px-6 py-20 md:py-28" style={{ backgroundColor: "var(--surface)" }}>
       <div
-        className="mx-auto max-w-2xl rounded-lg border p-12 text-center"
+        className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--canvas-soft)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.6px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Ready to build your resume?
         </h2>
         <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
@@ -155,8 +151,7 @@ function CTASection() {
             localStorage.removeItem("open-resume-state");
             router.push("/resume-builder");
           }}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
           Get Started Free
           <ArrowRightIcon />
@@ -189,7 +184,7 @@ export function TemplatePageClient({ template }: { template: TemplateMeta | unde
     return (
       <main className="flex min-h-screen items-center justify-center px-6" style={{ backgroundColor: "var(--canvas)" }}>
         <div className="text-center">
-          <h1 className="mb-4 text-2xl font-semibold" style={{ color: "var(--fg)" }}>Template not found</h1>
+          <h1 className="mb-4 font-body text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>Template not found</h1>
           <a href="/" className="text-sm" style={{ color: "var(--accent)" }}>Return home</a>
         </div>
       </main>

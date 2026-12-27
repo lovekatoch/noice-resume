@@ -64,14 +64,11 @@ function HeroSection({ resource }: { resource: ResourceMeta }) {
   return (
     <section className="relative flex items-center justify-center overflow-hidden px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="pointer-events-none absolute inset-0" style={{
-        backgroundImage: `
-          radial-gradient(ellipse 70% 50% at 50% 0%, rgba(30,58,95,0.06) 0%, transparent 60%),
-          radial-gradient(ellipse 30% 40% at 80% 30%, rgba(30,58,95,0.03) 0%, transparent 50%)
-        `,
+        backgroundImage: `radial-gradient(ellipse 55% 45% at 50% 0%, rgba(113,112,255,0.10) 0%, transparent 70%)`,
       }} />
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
         <p className="mb-4 text-xs font-medium uppercase tracking-[0.4px]" style={{ color: "var(--accent)" }}>Guide</p>
-        <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-semibold tracking-[-1.5px]" style={{ color: "var(--fg)" }}>
+        <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
           {resource.headline}
         </h1>
         <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed" style={{ color: "var(--body)" }}>
@@ -82,8 +79,7 @@ function HeroSection({ resource }: { resource: ResourceMeta }) {
             localStorage.removeItem("open-resume-state");
             router.push("/resume-builder");
           }}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
           Build Your Resume Free
           <ArrowRightIcon />
@@ -102,12 +98,12 @@ function ContentSection({ resource }: { resource: ResourceMeta }) {
             <div key={i} id={`step-${i + 1}`}>
               <div className="mb-4 flex items-start gap-4">
                 <div
-                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-semibold text-white"
-                  style={{ backgroundColor: "var(--accent)" }}
+                  className="flex h-8 w-8 flex-shrink-0 items-center justify-center rounded-full text-sm font-[590]"
+                  style={{ backgroundColor: "var(--accent-tint)", border: "1px solid rgba(113,112,255,0.3)", color: "var(--accent)" }}
                 >
                   {i + 1}
                 </div>
-                <h2 className="pt-1 text-xl font-semibold tracking-[-0.4px]" style={{ color: "var(--fg)" }}>
+                <h2 className="pt-1 text-xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
                   {section.heading}
                 </h2>
               </div>
@@ -134,7 +130,7 @@ function RelatedTemplatesSection() {
   return (
     <section className="px-6 py-16" style={{ backgroundColor: "var(--surface)" }}>
       <div className="mx-auto max-w-3xl">
-        <h2 className="mb-8 text-center text-xl font-semibold tracking-[-0.4px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-8 text-center text-xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Related Templates
         </h2>
         <div className="flex flex-wrap justify-center gap-3">
@@ -142,7 +138,7 @@ function RelatedTemplatesSection() {
             <button
               key={r.slug}
               onClick={() => router.push(`/templates/${r.slug}`)}
-              className="rounded-lg border px-4 py-2 text-sm font-medium transition-all hover:opacity-80"
+              className="rounded-full border px-4 py-2 text-sm font-medium transition-all hover:opacity-80"
               style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--body)" }}
             >
               {r.label}
@@ -160,10 +156,10 @@ function CTASection() {
   return (
     <section className="px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div
-        className="mx-auto max-w-2xl rounded-lg border p-12 text-center"
+        className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.6px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Put this guide into action
         </h2>
         <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
@@ -174,8 +170,7 @@ function CTASection() {
             localStorage.removeItem("open-resume-state");
             router.push("/resume-builder");
           }}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
           Build Your Resume Now
           <ArrowRightIcon />

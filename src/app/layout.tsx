@@ -1,5 +1,5 @@
 import "globals.css";
-import { Inter, EB_Garamond } from "next/font/google";
+import { Inter } from "next/font/google";
 import { TopNavBar } from "components/TopNavBar";
 import { PageViewTracker } from "components/PageViewTracker";
 import { CheckoutAnalyticsTracker } from "components/CheckoutAnalyticsTracker";
@@ -12,12 +12,6 @@ const inter = Inter({
   subsets: ["latin"],
   display: "swap",
   variable: "--font-inter",
-});
-
-const ebGaramond = EB_Garamond({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-garamond",
 });
 
 export const metadata = {
@@ -79,7 +73,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }) {
   return (
-    <html lang="en" className={`${inter.variable} ${ebGaramond.variable}`}>
+    <html lang="en" className={`${inter.variable}`} style={{ colorScheme: "dark" }}>
       <body>
         <JsonLd data={organizationSchema()} />
         <JsonLd data={websiteSchema()} />

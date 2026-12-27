@@ -38,8 +38,7 @@ export default function Error({
         </p>
         <button
           onClick={reset}
-          className="mt-6 inline-flex items-center gap-1.5 rounded-md px-4 py-2 text-sm font-medium text-white transition-colors hover:opacity-90"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary mt-6 inline-flex items-center gap-1.5 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
         >
           <svg
             xmlns="http://www.w3.org/2000/svg"

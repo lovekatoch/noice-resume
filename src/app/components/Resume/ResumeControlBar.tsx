@@ -64,7 +64,7 @@ const ResumeControlBar = ({
       <div className="flex items-center gap-1.5 px-1">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-black/[0.04]"
+          className="flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
           aria-label="Zoom out"
         >
           <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
@@ -76,7 +76,7 @@ const ResumeControlBar = ({
           value={zoomLevel}
           onChange={handleZoomSliderChange}
           className="h-1 w-16 cursor-pointer appearance-none rounded-full sm:w-24"
-          style={{ backgroundColor: "rgba(15,23,42,0.12)", accentColor: "var(--accent)" }}
+          style={{ backgroundColor: "rgba(255,255,255,0.12)", accentColor: "var(--accent)" }}
           aria-label="Zoom level"
         />
         <MagnifyingGlassPlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />

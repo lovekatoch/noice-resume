@@ -18,17 +18,9 @@ import { fetchDownloadStats } from "lib/analytics";
 
 // ─── ICONS ─────────────────────────────────────────────────────────
 
-function Plus() {
-  return (
-    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <line x1="12" y1="5" x2="12" y2="19" /><line x1="5" y1="12" x2="19" y2="12" />
-    </svg>
-  );
-}
-
 function ArrowRight() {
   return (
-    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <line x1="5" y1="12" x2="19" y2="12" /><polyline points="12 5 19 12 12 19" />
     </svg>
   );
@@ -36,7 +28,7 @@ function ArrowRight() {
 
 function ChevronDown() {
   return (
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <polyline points="6 9 12 15 18 9" />
     </svg>
   );
@@ -57,15 +49,15 @@ function LockIcon() {
 const FAQ = [
   {
     q: "Is NoiceResume truly free?",
-    a: "Yes. Every template, PDF import and PDF download are free — no trials, no upgrades, no paywall. Compare us with other premium builders in our <a href='/resources/best-free-resume-builder' style='color: var(--accent); text-decoration: underline;'>detailed guide</a>.",
+    a: "Yes. Every template, PDF import and PDF download are free — no trials, no upgrades, no paywall. Compare us with other premium builders in our <a href='/resources/best-free-resume-builder' style='color: var(--link); text-decoration: underline;'>detailed guide</a>.",
   },
   {
     q: "Do I need to create an account?",
-    a: "No. There is no sign-up and your resume is saved in this browser, not on our servers. Your progress stays on your device and only the optional AI suggestion feature sends selected text over the network. Read our <a href='/privacy' style='color: var(--accent); text-decoration: underline;'>privacy policy</a>.",
+    a: "No. There is no sign-up and your resume is saved in this browser, not on our servers. Your progress stays on your device and only the optional AI suggestion feature sends selected text over the network. Read our <a href='/privacy' style='color: var(--link); text-decoration: underline;'>privacy policy</a>.",
   },
   {
     q: "Where is my resume saved?",
-    a: "In this browser. The editor writes your changes to local storage so they survive a refresh. Clearing site data removes them. See our <a href='/privacy' style='color: var(--accent); text-decoration: underline;'>privacy policy</a> for details.",
+    a: "In this browser. The editor writes your changes to local storage so they survive a refresh. Clearing site data removes them. See our <a href='/privacy' style='color: var(--link); text-decoration: underline;'>privacy policy</a> for details.",
   },
   {
     q: "Does importing a PDF upload my file?",
@@ -73,11 +65,11 @@ const FAQ = [
   },
   {
     q: "Will my resume pass ATS screening?",
-    a: "Yes. Every layout uses single-column structure, clean typography, and standard section headers — designed to be parsed cleanly by applicant tracking systems. For deeper guidance, read our guides on <a href='/resources/ats-friendly-resume' style='color: var(--accent); text-decoration: underline;'>ATS-friendly resumes</a> and <a href='/resources/beat-ai-screening' style='color: var(--accent); text-decoration: underline;'>AI screening</a>.",
+    a: "Yes. Every layout uses single-column structure, clean typography, and standard section headers — designed to be parsed cleanly by applicant tracking systems. For deeper guidance, read our guides on <a href='/resources/ats-friendly-resume' style='color: var(--link); text-decoration: underline;'>ATS-friendly resumes</a> and <a href='/resources/beat-ai-screening' style='color: var(--link); text-decoration: underline;'>AI screening</a>.",
   },
   {
     q: "Can I import my current resume?",
-    a: "Yes. Upload an existing PDF and the parser fills the editor so you can fix anything it missed. It works best on single-column resumes in English. Our <a href='/resources/professional-resume-format' style='color: var(--accent); text-decoration: underline;'>format guide</a> can help you decide what to keep.",
+    a: "Yes. Upload an existing PDF and the parser fills the editor so you can fix anything it missed. It works best on single-column resumes in English. Our <a href='/resources/professional-resume-format' style='color: var(--link); text-decoration: underline;'>format guide</a> can help you decide what to keep.",
   },
   {
     q: "Which templates can I switch between?",
@@ -85,83 +77,135 @@ const FAQ = [
   },
   {
     q: "How is this different from a template?",
-    a: "Templates make you chase alignment, fix font sizes, and wrestle with formatting. NoiceResume handles all of that — change your theme in one click, let the optional AI sharpen your bullet points, and focus on what matters: your story. See how we compare in our <a href='/resources/best-free-resume-builder' style='color: var(--accent); text-decoration: underline;'>comparison guide</a>.",
+    a: "Templates make you chase alignment, fix font sizes, and wrestle with formatting. NoiceResume handles all of that — change your theme in one click, let the optional AI sharpen your bullet points, and focus on what matters: your story. See how we compare in our <a href='/resources/best-free-resume-builder' style='color: var(--link); text-decoration: underline;'>comparison guide</a>.",
   },
 ];
 
-// ─── SECTION COMPONENTS ────────────────────────────────────────────
+// ─── LAYOUT PRIMITIVES ─────────────────────────────────────────────
+
+const containerClass = "mx-auto w-full max-w-[1250px] px-6";
+
+const sectionPadding = "px-6 py-16 md:py-24";
+
+const h2Class =
+  "font-body text-[20px] font-[590] leading-[28px] tracking-[-0.1px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]";
+
+const bodyClass = "text-[15px] leading-[24px] text-[var(--muted)]";
+
+const quietLinkClass =
+  "inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]";
 
 function SectionHeader({
-  eyebrow,
   title,
   description,
 }: {
-  eyebrow: string;
   title: string;
   description?: string;
 }) {
   return (
-    <div className="mb-10 text-center md:mb-12">
-      <p
-        className="mb-3 text-[13px] font-medium"
-        style={{ color: "var(--muted)" }}
-      >
-        {eyebrow}
-      </p>
-      <h2
-        className="text-balance font-display text-[clamp(1.875rem,4vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
-        style={{ color: "var(--fg)" }}
-      >
-        {title}
-      </h2>
+    <div className="max-w-[760px]">
+      <h2 className={h2Class}>{title}</h2>
       {description && (
-        <p
-          className="text-pretty mx-auto mt-3 max-w-xl text-base leading-relaxed"
-          style={{ color: "var(--body)" }}
-        >
-          {description}
-        </p>
+        <p className={`mt-3 max-w-[52ch] ${bodyClass}`}>{description}</p>
       )}
     </div>
   );
 }
 
-const primaryCtaClass =
-  "cta-primary inline-flex min-h-[3rem] w-full sm:w-auto items-center justify-center gap-2 whitespace-nowrap rounded-[10px] px-7 py-3 text-[15px] md:text-base font-medium text-white";
+// ─── CHROME ────────────────────────────────────────────────────────
+
+function AnnouncementBar() {
+  return (
+    <div
+      className="w-full text-[#282A30]"
+      style={{ backgroundColor: "#FFFFFF" }}
+    >
+      <div
+        className={`${containerClass} flex min-h-11 items-center justify-between gap-4 py-2.5 text-[13px] leading-[20px]`}
+      >
+        <p className="flex min-w-0 items-center gap-3">
+          <span className="whitespace-nowrap font-[510]">
+            Free, no sign-up
+          </span>
+          <span
+            className="hidden truncate md:inline"
+            style={{ color: "#6F6E77" }}
+          >
+            Your resume stays in your browser — optional AI is the only network call.
+          </span>
+        </p>
+        <Link
+          href="/resume-builder"
+          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-[510] transition-opacity hover:opacity-70"
+          style={{ color: "#282A30" }}
+        >
+          Open builder
+          <ArrowRight />
+        </Link>
+      </div>
+    </div>
+  );
+}
 
 function LandingHeader() {
   return (
-    <header className="sticky top-0 z-40 px-4 pt-3 md:px-8">
-      <div className="glass-nav mx-auto flex h-12 w-full max-w-[1120px] items-center justify-between gap-2 px-3 md:px-5">
-        <Link
-          href="/"
-          className="flex shrink-0 items-center rounded-[8px]"
-          aria-label="NoiceResume home"
-        >
-          <BrandLogo className="text-[1.125rem]" />
-        </Link>
+    <header
+      className="sticky top-0 z-40 h-16 w-full border-b md:h-[72px]"
+      style={{
+        backgroundColor: "rgba(11,11,11,0.8)",
+        borderColor: "rgba(255,255,255,0.08)",
+        WebkitBackdropFilter: "blur(20px)",
+        backdropFilter: "blur(20px)",
+      }}
+    >
+      <div className={`${containerClass} flex h-full items-center justify-between gap-4`}>
+        <div className="flex min-w-0 items-center gap-6">
+          <Link
+            href="/"
+            className="flex shrink-0 items-center rounded-md"
+            aria-label="NoiceResume home"
+          >
+            <BrandLogo className="text-[17px]" />
+          </Link>
 
-        <nav
-          aria-label="Page sections"
-          className="hidden items-center gap-6 text-sm md:flex"
-          style={{ color: "var(--muted)" }}
-        >
-          <a href="#templates" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
-            Templates
-          </a>
-          <a href="#how" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
-            How it works
-          </a>
-          <a href="#faq" className="rounded-[8px] py-1 transition-colors hover:text-[var(--fg)]">
-            Questions
-          </a>
-        </nav>
+          <nav
+            aria-label="Page sections"
+            className="hidden items-center gap-1 lg:flex"
+          >
+            <a
+              href="#templates"
+              className="inline-flex h-8 items-center rounded-full px-3 text-[13px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              Templates
+            </a>
+            <a
+              href="#how"
+              className="inline-flex h-8 items-center rounded-full px-3 text-[13px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              How it works
+            </a>
+            <a
+              href="#ai"
+              className="inline-flex h-8 items-center rounded-full px-3 text-[13px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              Optional AI
+            </a>
+            <a
+              href="#faq"
+              className="inline-flex h-8 items-center rounded-full px-3 text-[13px] font-normal text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              Questions
+            </a>
+          </nav>
+        </div>
 
         <div className="flex shrink-0 items-center gap-2">
-          <ImportButton compact />
+          <div className="hidden sm:block">
+            <ImportButton compact />
+          </div>
           <Link
             href="/resume-builder"
-            className="cta-primary inline-flex min-h-9 items-center whitespace-nowrap rounded-[10px] px-3.5 text-xs font-medium text-white md:px-4 md:text-sm"
+            className="cta-primary inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-[510]"
           >
             Open builder
           </Link>
@@ -170,6 +214,8 @@ function LandingHeader() {
     </header>
   );
 }
+
+// ─── HERO ──────────────────────────────────────────────────────────
 
 function Hero({ monthCount }: { monthCount: number }) {
   const router = useRouter();
@@ -196,81 +242,124 @@ function Hero({ monthCount }: { monthCount: number }) {
   };
 
   return (
-    <section className="relative overflow-hidden px-6 pb-12 pt-16 md:pb-16 md:pt-24">
-      <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        <Link
-          href="/"
-          aria-label="NoiceResume home"
-          className="mx-auto mb-6 flex w-fit items-center rounded-[8px] md:mb-8"
-        >
-          <BrandLogo className="text-[1.5rem] md:text-[1.75rem]" />
-        </Link>
+    <section className="relative overflow-hidden px-6 pb-12 pt-14 md:pb-16 md:pt-24">
+      <div className={containerClass}>
+        <div className="max-w-[900px]">
+          <h1 className="font-body text-[24px] font-[590] leading-[31.92px] tracking-[-0.288px] text-[var(--fg)] [text-wrap:balance] md:text-[44px] md:leading-[44px] md:tracking-[-0.44px]">
+            Present yourself at the level you belong
+          </h1>
 
-        {/* Headline — the single dominant element on the page */}
-        <h1
-          className="text-balance mb-6 font-display text-[clamp(2.5rem,6vw,3.75rem)] font-normal leading-[1.06] tracking-[-0.02em]"
-          style={{ color: "var(--fg)" }}
-        >
-          Present yourself at the level you belong
-        </h1>
-
-        {/* Supporting line — concrete promise, clearly subordinate to the headline */}
-        <p
-          className="text-pretty mx-auto mb-10 max-w-xl text-base leading-relaxed md:text-lg"
-          style={{ color: "var(--body)" }}
-        >
-          Start from a blank page or bring your old PDF. Edit on the left, watch the
-          page redraw on the right, then download — free, no sign-up.
-        </p>
-
-        {/* One primary action, one secondary action */}
-        <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-          <button onClick={handleStartFresh} className={primaryCtaClass}>
-            <Plus />
-            Begin your resume
-          </button>
-          <ImportButton className="w-full sm:w-auto" />
-        </div>
-
-        {/* Tertiary: quiet social proof */}
-        {monthCount > 0 && (
-          <p className="mt-6 text-sm tabular-nums" style={{ color: "var(--muted)" }}>
-            Joined by{" "}
-            <span className="font-medium" style={{ color: "var(--fg)" }}>
-              {monthCount.toLocaleString()}+
-            </span>{" "}
-            people building their resumes this month
+          <p className="mt-5 max-w-[560px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]">
+            Start from a blank page or bring your old PDF. Edit on the left, watch the
+            page redraw on the right, then download — free, no sign-up.
           </p>
-        )}
 
-        {/* Returning users: tertiary action below the fold of the CTA group */}
-        {savedName && (
-          <button
-            onClick={handleContinue}
-            className="glass-panel glass-interactive mt-6 inline-flex items-center gap-2 rounded-[10px] px-6 py-2.5 text-sm font-medium"
-            style={{ color: "var(--accent)" }}
-          >
-            Continue &ldquo;{savedName}&rdquo;
-            <ArrowRight />
-          </button>
-        )}
+          <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
+            <button
+              onClick={handleStartFresh}
+              className="cta-primary inline-flex h-10 items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-[510]"
+            >
+              Begin your resume
+            </button>
+            <ImportButton className="w-full sm:w-auto" />
+            <Link
+              href="/resume-builder"
+              className="hidden h-10 items-center gap-1.5 px-2 text-[15px] text-[var(--muted)] transition-colors hover:text-[var(--fg)] sm:inline-flex"
+            >
+              Open the builder
+              <ArrowRight />
+            </Link>
+          </div>
+
+          {monthCount > 0 && (
+            <p className="mt-6 text-[13px] leading-[20px] text-[var(--muted)]">
+              Joined by{" "}
+              <span className="font-[510] tabular-nums text-[var(--fg)]">
+                {monthCount.toLocaleString()}+
+              </span>{" "}
+              people building their resumes this month
+            </p>
+          )}
+
+          {savedName && (
+            <button
+              onClick={handleContinue}
+              className="mt-5 inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              Continue &ldquo;{savedName}&rdquo;
+              <ArrowRight />
+            </button>
+          )}
+        </div>
       </div>
     </section>
   );
 }
+
+// ─── TRUST STRIP ───────────────────────────────────────────────────
+
+function TrustStrip({ monthCount }: { monthCount: number }) {
+  const facts = [
+    {
+      value: monthCount > 0 ? `${monthCount.toLocaleString()}+` : "9",
+      label: monthCount > 0 ? "resumes built this month" : "layout templates",
+    },
+    { value: "9", label: "layout templates" },
+    { value: "0", label: "accounts required" },
+    { value: "100%", label: "local storage and parsing" },
+  ].slice(0, 4);
+
+  // Avoid duplicating the template count when stats are unavailable.
+  if (monthCount <= 0) {
+    facts[0] = { value: "9", label: "layout templates" };
+  }
+
+  return (
+    <section className="px-6 pb-6 pt-2 md:pb-12">
+      <div className={containerClass}>
+        <p className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--muted-subtle)]">
+          Private by default · No account · Free PDF export
+        </p>
+        <div
+          className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border md:grid-cols-4"
+          style={{ backgroundColor: "var(--border)", borderColor: "var(--border)" }}
+        >
+          {facts.map((fact) => (
+            <div
+              key={fact.label}
+              className="px-5 py-5 md:px-6 md:py-6"
+              style={{ backgroundColor: "var(--canvas)" }}
+            >
+              <p className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] tabular-nums text-[var(--fg)]">
+                {fact.value}
+              </p>
+              <p className="mt-1 text-[13px] leading-[20px] text-[var(--muted)]">
+                {fact.label}
+              </p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+// ─── TEMPLATES ─────────────────────────────────────────────────────
 
 function TemplatePreviews() {
   return (
     <section
       id="templates"
-      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
+      className={`${sectionPadding} relative scroll-mt-20 overflow-hidden`}
     >
-      <div className="relative mx-auto max-w-5xl">
+      <div className={containerClass}>
         <TemplateCarousel />
       </div>
     </section>
   );
 }
+
+// ─── HOW IT WORKS ──────────────────────────────────────────────────
 
 function HowItWorks() {
   const steps = [
@@ -289,92 +378,67 @@ function HowItWorks() {
   ];
 
   return (
-    <section id="how" className="scroll-mt-24 px-6 py-12 md:py-16">
-      <div className="mx-auto max-w-5xl">
+    <section id="how" className={`${sectionPadding} scroll-mt-20`}>
+      <div className={containerClass}>
         <SectionHeader
-          eyebrow="How it works"
           title="From blank page or old PDF to a file you can send"
           description="Three steps. No account, no setup, no formatting detour."
         />
 
-        <ol className="grid gap-x-8 gap-y-10 md:grid-cols-3">
+        <ol
+          className="mb-8 mt-10 grid gap-px overflow-hidden rounded-[8px] border md:mt-12 md:grid-cols-3"
+          style={{ backgroundColor: "var(--border)", borderColor: "var(--border)" }}
+        >
           {steps.map((step, index) => (
             <li
               key={step.title}
-              className="border-t pt-5"
-              style={{ borderColor: "var(--border-strong)" }}
+              className="flex flex-col px-6 py-7 md:px-8 md:py-8"
+              style={{ backgroundColor: "var(--canvas)" }}
             >
-              <span
-                className="block text-sm font-medium tabular-nums"
-                style={{ color: "var(--muted)" }}
-              >
-                {index + 1}
+              <span className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--muted-subtle)]">
+                {String(index + 1).padStart(2, "0")}
               </span>
-              <h3
-                className="mt-2 font-display text-xl font-normal leading-snug [text-wrap:balance]"
-                style={{ color: "var(--fg)" }}
-              >
+              <h3 className="mt-4 font-body text-[19px] font-[590] leading-[24px] text-[var(--fg)] [text-wrap:balance]">
                 {step.title}
               </h3>
-              <p
-                className="mt-2 text-[15px] leading-relaxed"
-                style={{ color: "var(--body)" }}
-              >
+              <p className="mt-2 text-[15px] leading-[24px] text-[var(--muted)]">
                 {step.desc}
               </p>
             </li>
           ))}
         </ol>
 
-        <div className="mt-8 text-center">
-          <Link
-            href="/resume-builder"
-            className="text-sm font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--fg)]"
-            style={{ color: "var(--fg)" }}
-          >
-            Open the builder
-          </Link>
-        </div>
+        <Link href="/resume-builder" className={quietLinkClass}>
+          Open the builder
+          <ArrowRight />
+        </Link>
       </div>
     </section>
   );
 }
 
+// ─── IMPORT ────────────────────────────────────────────────────────
+
 function ImportSection() {
   return (
-    <section
-      id="import"
-      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
-    >
-      <div className="mx-auto max-w-5xl">
-        <div className="glass-panel grid gap-8 rounded-[20px] px-6 py-10 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:px-12 md:py-12">
+    <section id="import" className={`${sectionPadding} relative scroll-mt-20`}>
+      <div className={containerClass}>
+        <div
+          className="grid gap-8 rounded-[8px] border px-6 py-8 md:grid-cols-[1fr_auto] md:items-center md:gap-12 md:px-10 md:py-10"
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+        >
           <div>
-            <p
-              className="mb-3 text-[13px] font-medium"
-              style={{ color: "var(--muted)" }}
-            >
-              Import
-            </p>
-            <h2
-              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
-              style={{ color: "var(--fg)" }}
-            >
-              Already have a resume? Bring it in
-            </h2>
-            <p
-              className="text-pretty mt-4 max-w-[52ch] text-base leading-relaxed"
-              style={{ color: "var(--body)" }}
-            >
+            <h2 className={h2Class}>Already have a resume? Bring it in</h2>
+            <p className={`mt-3 max-w-[52ch] ${bodyClass}`}>
               Import a PDF and the parser reads the text, finds the sections and fills
               the editor so you can fix anything it missed. It works best on
               single-column resumes in English.
             </p>
-            <p className="mt-3 text-sm" style={{ color: "var(--muted)" }}>
+            <p className="mt-3 text-[13px] leading-[20px] text-[var(--muted-subtle)]">
               Or{" "}
               <Link
                 href="/resume-import"
-                className="underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--fg)]"
-                style={{ color: "var(--accent)" }}
+                className="text-[var(--link)] underline decoration-white/20 underline-offset-4 transition-colors hover:decoration-white/60"
               >
                 open the import page
               </Link>{" "}
@@ -390,82 +454,58 @@ function ImportSection() {
   );
 }
 
+// ─── OPTIONAL AI ───────────────────────────────────────────────────
+
 function AISection() {
   return (
-    <section id="ai" className="scroll-mt-24 px-6 py-12 md:py-16">
-      <div className="mx-auto grid max-w-5xl gap-8 lg:grid-cols-2 lg:items-center lg:gap-12">
+    <section id="ai" className={`${sectionPadding} scroll-mt-20`}>
+      <div className={`${containerClass} grid gap-10 lg:grid-cols-2 lg:items-center lg:gap-16`}>
         <div>
-          <p
-            className="mb-3 text-[13px] font-medium"
-            style={{ color: "var(--muted)" }}
-          >
-            Optional AI
-          </p>
-          <h2
-            className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
-            style={{ color: "var(--fg)" }}
-          >
-            Optional AI suggestions, if you want them
-          </h2>
-          <p
-            className="text-pretty mt-4 max-w-[52ch] text-base leading-relaxed"
-            style={{ color: "var(--body)" }}
-          >
+          <h2 className={h2Class}>Optional AI suggestions, if you want them</h2>
+          <p className={`mt-3 max-w-[52ch] ${bodyClass}`}>
             Ask for a stronger summary or rewritten bullet points from any description
             field. A suggestion opens in a panel where you can accept it, ask for
             another version or cancel without changing your text.
           </p>
-          <p
-            className="mt-4 max-w-[52ch] text-sm leading-relaxed"
-            style={{ color: "var(--muted)" }}
-          >
+          <p className="mt-4 max-w-[52ch] text-[13px] leading-[20px] text-[var(--muted)]">
             Nothing is rewritten unless you press Accept. This is the only feature that
             sends your text over the network.
           </p>
         </div>
 
-        <div className="glass-panel rounded-[16px] p-6">
-          <p
-            className="text-[13px] font-medium"
-            style={{ color: "var(--muted)" }}
-          >
-            Example
-          </p>
-          <div
-            className="mt-4 rounded-[10px] p-4"
-            style={{
-              backgroundColor: "var(--bg)",
-              border: "1px solid var(--border)",
-            }}
-          >
-            <p className="text-xs font-medium" style={{ color: "var(--muted)" }}>
-              Before
+        <div
+          className="rounded-[8px] border p-2"
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+        >
+          <div className="p-4 md:p-5">
+            <p className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--muted-subtle)]">
+              Example
             </p>
-            <p
-              className="mt-1.5 text-sm leading-relaxed"
-              style={{ color: "var(--body)" }}
+
+            <div
+              className="mt-4 rounded-[6px] border p-4"
+              style={{ backgroundColor: "var(--canvas)", borderColor: "var(--border)" }}
             >
-              Responsible for managing the product roadmap and working with engineering.
-            </p>
-          </div>
-          <div
-            className="mt-3 rounded-[10px] p-4"
-            style={{
-              backgroundColor: "var(--surface)",
-              border: "1px solid var(--border-strong)",
-              boxShadow: "0 1px 2px rgba(15,23,42,0.04)",
-            }}
-          >
-            <p className="text-xs font-medium" style={{ color: "var(--accent)" }}>
-              Suggestion
-            </p>
-            <p
-              className="mt-1.5 text-sm leading-relaxed"
-              style={{ color: "var(--fg)" }}
+              <p className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--muted-subtle)]">
+                Before
+              </p>
+              <p className="mt-2 text-[14px] leading-[22px] text-[var(--muted)]">
+                Responsible for managing the product roadmap and working with engineering.
+              </p>
+            </div>
+
+            <div
+              className="mt-3 rounded-[6px] border p-4"
+              style={{ backgroundColor: "var(--surface-2)", borderColor: "var(--border-strong)" }}
             >
-              Owned a 12-feature roadmap across three teams and launched the analytics
-              dashboard six weeks early.
-            </p>
+              <p className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--accent)]">
+                Suggestion
+              </p>
+              <p className="mt-2 text-[14px] leading-[22px] text-[var(--fg)]">
+                Owned a 12-feature roadmap across three teams and launched the analytics
+                dashboard six weeks early.
+              </p>
+            </div>
           </div>
         </div>
       </div>
@@ -473,39 +513,25 @@ function AISection() {
   );
 }
 
+// ─── PRIVACY + FAQ ─────────────────────────────────────────────────
+
 function PrivacyAndFaq() {
   const [openIndex, setOpenIndex] = useState<number | null>(null);
 
   return (
-    <section
-      id="faq"
-      className="relative scroll-mt-24 overflow-hidden px-6 py-12 md:py-16"
-    >
-      <div className="mx-auto max-w-5xl">
+    <section id="faq" className={`${sectionPadding} relative scroll-mt-20`}>
+      <div className={containerClass}>
         <div
           id="privacy"
-          className="glass-panel mb-14 grid scroll-mt-24 gap-5 rounded-[20px] px-6 py-8 md:grid-cols-[auto_1fr] md:gap-6 md:px-10 md:py-10"
+          className={`mb-16 grid scroll-mt-20 gap-5 rounded-[8px] border px-6 py-7 md:grid-cols-[auto_1fr] md:gap-6 md:px-8 md:py-8`}
+          style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
         >
           <div style={{ color: "var(--accent)" }} aria-hidden="true">
             <LockIcon />
           </div>
           <div>
-            <p
-              className="mb-2 text-[13px] font-medium"
-              style={{ color: "var(--muted)" }}
-            >
-              Privacy
-            </p>
-            <h2
-              className="text-balance font-display text-[clamp(1.75rem,3.5vw,2.5rem)] font-normal leading-[1.15] tracking-[-0.01em]"
-              style={{ color: "var(--fg)" }}
-            >
-              Your resume stays on your machine
-            </h2>
-            <div
-              className="mt-4 grid gap-3 text-[15px] leading-relaxed md:grid-cols-2 md:gap-6"
-              style={{ color: "var(--body)" }}
-            >
+            <h2 className={h2Class}>Your resume stays on your machine</h2>
+            <div className="mt-4 grid gap-3 text-[15px] leading-[24px] text-[var(--muted)] md:grid-cols-2 md:gap-8">
               <p>
                 Editing happens in your browser and your progress is saved to local
                 storage, so a refresh does not wipe the page.
@@ -519,20 +545,25 @@ function PrivacyAndFaq() {
           </div>
         </div>
 
-        <div className="mx-auto max-w-2xl">
+        <div className="max-w-[860px]">
           <SectionHeader
-            eyebrow="FAQ"
             title="Frequently asked"
             description="Everything you need to know"
           />
 
-          <div className="space-y-3">
+          <div
+            className="mt-8 overflow-hidden rounded-[8px] border md:mt-10"
+            style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
+          >
             {FAQ.map((item, idx) => {
               const isOpen = openIndex === idx;
+              const isLast = idx === FAQ.length - 1;
               return (
                 <div
                   key={idx}
-                  className="glass-panel overflow-hidden rounded-[16px]"
+                  style={{
+                    borderBottom: isLast ? "none" : "1px solid var(--border)",
+                  }}
                 >
                   <button
                     type="button"
@@ -540,8 +571,7 @@ function PrivacyAndFaq() {
                     aria-expanded={isOpen}
                     aria-controls={`faq-panel-${idx}`}
                     id={`faq-button-${idx}`}
-                    className="flex w-full items-center justify-between gap-4 rounded-[16px] px-5 py-4 text-left text-[15px] font-medium transition-colors hover:bg-black/[0.02]"
-                    style={{ color: "var(--fg)" }}
+                    className="flex w-full items-center justify-between gap-4 px-5 py-4 text-left text-[15px] font-[510] leading-[24px] text-[var(--fg)] transition-colors hover:bg-white/[0.03] md:px-6 md:py-5"
                   >
                     <span>{item.q}</span>
                     <span
@@ -556,8 +586,7 @@ function PrivacyAndFaq() {
                       id={`faq-panel-${idx}`}
                       role="region"
                       aria-labelledby={`faq-button-${idx}`}
-                      className="px-6 pb-5 text-[15px] leading-relaxed"
-                      style={{ color: "var(--body)" }}
+                      className="px-5 pb-5 text-[15px] leading-[24px] text-[var(--muted)] md:px-6 md:pb-6"
                     >
                       <span dangerouslySetInnerHTML={{ __html: item.a }} />
                     </div>
@@ -572,77 +601,134 @@ function PrivacyAndFaq() {
   );
 }
 
+// ─── FINAL CTA ─────────────────────────────────────────────────────
+
 function FinalCTA() {
   const router = useRouter();
 
   return (
-    <section className="relative overflow-hidden px-6 pb-10 pt-12 text-center md:pt-16">
-      <div className="mx-auto max-w-3xl">
-        <div className="glass-panel rounded-[20px] px-6 py-12 md:px-14 md:py-16">
-          <SectionHeader
-            eyebrow="Start now"
-            title="Your next chapter starts here"
-            description="No account, no compromises — just your story, told precisely"
-          />
+    <section className="relative overflow-hidden px-6 pb-6 pt-16 text-center md:pb-10 md:pt-24">
+      <div className="mx-auto max-w-[760px]">
+        <h2 className="font-body text-[32px] font-[510] leading-[36px] tracking-[-0.704px] text-[var(--fg)] [text-wrap:balance] md:text-[72px] md:leading-[72px] md:tracking-[-1.44px]">
+          Your story,
+          <br />
+          ready to send.
+        </h2>
+        <p className="mx-auto mt-5 max-w-[460px] text-[15px] leading-[24px] text-[var(--muted)] md:text-[17px] md:leading-[27px]">
+          Free, private, and built in your browser — no account needed.
+        </p>
 
-          <div className="flex flex-col items-center justify-center gap-3 sm:flex-row">
-            <button
-              onClick={() => {
-                localStorage.removeItem("open-resume-state");
-                router.push("/resume-builder");
-              }}
-              className={primaryCtaClass}
-            >
-              <Plus />
-              Begin your resume
-            </button>
-            <ImportButton className="w-full sm:w-auto" />
-          </div>
+        <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
+          <button
+            onClick={() => {
+              localStorage.removeItem("open-resume-state");
+              router.push("/resume-builder");
+            }}
+            className="cta-primary inline-flex h-10 w-full items-center justify-center whitespace-nowrap rounded-full px-4 text-[15px] font-[510] sm:w-auto"
+          >
+            Begin your resume
+          </button>
+          <ImportButton className="w-full sm:w-auto" />
         </div>
       </div>
-
-      {/* Footer — quiet, low-contrast by hierarchy but still legible */}
-      <footer
-        className="mx-auto mt-12 max-w-5xl border-t pt-8"
-        style={{ borderColor: "var(--border)" }}
-      >
-        <div className="flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-sm">
-          <Link
-            href="/privacy"
-            className="underline-offset-4 hover:underline"
-            style={{ color: "var(--body)" }}
-          >
-            Privacy
-          </Link>
-          <Link
-            href="/terms"
-            className="underline-offset-4 hover:underline"
-            style={{ color: "var(--body)" }}
-          >
-            Terms
-          </Link>
-          <a
-            href="/credits.txt"
-            className="underline-offset-4 hover:underline"
-            style={{ color: "var(--body)" }}
-          >
-            Template credits
-          </a>
-        </div>
-        <p className="mt-4 text-sm" style={{ color: "var(--muted)" }}>
-          Free and open source. Built by{" "}
-          <a
-            href="https://www.linkedin.com/in/lovekatoch"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="font-medium underline decoration-[var(--border-strong)] underline-offset-4 transition-colors hover:decoration-[var(--fg)]"
-            style={{ color: "var(--fg)" }}
-          >
-            Love
-          </a>
-        </p>
-      </footer>
     </section>
+  );
+}
+
+// ─── FOOTER ────────────────────────────────────────────────────────
+
+function FooterColumn({
+  title,
+  links,
+}: {
+  title: string;
+  links: { label: string; href: string }[];
+}) {
+  return (
+    <div>
+      <h3 className="text-[13px] font-[510] leading-[22px] text-[var(--fg)]">
+        {title}
+      </h3>
+      <ul className="mt-2 space-y-1.5">
+        {links.map((link) => (
+          <li key={link.label}>
+            <Link
+              href={link.href}
+              className="text-[13px] leading-[20px] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+            >
+              {link.label}
+            </Link>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+function SiteFooter() {
+  return (
+    <footer
+      className="mt-12 border-t px-6 pb-12 pt-16 md:mt-16"
+      style={{ borderColor: "var(--border)" }}
+    >
+      <div className={containerClass}>
+        <div className="grid gap-10 md:grid-cols-[1.6fr_1fr_1fr_1fr]">
+          <div>
+            <Link href="/" className="inline-flex items-center rounded-md" aria-label="NoiceResume home">
+              <BrandLogo className="text-[17px]" />
+            </Link>
+            <p className="mt-3 max-w-[280px] text-[13px] leading-[20px] text-[var(--muted)]">
+              Free, private resume builder. Your resume stays in this browser.
+            </p>
+          </div>
+
+          <FooterColumn
+            title="Product"
+            links={[
+              { label: "Templates", href: "/#templates" },
+              { label: "Resume builder", href: "/resume-builder" },
+              { label: "Import PDF", href: "/resume-import" },
+              { label: "Questions", href: "/#faq" },
+            ]}
+          />
+          <FooterColumn
+            title="Resources"
+            links={[
+              { label: "How it works", href: "/#how" },
+              { label: "Optional AI", href: "/#ai" },
+              { label: "Template credits", href: "/credits.txt" },
+            ]}
+          />
+          <FooterColumn
+            title="Legal"
+            links={[
+              { label: "Privacy", href: "/privacy" },
+              { label: "Terms", href: "/terms" },
+            ]}
+          />
+        </div>
+
+        <div
+          className="mt-12 flex flex-col gap-2 border-t pt-6 text-[13px] leading-[20px] text-[var(--muted)] sm:flex-row sm:items-center sm:justify-between"
+          style={{ borderColor: "var(--border)" }}
+        >
+          <p>
+            Free and open source. Built by{" "}
+            <a
+              href="https://www.linkedin.com/in/lovekatoch"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-[510] text-[var(--fg)] underline-offset-4 hover:underline"
+            >
+              Love
+            </a>
+          </p>
+          <p style={{ color: "var(--muted-subtle)" }}>
+            &copy; {new Date().getFullYear()} NoiceResume
+          </p>
+        </div>
+      </div>
+    </footer>
   );
 }
 
@@ -662,6 +748,7 @@ export default function Home() {
       <a href="#main" className="skip-link">
         Skip to content
       </a>
+      <AnnouncementBar />
       <LandingHeader />
       <main
         id="main"
@@ -679,12 +766,14 @@ export default function Home() {
           ]}
         />
         <Hero monthCount={monthCount} />
+        <TrustStrip monthCount={monthCount} />
         <TemplatePreviews />
         <HowItWorks />
         <ImportSection />
         <AISection />
         <PrivacyAndFaq />
         <FinalCTA />
+        <SiteFooter />
       </main>
     </>
   );

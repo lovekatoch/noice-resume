@@ -44,7 +44,7 @@ export function ResourcesPageClient({ resources }: { resources: ResourceMeta[] }
       <section className="px-6 py-20">
         <div className="mx-auto max-w-4xl">
           <div className="mb-16 text-center">
-            <h1 className="text-[clamp(2rem,4vw,2.8rem)] mb-4 font-semibold tracking-[-1.5px]" style={{ color: "var(--fg)" }}>
+            <h1 className="text-[clamp(2rem,4vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
               Resume Resources & Guides
             </h1>
             <p className="text-base" style={{ color: "var(--body)" }}>
@@ -56,10 +56,10 @@ export function ResourcesPageClient({ resources }: { resources: ResourceMeta[] }
               <div
                 key={r.slug}
                 onClick={() => router.push(`/resources/${r.slug}`)}
-                className="cursor-pointer rounded-xl border p-6 transition-all hover:-translate-y-0.5"
+                className="cursor-pointer rounded-[8px] border p-6 transition-all hover:border-[var(--border-strong)]"
                 style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
               >
-                <h2 className="mb-2 text-lg font-semibold" style={{ color: "var(--fg)" }}>
+                <h2 className="mb-2 text-lg font-[590]" style={{ color: "var(--fg)" }}>
                   {r.headline}
                 </h2>
                 <p className="mb-4 text-sm leading-relaxed" style={{ color: "var(--body)" }}>

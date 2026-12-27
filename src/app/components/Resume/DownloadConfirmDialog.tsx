@@ -129,7 +129,7 @@ export function DownloadConfirmDialog({
   return createPortal(
     <div
       className="animate-share-overlay fixed inset-0 z-[80] flex items-center justify-center p-4"
-      style={{ backgroundColor: "rgba(15,23,42,0.46)", backdropFilter: "blur(2px)" }}
+      style={{ backgroundColor: "rgba(0,0,0,0.62)", backdropFilter: "blur(4px)" }}
       onMouseDown={(event) => {
         if (event.target === event.currentTarget && !isExporting) onCancel();
       }}
@@ -145,8 +145,8 @@ export function DownloadConfirmDialog({
         className="animate-share-modal relative w-full max-w-[420px] rounded-[16px] p-6 outline-none md:p-7"
         style={{
           backgroundColor: "var(--surface)",
-          border: "1px solid var(--border)",
-          boxShadow: "0 28px 64px -20px rgba(15,23,42,0.45)",
+          border: "1px solid var(--border-strong)",
+          boxShadow: "0 24px 64px -16px rgba(0,0,0,0.6)",
           color: "var(--fg)",
         }}
       >
@@ -156,7 +156,7 @@ export function DownloadConfirmDialog({
             style={{
               color: "var(--accent)",
               backgroundColor: "var(--accent-light)",
-              border: "1px solid rgba(30,58,95,0.12)",
+              border: "1px solid var(--border)",
             }}
             aria-hidden="true"
           >
@@ -183,7 +183,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isExporting}
-            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] transition-colors hover:bg-black/[0.04] disabled:opacity-40"
+            className="flex h-8 w-8 shrink-0 items-center justify-center rounded-[8px] transition-colors hover:bg-white/[0.06] disabled:opacity-40"
             style={{ color: "var(--muted)" }}
             aria-label="Close download dialog"
           >
@@ -249,7 +249,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onCancel}
             disabled={isExporting}
-            className="rounded-[10px] px-5 py-2.5 text-sm font-medium transition-colors hover:bg-black/[0.04] disabled:opacity-40"
+            className="rounded-[8px] px-4 py-2 text-sm font-[510] transition-colors hover:bg-white/[0.06] disabled:opacity-40"
             style={{
               border: "1px solid var(--border-strong)",
               color: "var(--body)",
@@ -263,11 +263,11 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isBusy}
-            className="cta-primary inline-flex min-w-[150px] items-center justify-center gap-2 rounded-[10px] px-5 py-2.5 text-sm font-medium text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="cta-primary inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-[510] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isBusy ? (
               <span
-                className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent"
+                className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent"
                 aria-hidden="true"
               />
             ) : (

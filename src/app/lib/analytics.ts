@@ -257,28 +257,6 @@ export function captureCheckoutEvent(
   capture(event, opts);
 }
 
-export function captureReferralConversion() {
-  capture("referral_conversion");
-}
-
-export function captureReferralLinkGenerated(opts: { referralLink: string }) {
-  capture("referral_link_generated", opts);
-}
-
-export function captureReferralShare(opts: {
-  medium: string;
-  referralLink: string;
-}) {
-  capture("referral_share", opts);
-}
-
-export function captureReferralAttributedVisit(opts: {
-  referrerToken: string;
-}) {
-  capture("referral_attributed_visit", opts);
-}
-
-
 export function captureShareAttributedVisit(opts: {
   shareId: string;
   referrer?: string;
@@ -417,7 +395,6 @@ export function captureOnboardingHintDismissed() {
 export function captureSectionAutoShown(opts: { section: string }) {
   capture("section_auto_shown", opts);
 }
-
 
 export function captureCampaignAttribution(opts: {
   utmSource?: string | null;

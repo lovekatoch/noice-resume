@@ -81,29 +81,29 @@ export const TemplateCarousel = () => {
   return (
     <div>
       <div className="flex flex-wrap items-end justify-between gap-6">
-        <div className="max-w-[60ch]">
-          <h2 className="font-display text-2xl font-normal text-[var(--fg)] [text-wrap:balance] md:text-3xl">
+        <div className="max-w-[560px]">
+          <h2 className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]">
             Nine layouts, one editor
           </h2>
-          <p className="mt-4 text-base leading-relaxed text-[var(--muted)]">
+          <p className="mt-3 max-w-[52ch] text-[15px] leading-[24px] text-[var(--muted)]">
             Pick a layout to open it in the builder, or switch anytime from the preview
             toolbar. Your content stays where it is; only the layout changes.
           </p>
         </div>
 
-        <div className="glass-panel flex items-center gap-1 rounded-[10px] p-1">
+        <div className="flex items-center gap-1 rounded-[8px] p-1" style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}>
           <button
             type="button"
             aria-label="Previous template"
             aria-controls="template-carousel"
             disabled={atStart}
             onClick={() => scrollToIndex(range.start - 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] text-[var(--fg)] transition-colors hover:bg-black/[0.04] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--fg)] transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronLeftIcon className="h-4 w-4" aria-hidden="true" />
           </button>
           <span
-            className="min-w-[3.25rem] px-1 text-center text-sm tabular-nums text-[var(--muted)]"
+            className="min-w-[3.25rem] px-1 text-center text-[13px] tabular-nums text-[var(--muted)]"
             aria-live="polite"
           >
             {counterLabel}
@@ -114,7 +114,7 @@ export const TemplateCarousel = () => {
             aria-controls="template-carousel"
             disabled={atEnd}
             onClick={() => scrollToIndex(range.start + 1)}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-[6px] text-[var(--fg)] transition-colors hover:bg-black/[0.04] disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-[6px] text-[var(--fg)] transition-colors hover:bg-white/[0.06] disabled:cursor-not-allowed disabled:opacity-30 disabled:hover:bg-transparent"
           >
             <ChevronRightIcon className="h-4 w-4" aria-hidden="true" />
           </button>
@@ -128,7 +128,7 @@ export const TemplateCarousel = () => {
           tabIndex={0}
           onScroll={updateRange}
           onKeyDown={handleKeyDown}
-          className="relative -mx-2 mt-10 flex snap-x snap-mandatory gap-6 overflow-x-auto px-2 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          className="relative -mx-2 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-2 pb-4 pt-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
         >
           {TEMPLATE_META.map((template, index) => (
             <li
@@ -136,15 +136,18 @@ export const TemplateCarousel = () => {
               data-slide
               aria-roledescription="slide"
               aria-label={`${index + 1} of ${COUNT}: ${template.name}`}
-              className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[calc(50%-0.75rem)] lg:w-[calc((100%-3rem)/3)]"
+              className="w-[82vw] max-w-[340px] shrink-0 snap-start sm:w-[calc(50%-0.5rem)] lg:w-[calc((100%-2rem)/3)]"
             >
               <Link
                 href={getTemplateHref(template.id)}
                 aria-label={`Use ${template.name} template`}
-                className="group block h-full rounded-[16px]"
+                className="group block h-full rounded-[8px]"
               >
-                <figure className="glass-panel glass-interactive flex h-full flex-col rounded-[16px] p-2">
-                  <div className="overflow-hidden rounded-[8px] bg-white ring-1 ring-black/[0.06]">
+                <figure
+                  className="glass-interactive flex h-full flex-col rounded-[8px] p-2"
+                  style={{ backgroundColor: "var(--surface)", border: "1px solid var(--border)" }}
+                >
+                  <div className="overflow-hidden rounded-[6px] bg-white ring-1 ring-black/[0.08]">
                     <Image
                       src={template.preview}
                       alt={template.alt}
@@ -155,16 +158,16 @@ export const TemplateCarousel = () => {
                       className="h-auto w-full"
                     />
                   </div>
-                  <figcaption className="mt-4 flex flex-1 flex-col px-2 pb-2">
+                  <figcaption className="mt-3 flex flex-1 flex-col px-2 pb-1.5 pt-1">
                     <div className="flex items-baseline justify-between gap-3">
-                      <h3 className="text-base font-medium text-[var(--fg)] [text-wrap:balance]">
+                      <h3 className="text-[15px] font-[510] leading-[20px] text-[var(--fg)] [text-wrap:balance]">
                         {template.name}
                       </h3>
-                      <span className="whitespace-nowrap text-xs font-medium text-[var(--muted)] transition-colors group-hover:text-[var(--fg)]">
+                      <span className="whitespace-nowrap text-[12px] font-normal text-[var(--muted)] transition-colors group-hover:text-[var(--fg)]">
                         Use layout
                       </span>
                     </div>
-                    <p className="mt-1.5 text-sm leading-relaxed text-[var(--muted)]">
+                    <p className="mt-1.5 text-[13px] leading-[20px] text-[var(--muted)]">
                       {template.desc}
                     </p>
                   </figcaption>

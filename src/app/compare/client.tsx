@@ -57,7 +57,7 @@ export function ComparePageClient({ comparisons }: { comparisons: ComparisonMeta
       <section className="px-6 py-20">
         <div className="mx-auto max-w-4xl">
           <div className="mb-16 text-center">
-            <h1 className="text-[clamp(2rem,4vw,2.8rem)] mb-4 font-semibold tracking-[-1.5px]" style={{ color: "var(--fg)" }}>
+            <h1 className="text-[clamp(2rem,4vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
               NoiceResume vs The Competition
             </h1>
             <p className="text-base max-w-xl mx-auto" style={{ color: "var(--body)" }}>
@@ -69,12 +69,12 @@ export function ComparePageClient({ comparisons }: { comparisons: ComparisonMeta
               <div
                 key={c.slug}
                 onClick={() => router.push(`/compare/${c.slug}`)}
-                className="cursor-pointer rounded-xl border p-6 transition-all hover:-translate-y-0.5"
+                className="cursor-pointer rounded-[8px] border p-6 transition-all hover:border-[var(--border-strong)]"
                 style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
               >
                 <div className="flex items-start justify-between gap-4">
                   <div className="flex-1">
-                    <h2 className="mb-2 text-lg font-semibold" style={{ color: "var(--fg)" }}>
+                    <h2 className="mb-2 text-lg font-[590]" style={{ color: "var(--fg)" }}>
                       {c.headline}
                     </h2>
                     <p className="mb-3 text-sm leading-relaxed" style={{ color: "var(--body)" }}>
@@ -83,8 +83,8 @@ export function ComparePageClient({ comparisons }: { comparisons: ComparisonMeta
                     <div className="flex items-center gap-2">
                       <span className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-medium"
                         style={{
-                          backgroundColor: c.winner === "noiceresume" ? "rgba(30,58,95,0.1)" : c.winner === "depends" ? "rgba(255,204,0,0.1)" : "rgba(239,68,68,0.1)",
-                          color: c.winner === "noiceresume" ? "var(--accent)" : c.winner === "depends" ? "#B8860B" : "#DC2626",
+                          backgroundColor: c.winner === "noiceresume" ? "rgba(113,112,255,0.14)" : c.winner === "depends" ? "rgba(240,191,0,0.12)" : "rgba(235,87,87,0.12)",
+                          color: c.winner === "noiceresume" ? "var(--accent)" : c.winner === "depends" ? "#F0BF00" : "var(--error)",
                         }}
                       >
                         <TrophyIcon />

@@ -103,7 +103,8 @@ export const AIPanel = ({
         style={{
           maxHeight: "80vh",
           backgroundColor: "var(--surface)",
-          borderRadius: "16px 16px 0 0",
+          borderTop: "1px solid var(--border)",
+          borderRadius: "12px 12px 0 0",
           transform: visible ? "translateY(0)" : "translateY(100%)",
           transition: "transform 450ms cubic-bezier(0.34, 1.56, 0.64, 1)",
         }}
@@ -114,7 +115,7 @@ export const AIPanel = ({
         <div className="flex justify-center pt-3 pb-2">
           <div
             className="rounded-full"
-            style={{ width: 36, height: 4, backgroundColor: "rgba(0,0,0,0.15)" }}
+            style={{ width: 36, height: 4, backgroundColor: "rgba(255,255,255,0.18)" }}
           />
         </div>
 
@@ -277,8 +278,8 @@ export const AIPanel = ({
           <button
             onClick={() => onAccept(streamingText)}
             disabled={isLoading || !streamingText}
-            className="rounded-md px-4 py-2 text-sm font-medium text-white transition-colors disabled:opacity-50"
-            style={{ backgroundColor: "var(--accent)" }}>
+            className="cta-primary rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:opacity-50"
+          >
             Accept
           </button>
         </div>

@@ -61,13 +61,13 @@ export const BrandWordmark = ({ className = "", style }: BrandProps) => (
 );
 
 /**
- * Wordmark — full product name set in the display face and brand navy.
+ * Wordmark — product name set in Inter at the signature semibold weight.
  * Shared by the landing header and the builder chrome.
  */
 export const BrandLogo = ({ className = "", style }: BrandProps) => (
   <span
-    className={`inline-block whitespace-nowrap font-display font-medium leading-none tracking-[-0.01em] ${className}`}
-    style={{ color: "var(--accent)", ...style }}
+    className={`inline-block whitespace-nowrap font-body text-[17px] font-[590] leading-none tracking-[-0.02em] ${className}`}
+    style={{ color: "var(--fg)", ...style }}
   >
     NoiceResume
   </span>

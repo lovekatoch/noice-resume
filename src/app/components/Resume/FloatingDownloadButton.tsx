@@ -192,7 +192,7 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
                     color: item.label === "Clear All" ? "var(--error, #DC2626)" : "var(--fg)",
                     backgroundColor: "transparent",
                   }}
-                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(15,23,42,0.04)")}
+                  onMouseEnter={(e) => (e.currentTarget.style.backgroundColor = "rgba(255,255,255,0.05)")}
                   onMouseLeave={(e) => (e.currentTarget.style.backgroundColor = "transparent")}
                 >
                   <Icon className="h-4 w-4 shrink-0" />
@@ -204,7 +204,8 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
         )}
         <button
           onClick={() => setIsOpen(!isOpen)}
-          className="glass-panel glass-strong animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[rgba(15,23,42,0.16)] active:scale-95"
+          className="glass-panel animate-fab-entrance flex h-12 w-12 items-center justify-center rounded-[12px] text-[var(--fg)] transition-colors hover:border-[var(--border-strong)] active:scale-95"
+          style={{ backgroundColor: "var(--surface-2)", borderColor: "var(--border-strong)" }}
           aria-label="More actions"
           aria-expanded={isOpen}
           aria-haspopup="menu"

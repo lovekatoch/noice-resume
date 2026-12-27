@@ -1,4 +1,5 @@
 "use client";
+
 import { useState, useRef } from "react";
 import { ArrowUpTrayIcon } from "@heroicons/react/24/outline";
 import { parseResumeFromPdf } from "lib/parse-resume-from-pdf";
@@ -65,6 +66,10 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
     fileInputRef.current?.click();
   };
 
+  const sizing = compact
+    ? "h-8 px-3 text-[13px] font-[510]"
+    : "h-9 px-4 text-[13px] font-[510] md:h-10 md:px-[16px] md:text-[15px]";
+
   return (
     <>
       <input
@@ -78,9 +83,7 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
         type="button"
         onClick={handleClick}
         disabled={isLoading}
-        className={`glass-panel glass-interactive inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-[10px] font-medium text-[var(--accent)] ${
-          compact ? "min-h-8 px-3 py-1.5 text-xs" : "min-h-11 px-6 py-3 text-sm md:min-h-[3rem] md:px-7 md:text-base"
-        } ${className}`}
+        className={`cta-secondary inline-flex items-center justify-center gap-2 whitespace-nowrap rounded-full ${sizing} transition-colors disabled:opacity-60 ${className}`}
         aria-label={isLoading ? "Importing PDF" : "Import PDF"}
       >
         {isLoading ? (

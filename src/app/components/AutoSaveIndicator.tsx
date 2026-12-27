@@ -30,7 +30,7 @@ export const AutoSaveIndicator = () => {
       aria-live="polite"
       className="glass-panel glass-strong fixed bottom-6 left-6 z-40 rounded-full px-3.5 py-1.5 text-sm font-medium"
       style={{
-        color: "#15803D",
+        color: "var(--success)",
         opacity: show ? 1 : 0,
         transition: "opacity 200ms ease",
         pointerEvents: "none",

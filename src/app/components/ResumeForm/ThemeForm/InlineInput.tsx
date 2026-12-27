@@ -29,7 +29,7 @@ export const InlineInput = <K extends string>({
         value={value}
         placeholder={placeholder}
         onChange={(e) => onChange(name, e.target.value)}
-        className="w-20 border-b text-center font-semibold leading-3 outline-none"
+        className="w-20 border-b bg-transparent text-center font-semibold leading-3 outline-none"
         style={{ borderColor: "var(--border)", ...inputStyle }}
       />
     </label>

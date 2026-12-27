@@ -69,18 +69,15 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
   const router = useRouter();
 
   const winnerBadge = {
-    noiceresume: { label: "NoiceResume wins", color: "var(--accent)", bg: "rgba(30,58,95,0.1)" },
-    competitor: { label: `${comparison.competitor} wins`, color: "#DC2626", bg: "rgba(239,68,68,0.1)" },
-    depends: { label: "Depends on your needs", color: "#B8860B", bg: "rgba(255,204,0,0.1)" },
+    noiceresume: { label: "NoiceResume wins", color: "var(--accent)", bg: "rgba(113,112,255,0.14)" },
+    competitor: { label: `${comparison.competitor} wins`, color: "var(--error)", bg: "rgba(235,87,87,0.12)" },
+    depends: { label: "Depends on your needs", color: "#F0BF00", bg: "rgba(240,191,0,0.12)" },
   }[comparison.winner];
 
   return (
     <section className="relative flex items-center justify-center overflow-hidden px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="pointer-events-none absolute inset-0" style={{
-        backgroundImage: `
-          radial-gradient(ellipse 70% 50% at 50% 0%, rgba(30,58,95,0.06) 0%, transparent 60%),
-          radial-gradient(ellipse 30% 40% at 80% 30%, rgba(30,58,95,0.03) 0%, transparent 50%)
-        `,
+        backgroundImage: `radial-gradient(ellipse 55% 45% at 50% 0%, rgba(113,112,255,0.10) 0%, transparent 70%)`,
       }} />
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
         <span
@@ -90,7 +87,7 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
           <TrophyIcon />
           {winnerBadge.label}
         </span>
-        <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-semibold tracking-[-1.5px]" style={{ color: "var(--fg)" }}>
+        <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
           {comparison.headline}
         </h1>
         <p className="mx-auto mb-8 max-w-xl text-base leading-relaxed" style={{ color: "var(--body)" }}>
@@ -101,8 +98,7 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
             localStorage.removeItem("open-resume-state");
             router.push("/resume-builder");
           }}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
           Try NoiceResume Free
           <ArrowRightIcon />
@@ -115,10 +111,10 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
 function VerdictBanner({ comparison }: { comparison: ComparisonMeta }) {
   return (
     <section className="px-6 py-10" style={{ backgroundColor: "var(--surface)" }}>
-      <div className="mx-auto max-w-3xl rounded-xl border p-6"
+      <div className="mx-auto max-w-3xl rounded-[8px] border p-6"
         style={{
           backgroundColor: "var(--canvas)",
-          borderColor: comparison.winner === "noiceresume" ? "rgba(30,58,95,0.2)" : "var(--border)",
+          borderColor: comparison.winner === "noiceresume" ? "rgba(113,112,255,0.35)" : "var(--border)",
         }}
       >
         <div className="flex items-start gap-3">
@@ -126,7 +122,7 @@ function VerdictBanner({ comparison }: { comparison: ComparisonMeta }) {
             <TrophyIcon />
           </div>
           <div>
-            <h2 className="mb-1 text-sm font-semibold" style={{ color: "var(--fg)" }}>Our Verdict</h2>
+            <h2 className="mb-1 text-sm font-[590]" style={{ color: "var(--fg)" }}>Our Verdict</h2>
             <p className="text-sm leading-relaxed" style={{ color: "var(--body)" }}>{comparison.winnerReason}</p>
           </div>
         </div>
@@ -142,7 +138,7 @@ function ContentSection({ comparison }: { comparison: ComparisonMeta }) {
         <div className="space-y-12">
           {comparison.sections.map((section, i) => (
             <div key={i}>
-              <h2 className="mb-4 text-xl font-semibold tracking-[-0.4px]" style={{ color: "var(--fg)" }}>
+              <h2 className="mb-4 text-xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
                 {section.heading}
               </h2>
               <p className="text-base leading-relaxed" style={{ color: "var(--body)" }}>
@@ -163,7 +159,7 @@ function MoreComparisonsSection({ currentSlug }: { currentSlug: string }) {
   return (
     <section className="px-6 py-16" style={{ backgroundColor: "var(--surface)" }}>
       <div className="mx-auto max-w-3xl">
-        <h2 className="mb-8 text-center text-xl font-semibold tracking-[-0.4px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-8 text-center text-xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           More Comparisons
         </h2>
         <div className="flex flex-wrap justify-center gap-3">
@@ -171,7 +167,7 @@ function MoreComparisonsSection({ currentSlug }: { currentSlug: string }) {
             <button
               key={c.slug}
               onClick={() => router.push(`/compare/${c.slug}`)}
-              className="rounded-lg border px-4 py-2 text-sm font-medium transition-all hover:opacity-80"
+              className="rounded-full border px-4 py-2 text-sm font-medium transition-all hover:opacity-80"
               style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)", color: "var(--body)" }}
             >
               {c.title}
@@ -189,10 +185,10 @@ function CTASection() {
   return (
     <section className="px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div
-        className="mx-auto max-w-2xl rounded-lg border p-12 text-center"
+        className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-semibold tracking-[-0.6px]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Ready to build your resume?
         </h2>
         <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
@@ -203,8 +199,7 @@ function CTASection() {
             localStorage.removeItem("open-resume-state");
             router.push("/resume-builder");
           }}
-          className="inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-medium text-white transition-all hover:opacity-90 active:scale-[0.98]"
-          style={{ backgroundColor: "var(--accent)" }}
+          className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
           Build Your Resume Now
           <ArrowRightIcon />
@@ -236,7 +231,7 @@ export function ComparisonPageClient({ comparison }: { comparison: ComparisonMet
     return (
       <main className="flex min-h-screen items-center justify-center px-6" style={{ backgroundColor: "var(--canvas)" }}>
         <div className="text-center">
-          <h1 className="mb-4 text-2xl font-semibold" style={{ color: "var(--fg)" }}>Comparison not found</h1>
+          <h1 className="mb-4 text-2xl font-[590]" style={{ color: "var(--fg)" }}>Comparison not found</h1>
           <a href="/compare" className="text-sm" style={{ color: "var(--accent)" }}>View all comparisons</a>
         </div>
       </main>

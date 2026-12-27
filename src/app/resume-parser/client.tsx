@@ -52,7 +52,7 @@ export function ResumeParserClient() {
   }, [fileUrl]);
 
   return (
-    <main className="h-full w-full overflow-hidden">
+    <main className="h-full w-full overflow-hidden" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="grid md:grid-cols-6">
         <div className="flex justify-center px-2 md:col-span-3 md:h-[calc(100vh-var(--top-nav-bar-height))] md:justify-end">
           <section className="mt-5 grow px-4 md:max-w-[600px] md:px-0">
@@ -62,7 +62,7 @@ export function ResumeParserClient() {
           </section>
           <FlexboxSpacer maxWidth={45} className="hidden md:block" />
         </div>
-        <div className="flex px-6 text-gray-900 md:col-span-3 md:h-[calc(100vh-var(--top-nav-bar-height))] md:overflow-y-scroll">
+        <div className="flex px-6 text-[var(--fg)] md:col-span-3 md:h-[calc(100vh-var(--top-nav-bar-height))] md:overflow-y-scroll">
           <FlexboxSpacer maxWidth={45} className="hidden md:block" />
           <section className="max-w-[600px] grow">
             <Heading className="text-primary !mt-4">
@@ -78,10 +78,10 @@ export function ResumeParserClient() {
                 <article
                   key={idx}
                   className={cx(
-                    "flex-1 cursor-pointer rounded-md border-2 px-4 py-3 shadow-sm outline-none hover:bg-gray-50 focus:bg-gray-50",
+                    "flex-1 cursor-pointer rounded-[8px] border px-4 py-3 outline-none transition-colors hover:border-[var(--border-strong)] hover:bg-[var(--surface-2)] focus:bg-[var(--surface-2)]",
                     example.fileUrl === fileUrl
-                      ? "border-blue-400"
-                      : "border-gray-300"
+                      ? "border-[var(--accent)]"
+                      : "border-[var(--border)]"
                   )}
                   onClick={() => setFileUrl(example.fileUrl)}
                   onKeyDown={(e) => {
@@ -91,7 +91,7 @@ export function ResumeParserClient() {
                   tabIndex={0}
                 >
                   <h1 className="font-semibold">Resume Example {idx + 1}</h1>
-                  <p className="mt-2 text-sm text-gray-500">
+                  <p className="mt-2 text-sm text-[var(--muted)]">
                     {example.description}
                   </p>
                 </article>

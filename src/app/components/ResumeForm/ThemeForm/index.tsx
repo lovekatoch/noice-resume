@@ -32,7 +32,7 @@ export const ThemeForm = () => {
 
   return (
     <section
-      className="glass-panel glass-strong glass-rim mx-2 mt-2 overflow-hidden rounded-[18px] md:mx-4"
+      className="glass-panel glass-strong glass-rim mx-2 mt-2 overflow-hidden rounded-[12px] md:mx-4"
       style={{ padding: "4px 8px" }}
     >
       <div className="flex flex-col gap-0">
@@ -43,7 +43,7 @@ export const ThemeForm = () => {
             setCollapsed(!collapsed);
             void play(collapsed ? "overlay.expand" : "overlay.collapse");
           }}
-          className="flex w-full items-center justify-between rounded-[14px] px-3 py-1.5 transition-colors hover:bg-white/45 md:py-2"
+          className="flex w-full items-center justify-between rounded-[8px] px-3 py-1.5 transition-colors hover:bg-white/[0.04] md:py-2"
           aria-expanded={!collapsed}
         >
           <div className="flex items-center gap-2">
@@ -98,7 +98,7 @@ export const ThemeForm = () => {
                   value={settings.themeColor || ""}
                   placeholder={DEFAULT_THEME_COLOR}
                   onChange={(e) => handleSettingsChange("themeColor", e.target.value)}
-                  className="ml-1 w-20 border-b text-sm font-medium outline-none"
+                  className="ml-1 w-20 border-b bg-transparent text-sm font-medium outline-none"
                   style={{
                     borderColor: "var(--border)",
                     color: themeColor,

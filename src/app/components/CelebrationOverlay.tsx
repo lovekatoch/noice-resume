@@ -17,7 +17,7 @@ interface CelebrationOverlayProps {
   onComplete?: () => void;
 }
 
-const COLORS = ["#1E3A5F", "#27A644", "#FFD700", "#FF6B6B", "#4ECDC4", "#A78BFA", "#FF9F43"];
+const COLORS = ["#7170FF", "#68CC58", "#F0BF00", "#EB5757", "#4ECDC4", "#A78BFA", "#FC7840"];
 
 function randomDownloaderNum(): number {
   return 12000 + Math.floor(Math.random() * 4000);
@@ -33,11 +33,11 @@ function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
 
   return (
     <div
-      className="flex flex-col items-center text-center px-6 py-5 rounded-2xl"
+      className="flex flex-col items-center text-center px-6 py-5 rounded-[12px]"
       style={{
         backgroundColor: "var(--surface)",
         border: "1px solid var(--border)",
-        boxShadow: "0 24px 48px rgba(0,0,0,0.12)",
+        boxShadow: "0 24px 48px rgba(0,0,0,0.5)",
         opacity: entered ? 1 : 0,
         transform: entered ? "translateY(0) scale(1)" : "translateY(12px) scale(0.96)",
         transition: "all 0.4s cubic-bezier(0.16, 1, 0.3, 1)",
@@ -48,7 +48,7 @@ function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
         style={{
           width: 40,
           height: 40,
-          backgroundColor: "rgba(39,166,68,0.12)",
+          backgroundColor: "rgba(104,204,88,0.12)",
           color: "var(--success)",
         }}
       >
@@ -56,12 +56,12 @@ function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
           <polyline points="20 6 9 17 4 12" />
         </svg>
       </div>
-      <p className="text-sm font-semibold" style={{ color: "var(--fg)", fontFamily: "var(--font-display)" }}>
+      <p className="text-sm font-[590]" style={{ color: "var(--fg)" }}>
         You are downloader
       </p>
       <p
-        className="text-3xl font-bold mt-0.5 tabular-nums"
-        style={{ color: "var(--accent)", fontFamily: "var(--font-display)" }}
+        className="text-[28px] font-[590] leading-[32px] mt-0.5 tabular-nums tracking-[-0.02em]"
+        style={{ color: "var(--fg)" }}
       >
         #{downloaderNum.toLocaleString()}
       </p>

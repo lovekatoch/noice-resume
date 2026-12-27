@@ -1,106 +1,107 @@
 ---
-version: 1.0
-name: NoiceResume-brand-identity
+version: 2.0
+name: noiceresume-interface-system
 description: >-
-  NoiceResume's modern luxury brand identity framework —
-  brand pillars, tone of voice, visual direction, and complete design system.
-  Inspired by Apple, Linear, and Stripe. No ornament without purpose.
+  NoiceResume's dark interface design system, adopted from the verified Linear
+  marketing system. Near-black canvas, Inter-only voice at 510/590, hairline
+  geometry, inverted light primary pills, and restrained accent color. Product
+  truth and copy remain NoiceResume's own.
 
 colors:
-  accent: "#1E3A5F"
-  accent-hover: "#264B78"
-  accent-light: "rgba(30,58,95,0.08)"
-  canvas: "#F5F5F7"
-  canvas-soft: "#FAFAFA"
-  canvas-inverse: "#1D1D1F"
-  surface: "#FFFFFF"
-  surface-elevated: "#FFFFFF"
-  fg: "#1D1D1F"
-  body: "#4A4A52"
-  muted: "#6E6E73"
-  muted-subtle: "#A1A1A6"
-  border: "rgba(0,0,0,0.06)"
-  border-strong: "rgba(0,0,0,0.10)"
-  on-accent: "#FFFFFF"
-  on-inverse: "#FFFFFF"
-  on-inverse-soft: "#A1A1A6"
-  success: "#27A644"
-  error: "#DC2626"
+  canvas: "#08090A"
+  canvas-soft: "#0F1011"
+  preview-bg: "#0B0C0D"
+  surface: "#0F1011"
+  surface-2: "#141516"
+  surface-3: "#191A1B"
+  surface-elevated: "#141516"
+  fg: "#F7F8F8"
+  body: "#D0D6E0"
+  muted: "#8A8F98"
+  muted-subtle: "#62666D"
+  border: "rgba(255,255,255,0.08)"
+  border-strong: "rgba(255,255,255,0.14)"
+  accent: "#7170FF"
+  accent-hover: "#828FFF"
+  accent-light: "rgba(113,112,255,0.14)"
+  accent-tint: "#18182F"
+  brand-fill: "#5E6AD2"
+  link: "#828FFF"
+  focus-ring: "#5E69D1"
+  invert-bg: "#E5E5E6"
+  invert-bg-hover: "#FFFFFF"
+  invert-fg: "#08090A"
+  on-accent: "#08090A"
+  success: "#68CC58"
+  error: "#EB5757"
+  warning: "#F0BF00"
+  orange: "#FC7840"
 
 typography:
-  display-xl:
-    fontFamily: "'EB Garamond', 'Times New Roman', serif"
-    fontSize: 60px
-    fontWeight: 300
-    lineHeight: 1.08
-    letterSpacing: -0.03em
-  display-lg:
-    fontFamily: "'EB Garamond', serif"
-    fontSize: 48px
-    fontWeight: 300
-    lineHeight: 1.1
-    letterSpacing: -0.02em
-  display-md:
-    fontFamily: "'EB Garamond', serif"
-    fontSize: 36px
-    fontWeight: 300
-    lineHeight: 1.15
+  font-family: "'Inter Variable', Inter, 'SF Pro Display', -apple-system, BlinkMacSystemFont, sans-serif"
+  mono-family: "'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+  hero-desktop:
+    fontSize: 44px
+    lineHeight: 44px
+    fontWeight: 590
     letterSpacing: -0.01em
-  display-sm:
-    fontFamily: "'EB Garamond', serif"
-    fontSize: 28px
-    fontWeight: 300
-    lineHeight: 1.2
-    letterSpacing: 0
-  title-lg:
-    fontFamily: "'Inter', sans-serif"
+  hero-mobile:
+    fontSize: 24px
+    lineHeight: 31.92px
+    fontWeight: 590
+    letterSpacing: -0.012em
+  section-title-desktop:
+    fontSize: 32px
+    lineHeight: 40px
+    fontWeight: 590
+    letterSpacing: -0.005em
+  section-title-mobile:
     fontSize: 20px
-    fontWeight: 600
-    lineHeight: 1.3
-    letterSpacing: 0
+    lineHeight: 28px
+    fontWeight: 590
+    letterSpacing: -0.005em
+  pre-footer-display-desktop:
+    fontSize: 72px
+    lineHeight: 72px
+    fontWeight: 510
+    letterSpacing: -0.02em
+  pre-footer-display-mobile:
+    fontSize: 32px
+    lineHeight: 36px
+    fontWeight: 510
+    letterSpacing: -0.022em
   title-md:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 17px
-    fontWeight: 600
-    lineHeight: 1.35
-    letterSpacing: 0
+    fontSize: 19px
+    lineHeight: 24px
+    fontWeight: 590
+  title-sm:
+    fontSize: 15px
+    lineHeight: 20px
+    fontWeight: 510
   body-md:
-    fontFamily: "'Inter', sans-serif"
     fontSize: 16px
+    lineHeight: 24px
     fontWeight: 400
-    lineHeight: 1.6
-    letterSpacing: 0
   body-sm:
-    fontFamily: "'Inter', sans-serif"
     fontSize: 15px
+    lineHeight: 24px
     fontWeight: 400
-    lineHeight: 1.55
-    letterSpacing: 0
-  caption:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 14px
+  ui-label:
+    fontSize: 13px
+    lineHeight: 20px
     fontWeight: 400
-    lineHeight: 1.5
-    letterSpacing: 0
-  caption-uppercase:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 12px
-    fontWeight: 600
-    lineHeight: 1.4
-    letterSpacing: 0.06em
+  mono-label:
+    fontFamily: "'Berkeley Mono', ui-monospace, 'SF Mono', Menlo, monospace"
+    fontSize: 11px
+    lineHeight: 16.8px
+    fontWeight: 400
+    letterSpacing: 0.04em
     textTransform: uppercase
-  button:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 15px
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: 0
-  nav-link:
-    fontFamily: "'Inter', sans-serif"
-    fontSize: 14px
-    fontWeight: 500
-    lineHeight: 1
-    letterSpacing: 0
+  weights:
+    regular: 400
+    medium: 510
+    semibold: 590
+    bold: 680
 
 rounded:
   none: 0px
@@ -108,348 +109,306 @@ rounded:
   md: 8px
   lg: 12px
   xl: 16px
-  xxl: 24px
+  window: 20px
   pill: 9999px
+  circle: 50%
 
 spacing:
-  xxs: 4px
-  xs: 8px
-  sm: 12px
-  base: 16px
-  md: 20px
-  lg: 24px
-  xl: 32px
-  xxl: 48px
-  section: 96px
+  base-unit: 4px
+  announcement-height: 44px
+  header-height-desktop: 72px
+  header-height-mobile: 64px
+  section-padding-block: 128px
+  section-padding-inline: 24px
+  homepage-max-width: 1344px
+  page-max-width: 1024px
+  prose-max-width: 624px
+  card-gap: 1px
+  quote-card-padding: 24px 32px
 
 shadow:
-  card: "0 1px 2px rgba(50,50,93,0.08), 0 2px 6px rgba(50,50,93,0.06)"
-  lifted: "0 4px 12px rgba(50,50,93,0.10), 0 1px 3px rgba(50,50,93,0.06)"
-  cta: "rgba(30,58,95,0.30) 0px 8px 24px -4px"
+  card: "none"
+  lifted: "0px 4px 24px rgba(0,0,0,0.2)"
+  cta: "rgba(0,0,0,0) 0px 8px 2px 0px, rgba(0,0,0,0.01) 0px 5px 2px 0px, rgba(0,0,0,0.04) 0px 3px 2px 0px, rgba(0,0,0,0.07) 0px 1px 1px 0px, rgba(0,0,0,0.08) 0px 0px 1px 0px"
+  secondary-cta-inset: "rgba(255,255,255,0.03) 0px 0px 0px 1px inset, rgba(255,255,255,0.04) 0px 1px 0px 0px inset, rgba(0,0,0,0.6) 0px 0px 0px 1px, rgba(0,0,0,0.1) 0px 4px 4px 0px"
+
+motion:
+  quick: 100ms
+  regular: 250ms
+  ease-out: "cubic-bezier(0.22, 1, 0.36, 1)"
 ---
 
-# NoiceResume Brand Identity
+# NoiceResume Interface Design System
 
-## Brand Manifesto
+NoiceResume uses the **Linear design language** as its interface system: a
+near-black canvas, a single Inter voice with tight tracking, hairline borders,
+layered dark surfaces, inverted light primary pills, and color used only where
+it carries meaning. The product's own truth — free, no sign-up, browser-only
+storage, local PDF import, optional AI suggestions, nine templates — is never
+replaced with another brand's claims or copy.
 
-Most resume builders feel like templates from 2010 — cluttered, desperate, desperate to sell you something. NoiceResume is different.
-
-We believe your career story deserves better than a Google Doc. It deserves **craft**. It deserves **clarity**. It deserves a tool that respects you enough to get out of your way.
-
-Modern luxury isn't about gold foil or flashy gradients. It's about **confidence through restraint** — the quiet signal that everything has been considered, every pixel has purpose, and nothing is there by accident.
-
-NoiceResume is for people who are going places. Your resume is the first thing they see. Make it count.
-
-## Brand Pillars
-
-### 1. Crystalline Clarity
-
-Every element on the page has a reason to exist. If it doesn't serve the user's goal, it doesn't belong. We edit ruthlessly — in copy, in layout, in features.
-
-> *"Perfection is achieved not when there is nothing more to add, but when there is nothing left to take away."* — Antoine de Saint-Exupéry
-
-**In practice:**
-- Generous whitespace as a design element, not empty space
-- Single primary action per page section
-- Copy that says exactly what it means, in as few words as possible
-- UI that reveals complexity progressively, never all at once
-
-### 2. Quiet Authority
-
-We don't shout. We don't use aggressive CTAs, flashy animations, or fake urgency. Our confidence comes from what we do, not what we say.
-
-> *"The highest form of luxury is not needing to prove it."*
-
-**In practice:**
-- Deep Navy as anchor color — conveys trust without trying
-- No saturated accent colors, no neon, no gradients-for-effect
-- Micro-interactions that feel solid and considered
-- Testimonials from real usage, never fabricated
-
-### 3. Crafted Precision
-
-Typography is the foundation of good design. We obsess over letter-spacing, line-height, and rhythm because these details separate amateur from professional.
-
-> *"God is in the details."* — Ludwig Mies van der Rohe
-
-**In practice:**
-- EB Garamond at weight 300 for display — editorial, refined, timeless
-- Inter for body — modern, legible, precise
-- Consistent 4px spacing grid
-- Every transition tuned to 200-300ms ease
-- Borders at `rgba(0,0,0,0.06)` — present but never dominant
-
-### 4. Forward Motion
-
-We're building for people who are going places. Every interaction should feel like progress. The tool should be one step ahead, never a bottleneck.
-
-> *"The best tool is the one you forget you're using."*
-
-**In practice:**
-- AI suggestions that feel helpful, not gimmicky
-- Keyboard-navigable flows
-- Instant feedback on every action
-- No account required — because the first impression should be the product, not a sign-up form
-
-## Tone of Voice
-
-| Attribute | Description | Example |
-|-----------|-------------|---------|
-| **Direct** | Say what you mean. No fluff, no jargon. | "Upload your existing PDF or start fresh." *Not:* "Leverage our cutting-edge ingestion pipeline to seamlessly onboard your existing career artifacts." |
-| **Warm** | Human, not corporate. Approachable, not saccharine. | "Your resume never leaves your browser." *Not:* "We take your data privacy and security seriously with enterprise-grade encryption protocols." |
-| **Confident** | We know what we're doing. We don't need to prove it. | "Recruiters spend seconds on each resume. Make yours count." *Not:* "Our revolutionary AI-powered platform will transform your job search experience!" |
-| **Ambitious** | For people who are going places. Aspirational but grounded. | "Your next role starts here." *Not:* "Dream big and unlock your true potential!" |
-
-### Voice Rules
-
-1. **No emoji.** Ever. Not in copy, not in UI, not in marketing. Emoji signals casual/cheap. We signal premium.
-2. **No fake testimonials.** Every quote is from a real user or not present at all.
-3. **No exclamation marks in body copy.** Reserve for confirmations and encouragements only.
-4. **No superlatives.** "Best," "amazing," "incredible" — if you have to say it, it's not true.
-5. **Verbs over adjectives.** "Land interviews at top companies" > "Create an amazing, professional resume."
-6. **Second person.** "Your resume," not "a resume." Direct address builds connection.
-7. **Short sentences.** Average 15-20 words. One idea per sentence.
+This replaces the earlier warm-ivory / Deep Navy / EB Garamond identity (v1.0).
+The PDF export templates keep their own paper-white presentation and theme
+color picker; the site chrome, marketing pages, and builder workspace use this
+dark system.
 
 ## Visual Direction
 
-### Color Philosophy
+### Canvas & surfaces
 
-The palette is intentionally restrained. We use **Deep Navy** (#1E3A5F) as the single signature color — it conveys depth, trust, and quiet confidence without the aggression of a bright primary.
-
-The canvas is **warm off-white** (#F5F5F7) — warmer than pure white, cooler than beige. It creates a soft, approachable foundation that makes content the hero.
-
-**Why Deep Navy?**
-- Associated with trust, authority, and depth
-- Pairs naturally with warm off-white and pure white
-- Distinctive without being loud
-- Works equally well as a button, a text accent, or a background
-
-### Typography System
-
-The type pairing tells the brand story:
-- **EB Garamond** (serif, weight 300) — Heritage, craftsmanship, editorial quality. Used for headlines and display copy. The light weight conveys lightness and confidence.
-- **Inter** (sans-serif) — Modern, functional, precise. Used for body, navigation, buttons, captions. At 400 weight for body, 500-600 for emphasis.
-
-The serif+sans-serif pairing signals that NoiceResume bridges tradition (the classic resume format) with modernity (AI-powered, digital-first).
-
-### Space
-
-Generous whitespace is our most expensive design material. 96px section rhythm. Cards breathe at 24px internal padding. The page never feels crowded because we don't try to fill it.
-
-### Light & Texture
-
-- Cards float on a 1px border (`rgba(0,0,0,0.06)`) and a soft shadow — present but barely perceptible
-- Dot pattern texture for visual interest without competing with content
-- No heavy gradients, no orbs, no atmospheric decoration
-- Subtle hover states (opacity shifts, 1px lifts) for interactivity cues
-
-## Design System
-
-### Colors
+Depth comes from stacked near-black steps and hairlines, not from blur, glow, or
+drop shadows.
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `accent` | #1E3A5F | Primary CTAs, link accents, active states |
-| `accent-hover` | #264B78 | Button hover, link hover |
-| `accent-light` | rgba(30,58,95,0.08) | Icon backgrounds, subtle accent fills |
-| `canvas` | #F5F5F7 | Page background |
-| `canvas-soft` | #FAFAFA | Alt section background |
-| `canvas-inverse` | #1D1D1F | Dark mode / hero backgrounds |
-| `surface` | #FFFFFF | Cards, inputs, elevated surfaces |
-| `fg` | #1D1D1F | Primary text, headings |
-| `body` | #4A4A52 | Body text |
-| `muted` | #86868B | Secondary text, placeholders |
-| `muted-subtle` | #A1A1A6 | Tertiary text, disabled |
-| `border` | rgba(0,0,0,0.06) | Default borders, dividers |
-| `border-strong` | rgba(0,0,0,0.10) | Focused inputs, active borders |
-| `on-accent` | #FFFFFF | Text on accent backgrounds |
-| `success` | #27A644 | Success states |
-| `error` | #DC2626 | Error states |
+| `--canvas` | `#08090A` | Page ground, builder form column |
+| `--bg` | `#08090A` | Base background |
+| `--canvas-soft` | `#0F1011` | Alternate dark ground |
+| `--preview-bg` | `#0B0C0D` | Builder preview column behind the paper sheet |
+| `--surface` | `#0F1011` | Panels, cards, dropdowns, modal body |
+| `--surface-2` | `#141516` | Raised step, table headers, inner cards |
+| `--surface-3` | `#191A1B` | Highest interior step |
+| `--glass-bg` | `#0F1011` | `.glass-panel` fill (`--glass-border` hairline) |
+| `--glass-bg-strong` | `#141516` | `.glass-panel.glass-strong` fill |
+| `--glass-bg-soft` | `#0B0C0D` | Recessed panel fill |
 
-### Typography Tokens
-
-| Token | Size | Weight | Line Height | Letter Spacing | Usage |
-|-------|------|--------|-------------|----------------|-------|
-| `display-xl` | 60px | 300 | 1.08 | -0.03em | Landing page hero |
-| `display-lg` | 48px | 300 | 1.1 | -0.02em | Section headings |
-| `display-md` | 36px | 300 | 1.15 | -0.01em | Sub-section headings |
-| `display-sm` | 28px | 300 | 1.2 | 0 | Card group titles |
-| `title-lg` | 20px | 600 | 1.3 | 0 | Feature card titles |
-| `title-md` | 17px | 600 | 1.35 | 0 | Component titles |
-| `body-md` | 16px | 400 | 1.6 | 0 | Default body text |
-| `body-sm` | 15px | 400 | 1.55 | 0 | Footer, secondary text |
-| `caption` | 14px | 400 | 1.5 | 0 | Photo captions |
-| `caption-uppercase` | 12px | 600 | 1.4 | 0.06em | Badges, labels |
-| `button` | 15px | 500 | 1 | 0 | CTA buttons |
-| `nav-link` | 14px | 500 | 1 | 0 | Top nav links |
-
-### Spacing
-
-Base unit: **4px**. Section rhythm: **96px**.
-
-| Token | Value |
-|-------|-------|
-| `xxs` | 4px |
-| `xs` | 8px |
-| `sm` | 12px |
-| `base` | 16px |
-| `md` | 20px |
-| `lg` | 24px |
-| `xl` | 32px |
-| `xxl` | 48px |
-| `section` | 96px |
-
-### Border Radius
+### Text & borders
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `none` | 0px | Reserved |
-| `sm` | 6px | Buttons |
-| `md` | 8px | Inputs, cards |
-| `lg` | 12px | Larger components |
-| `xl` | 16px | Feature cards |
-| `xxl` | 24px | Special containers |
-| `pill` | 9999px | CTAs, badges |
+| `--fg` | `#F7F8F8` | Headings, primary labels, control text |
+| `--body` | `#D0D6E0` | Body copy in secondary pages and dialogs |
+| `--muted` | `#8A8F98` | Supporting copy, inactive nav, helper text |
+| `--muted-subtle` | `#62666D` | Mono overlines, metadata, placeholder text |
+| `--border` | `rgba(255,255,255,0.08)` | Default hairline, panel edges, dividers |
+| `--border-strong` | `rgba(255,255,255,0.14)` | Focused/hovered borders, modal ring |
+| `--line-primary` | `#37393A` | Strong structural rule (verified Linear step) |
 
-### Shadows
+### Restrained color moments
+
+Color appears as a small accent, never as decoration or a gradient field.
 
 | Token | Value | Usage |
 |-------|-------|-------|
-| `card` | 0 1px 2px rgba(50,50,93,0.08), 0 2px 6px rgba(50,50,93,0.06) | Default card |
-| `lifted` | 0 4px 12px rgba(50,50,93,0.10), 0 1px 3px rgba(50,50,93,0.06) | Hovered card |
-| `cta` | rgba(30,58,95,0.30) 0px 8px 24px -4px | Primary button |
+| `--accent` | `#7170FF` | Links, active icons, focus accent, verification badges |
+| `--accent-hover` | `#828FFF` | Link hover |
+| `--accent-light` | `rgba(113,112,255,0.14)` | Soft accent fills, badge backgrounds |
+| `--accent-tint` | `#18182F` | Accent panel tint; numbered step circles |
+| `--link` | `#828FFF` | Inline prose links |
+| `--focus-ring` | `#5E69D1` | 1px keyboard focus outline, 2px offset |
+| `--success` | `#68CC58` | Saved status, check marks, positive scores |
+| `--warning` | `#F0BF00` | "Depends" badges, mid scores |
+| `--error` | `#EB5757` | Destructive actions, errors, error rings |
+| `--brand-fill` | `#5E6AD2` | Brand mark fills where solid color is needed |
 
-## Components
+The white announcement strip at the top of the landing page is the one
+intentional light surface (`#FFFFFF`, text `#282A30`, support `#6F6E77`). It is
+44px tall (64px verified Linear spec is desktop announcement; implementation
+uses `min-h-11` = 44px) and sits above the dark header.
 
-### Top Navigation
+### Typography
 
-- Background: `canvas`
-- Text: `fg`
-- Height: 56px
-- Max width: 1200px, centered
-- Layout: Logo left, nav links center, CTA right
-- Mobile: Hamburger below 768px
+Everything visible is **Inter** (Next.js `next/font/google`, variable
+`--font-inter`, aliased as `--font-display` and `--font-body`). There is no
+serif display face. `font-feature-settings: "cv01", "ss03"` is enabled.
 
-### Primary Button
+Weights in use: **400** body, **510** UI labels and display CTA, **590** headings
+and wordmark, **680** reserved for rare emphasis. Use `font-[510]` /
+`font-[590]` rather than Tailwind's `font-medium` / `font-semibold` where
+precision matters.
 
-- Background: `accent`
-- Text: `on-accent`
-- Border radius: `pill` (9999px)
-- Height: 44px
-- Padding: 0 28px
-- Shadow: `cta`
-- Hover: opacity 90%
-- Active: scale 0.98
+| Role | Desktop | Mobile |
+|------|---------|--------|
+| Hero H1 | 44px / 44px, 590, tracking -0.44px | 24px / 31.92px, 590, tracking -0.288px |
+| Section H2 | 32px / 40px, 590, tracking -0.16px | 20px / 28px, 590, tracking -0.1px |
+| Card H3 | 19px / 24px, 590 | same |
+| Pre-footer display | 72px / 72px, 510, tracking -1.44px | 32px / 36px, 510, tracking -0.704px |
+| Body | 15-17px / 24-27px, 400 | 15px / 24px |
+| UI label / nav | 13px / 20px, 400-510 | 13px |
+| Mono overline | 11px uppercase, Berkeley Mono, tracking 0.04em | same |
 
-### Secondary/Outline Button
+Headlines use `text-wrap: balance`; paragraphs use `text-wrap: pretty` where
+supported. Prose columns cap at 72ch / `624px` (`--prose-max-width`).
 
-- Background: `surface`
-- Text: `fg`
-- Border: 1px `border`
-- Border radius: `pill`
-- Height: 44px
-- Hover: background `canvas`
+### Geometry & spacing
 
-### Tertiary/Text Button
+- Page container: max `1344px`, 24px inline padding (`46px` outer padding
+  verified on Linear desktop, adapted to 24px on mobile).
+- Section vertical rhythm: 64-96px on mobile, 128px on desktop (`py-16 md:py-24`).
+- Header: 72px desktop / 64px mobile, sticky, translucent
+  `rgba(11,11,11,0.8)` with `backdrop-filter: blur(20px)`, bottom hairline.
+- Radius: **8px** cards/panels/inputs, **12px** dialogs and builder chrome,
+  **9999px** every button/badge/pill, 50% for status circles.
+- Joined grids use a 1px gap filled with `var(--border)` and `var(--canvas)`
+  cells, with an 8px outer radius.
+- Shadows are absent on cards (`--shadow-card: none`). Dialogs and floating
+  controls use one dark lift (`0 24px 64px rgba(0,0,0,0.6)`), never colored
+  shadows.
 
-- Background: transparent
-- Text: `accent`
-- No border/shadow
+### Motion
 
-### Feature Card
+- Quick interactions: `100-160ms`; regular UI transitions `250ms`; entrance
+  animations `300-400ms`.
+- Curves: `cubic-bezier(0.22, 1, 0.36, 1)` (`--ease-glass`) and ease-out for
+  entrances. Primary/secondary pills scale to `0.98` on press.
+- No bouncy spring overshoots beyond existing drawer/FAB entrances, no pulsing
+  background gradients, no continuous decorative loops.
+- All motion respects `prefers-reduced-motion: reduce`.
 
-- Background: `surface`
-- Border: 1px `border`
-- Border radius: `xl` (16px)
-- Padding: 24px
-- Hover: translateY(-1px), shadow `lifted`
+## Components & Classes
 
-### Input
+These live in `src/app/globals.css` and are the canonical hooks for new work.
 
-- Background: `surface`
-- Text: `fg`
-- Border: 1px `border`
-- Border radius: `md` (8px)
-- Height: 40px
-- Padding: 0 8px
-- Focus: border-color `accent`, box-shadow accent 2px
+### Primary CTA — `.cta-primary`
 
-### Badge
+Inverted light pill on the dark canvas.
 
-- Background: `accent-light`
-- Text: `accent`
-- Border radius: `pill`
-- Padding: 4px 16px
-- Type: `caption-uppercase`
+- Fill `var(--invert-bg)` (`#E5E5E6`), text `var(--invert-fg)` (`#08090A`).
+- Hover `#FFFFFF`; active `scale(0.98)`.
+- Full Linear edge stack:
+  `rgba(0,0,0,0) 0 8px 2px, rgba(0,0,0,0.01) 0 5px 2px, rgba(0,0,0,0.04) 0 3px 2px, rgba(0,0,0,0.07) 0 1px 1px, rgba(0,0,0,0.08) 0 0 1px`.
+- Height 32px compact / 40px standard, horizontal padding 12-16px, radius
+  9999px, 13-15px weight 510.
+- Never add `text-white` over `.cta-primary` — utilities override the dark ink.
 
-## Motion
+### Secondary CTA — `.cta-secondary`
 
-### Principles
+- Fill `rgba(255,255,255,0.05)`, text `var(--fg)`, `backdrop-filter: blur(4px)`.
+- Inset top highlight + outer 1px dark edge:
+  `rgba(255,255,255,0.03) 0 0 0 1px inset, rgba(255,255,255,0.04) 0 1px 0 0 inset, rgba(0,0,0,0.6) 0 0 0 1px, rgba(0,0,0,0.1) 0 4px 4px 0`.
+- Hover `rgba(255,255,255,0.09)`; active `scale(0.98)`.
 
-1. **Subtle.** 200-300ms ease. No bouncy springs, no dramatic entrances.
-2. **Purposeful.** Movement communicates state changes, hierarchy, and affordances.
-3. **Performant.** Use `transform` and `opacity` only. GPU-accelerated properties.
+### Panels — `.glass-panel`, `.glass-strong`, `.glass-nav`
 
-### Tokens
+- `.glass-panel`: `var(--surface)` fill, 1px `rgba(255,255,255,0.08)` border,
+  no shadow, no blur.
+- `.glass-strong` raises to `var(--surface-2)` (`#141516`).
+- `.glass-nav`: compact sticky/capsule bar, `rgba(11,11,11,0.8)` +
+  `blur(20px)`, hairline border, 8px radius.
+- Prefer hairline borders and 8px/12px radii; avoid large floating glass orbs.
 
-| Token | Duration | Easing | Usage |
-|-------|----------|--------|-------|
-| `fast` | 150ms | ease | Color transitions, hover states |
-| `base` | 200ms | ease | Card hover lifts, button active |
-| `slow` | 300ms | ease-out | Section entrances, page transitions |
+### Inputs — `.form-input`
 
-### Patterns
+- Fill `rgba(255,255,255,0.04)`, hairline `rgba(255,255,255,0.08)`, 8px
+  radius, `var(--fg)` text, placeholder `var(--muted-subtle)`.
+- Hover border `rgba(255,255,255,0.14)`; focus border `var(--accent)` plus
+  1px `var(--focus-ring)` ring.
+- Selects/options use `#141516` background with `#F7F8F8` text.
 
-- **Card hover:** translateY(-1px) at 200ms
-- **Button active:** scale(0.98) at 150ms
-- **Section entrance:** translateY(8px) → 0 with opacity 0→1 at 300ms
-- **Form focus:** border-color transition at 150ms
+### Dropzone — `.glass-dropzone`, `.glass-dropzone-active`
+
+- Base: `rgba(255,255,255,0.015)` fill, 1px dashed
+  `rgba(255,255,255,0.14)`, no shadow.
+- Active drop: `rgba(113,112,255,0.08)` fill, accent dashed border, subtle
+  `rgba(113,112,255,0.35)` ring.
+
+### Focus, selection, scrollbars
+
+- Keyboard focus: `outline: 1px solid #5E69D1; outline-offset: 2px` on all
+  interactive elements via `:focus-visible`.
+- Selection: `rgba(156,157,161,0.36)`.
+- Scrollbars: 8px, track `var(--bg)`, thumb `#2A2B2E`, hover `#3A3B3F`.
+
+### Landing composition (`src/app/page.tsx`)
+
+1. White announcement strip (product truth: free, no sign-up, browser-only).
+2. 72px sticky translucent header with wordmark, section anchors, Import PDF
+   (secondary pill), Open builder (inverted primary pill).
+3. Hero: left-aligned H1, restrained supporting copy, inverted primary button,
+   translucent Import PDF button, text link, optional monthly download count.
+4. Mono uppercase trust line + 4-cell joined hairline stat grid.
+5. Templates carousel: hairline panel controls with 1px bordered joined cards,
+   white paper preview thumbnails inside dark frames.
+6. How it works: 3-column joined card grid, mono step numbers 01-03.
+7. Import panel: single hairline surface with copy and Import PDF pill.
+8. Optional AI: two-column copy + before/suggestion panel (suggestion uses
+   `--surface-2` and accent label).
+9. Privacy panel + FAQ accordion (hairline dividers, muted answers, accent
+   inline links).
+10. Pre-footer display CTA centered at 72px, inverted + secondary pills.
+11. Dark footer with 4 columns and hairline baseline.
+
+### Builder workspace
+
+- Form column on `--canvas`; stacked 8px-radius form cards (`BaseForm`), each
+  with 1px `--border` and interior inputs on `rgba(255,255,255,0.04)`.
+- Section cards (`FormSection`) use hairlines and hover border, no shadow.
+- Preview column on `--preview-bg` (`#0B0C0D`); page paper stays white inside
+  its own frame. Preview frame: 8px radius, hairline white ring, dark lift.
+- Control bar: hairline surface panel, pill controls; Download PDF is the
+  inverted light split button (main + chevron), dropdown in `.glass-panel`.
+- Mobile: 64px header, sticky segmented `.glass-nav` tabs at `top-16`
+  ("Edit details" / "Preview") with inverted active tab; FAB uses raised dark
+  surface + strong hairline.
+- Dialogs: 12px radius `var(--surface)` panel, `--border-strong` ring, dark
+  backdrop `rgba(0,0,0,0.62)` + blur, inverted primary action pill.
+- AI bottom sheet: 12px top radius, surface fill, white 18% drag handle,
+  hairline sections, inverted Accept pill, secondary Cancel/Regenerate pills.
+- AI Roast modal: dark surface with accent ring score, surface-2 cards, dark
+  share pill buttons; the downloadable share card uses the dark canvas with
+  Inter-only typography.
+
+### Secondary pages
+
+- `/resume-import`: centered mono overline, Inter hero, large `.glass-panel`
+  containing dropzone and inverted/ secondary pills.
+- `/resources`, `/guides/role`, `/compare`, `/templates/[slug]`: dark canvas,
+  hairline cards at 8px radius, blue-violet accent glow only as a faint top
+  radial tint (`rgba(113,112,255,0.10)`), inverted primary CTA pills, step
+  circles in accent tint with accent ink.
+- `/privacy`, `/terms`: narrow prose column, Inter 590 heading, muted body.
+- `/resume-parser`: dark canvas, documentation primitives mapped to tokens,
+  surface-2 table headers, accent borders on selected examples.
+- `/roast/preview`: centered dark surface card with inverted CTA.
 
 ## Do's and Don'ts
 
 ### Do
-- Use Deep Navy as the single signature accent color
-- Use EB Garamond at weight 300 for all display/heading copy
-- Use Inter at 400/500/600 for all body, UI, and navigation
-- Lead with generous whitespace — let content breathe
-- Use pill-shaped buttons for all CTAs
-- Keep borders subtle (`rgba(0,0,0,0.06)`)
-- One primary action per section
+
+- Start on `#08090A` and build depth with `#0F1011` / `#141516` /
+  `rgba(255,255,255,0.08)` hairlines.
+- Use Inter at 510/590 with negative tracking for headings and UI.
+- Use `.cta-primary` (inverted light pill) for the main action and
+  `.cta-secondary` for the companion action.
+- Keep color to small meaning-bearing moments: accent links/icons, success
+  saved state, error destructive actions, winner badges.
+- Use 8px radii for cards/inputs, 12px for dialogs/chrome, 9999px for pills.
+- Preserve NoiceResume's product copy and truth (free, no account, local
+  storage, local PDF parsing, optional AI that sends selected text only).
+- Use the mono uppercase label sparingly for overlines and metadata.
+- Use `.glass-panel` for panels and `--border` for dividers; avoid shadows on
+  resting cards.
 
 ### Don't
-- Don't introduce secondary accent colors or gradients as decoration
-- Don't bold display copy — Garamond stays at weight 300
-- Don't use emoji in copy or UI
-- Don't use exclamation marks in body copy
-- Don't include fake testimonials or inflated social proof
-- Don't use sharp angles (0px radius) on interactive elements
-- Don't fill whitespace just because it's there
-- Don't use "amazing," "incredible," "revolutionary," or similar superlatives
 
-## Responsive Behavior
+- Don't reintroduce `#F5F5F7` ivory canvases, Deep Navy `#1E3A5F` site chrome,
+  `EB_Garamond`, or `font-light` display headings.
+- Don't place `text-white` on light/inverted/accent buttons where dark ink is
+  required for contrast.
+- Don't use large blurred gradient blobs, glow shadows, colored card shadows,
+  or purple gradient text.
+- Don't use Linear's brand name, product claims, or taglines in NoiceResume
+  copy (for example "Built for the future. Available today.").
+- Don't invent testimonials, user counts, or superlatives.
+- Don't use emoji in marketing copy or UI labels (the plain "✓" saved status
+  and arrow glyphs are functional marks).
+- Don't ship production deploys without explicit Board (Love) approval; use
+  `npm run deploy` for the `v2` preview only.
 
-| Breakpoint | Width | Changes |
-|------------|-------|---------|
-| Mobile | < 640px | Hero: 60px → 36px; cards 1-up; nav hamburger |
-| Tablet | 640-1024px | Cards 2-up; hero at 48px |
-| Desktop | 1024-1280px | Full layout; cards 3-up |
-| Wide | > 1280px | Content caps at 1200px |
+## Migration Notes
 
-### Collapsing Strategy
-- Top nav → hamburger below 768px
-- Feature grids: 3-up → 2-up → 1-up
-- Hero shrinks proportionally
-
-## Migration & Coexistence
-
-This brand identity replaces the earlier ElevenLabs-inspired design analysis (DESIGN.md v0). Some legacy class names (`notion-card`, `notion-input`, etc.) remain in the codebase for backward compatibility. New components should use the tokens defined here.
-
-### Migration Path
-1. Components reference CSS custom properties (`--accent`, `--canvas`, etc.)
-2. Tailwind utility classes use the extended theme colors
-3. Legacy `.notion-*` classes remain functional but are deprecated
+- Legacy `.notion-*` aliases in `globals.css` now map to dark tokens
+  (`--notion-white` → surface, `--notion-blue` → accent,
+  `--notion-warm-white` → canvas, etc.).
+- `tailwind.config.js` exposes `canvas`, `surface`, `surface-2`, `fg`, `body`,
+  `muted`, `muted-subtle`, `border`, `border-strong`, `accent` for utilities.
+- The PDF resume theme picker (`ThemeForm/constants.ts`, default Deep Navy
+  `#1E3A5F`) is intentionally separate: it styles the exported resume, while
+  the site UI follows this dark system.
+- All pages are static-exported (`output: export`); preview clean URLs are
+  served with `.html` fallback.
 
 ---
 
-*Last updated: 2026-05-16*
-*Brand identity v1.0*
+*Last updated: 2026-12-27*
+*Interface system v2.0 — Linear-derived dark system adopted for NoiceResume*
