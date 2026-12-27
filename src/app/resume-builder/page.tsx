@@ -7,9 +7,10 @@ import { Resume } from "components/Resume";
 import { FloatingDownloadButton } from "components/Resume/FloatingDownloadButton";
 import { CelebrationOverlay } from "components/CelebrationOverlay";
 import { changeSettings, changeShowForm } from "lib/redux/settingsSlice";
-import { setResume, initialResumeState } from "lib/redux/resumeSlice";
-import { initialSettings } from "lib/redux/settingsSlice";
+import { setResume } from "lib/redux/resumeSlice";
 import { END_HOME_RESUME } from "home/constants";
+import { ClearResumeDialog } from "components/ClearResumeDialog";
+import { clearResumeStateAndReload } from "lib/redux/clear-resume";
 import { captureBuilderSession, captureTemplateSelected, captureFirstRunPreFill, captureQuickStartSelected, captureOnboardingHintDismissed, captureSectionAutoShown } from "lib/analytics";
 import { getTemplateMeta, resolveTemplateId } from "lib/templates";
 import StructuredData from "components/StructuredData";
@@ -19,6 +20,7 @@ export default function Create() {
   const [mobileTab, setMobileTab] = useState<"form" | "preview">("preview");
   const [isMobile, setIsMobile] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
+  const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
   const dispatch = useDispatch();
   const searchParams = useSearchParams();
@@ -178,13 +180,7 @@ export default function Create() {
             </div>
             <div className="flex items-center gap-2">
               <button
-                onClick={() => {
-                  localStorage.setItem("open-resume-state", JSON.stringify({
-                    resume: structuredClone(initialResumeState),
-                    settings: initialSettings,
-                  }));
-                  window.location.reload();
-                }}
+                onClick={() => setShowClearConfirm(true)}
                 className="shrink-0 rounded-[8px] px-3 py-1 text-xs font-medium transition-colors hover:bg-white/[0.06]"
                 style={{ color: "var(--error, #DC2626)", border: "1px solid rgba(235,87,87,0.28)" }}
                 aria-label="Clear all fields"
@@ -232,6 +228,15 @@ export default function Create() {
         </div>
       </div>
       <FloatingDownloadButton onMilestone={handleMilestone} />
+      {showClearConfirm && (
+        <ClearResumeDialog
+          onCancel={() => setShowClearConfirm(false)}
+          onConfirm={() => {
+            setShowClearConfirm(false);
+            clearResumeStateAndReload();
+          }}
+        />
+      )}
     </main>
   );
 }
