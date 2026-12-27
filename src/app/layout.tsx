@@ -32,7 +32,7 @@ export const metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-default.svg",
+        url: "/og-default.png",
         width: 1200,
         height: 630,
         alt: "NoiceResume - Free AI Resume Builder",
@@ -44,7 +44,7 @@ export const metadata = {
     title: "NoiceResume - Free AI Resume Builder",
     description:
       "Create a professional resume in minutes. Free, no sign-up, ATS-optimized templates with AI-powered suggestions.",
-    images: ["/og-default.svg"],
+    images: ["/og-default.png"],
   },
   robots: {
     index: true,
@@ -63,7 +63,7 @@ export const metadata = {
   other: {
     "og:image:width": "1200",
     "og:image:height": "630",
-    "og:image:type": "image/svg+xml",
+    "og:image:type": "image/png",
   },
 };
 

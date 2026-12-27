@@ -13,14 +13,14 @@ export const metadata: Metadata = {
       "Expert guides on resume writing, ATS optimization, and career advice.",
     type: "website",
     url: `${SITE_URL}/resources`,
-    images: [{ url: "/og-resources.svg", width: 1200, height: 630, alt: "Resume Resources & Guides" }],
+    images: [{ url: "/og-resources.png", width: 1200, height: 630, alt: "Resume Resources & Guides" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Resume Resources & Guides — NoiceResume",
     description:
       "Expert guides on resume writing, ATS optimization, and career advice.",
-    images: ["/og-resources.svg"],
+    images: ["/og-resources.png"],
   },
   alternates: {
     canonical: `${SITE_URL}/resources`,

@@ -13,14 +13,14 @@ export const metadata: Metadata = {
       "Upload your resume to see how well it parses through ATS systems. Test your resume formatting and optimize for applicant tracking systems.",
     type: "website",
     url: `${SITE_URL}/resume-parser`,
-    images: [{ url: "/og-default.svg", width: 1200, height: 630, alt: "Resume Parser — AI Resume Analysis" }],
+    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "Resume Parser — AI Resume Analysis" }],
   },
   twitter: {
     card: "summary_large_image",
     title: "Resume Parser — AI Resume Analysis | NoiceResume",
     description:
       "Upload your resume to see how well it parses through ATS systems.",
-    images: ["/og-default.svg"],
+    images: ["/og-default.png"],
   },
   alternates: {
     canonical: `${SITE_URL}/resume-parser`,

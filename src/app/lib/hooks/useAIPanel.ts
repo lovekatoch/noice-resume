@@ -12,7 +12,9 @@ import {
 const COOLDOWN_STORAGE_KEY = "noiceresume_ai_cooldown";
 const COUNT_STORAGE_KEY = "noiceresume_ai_count";
 const CACHE_STORAGE_KEY = "noiceresume_ai_cache";
-const COOLDOWN_SECONDS = 60;
+// Short pause prevents accidental double requests while still letting someone
+// rewrite a summary and a few bullets in one sitting.
+const COOLDOWN_SECONDS = 3;
 const REGENERATE_LIMIT = 3;
 
 // Worker direct URL (bypasses Next.js static export)

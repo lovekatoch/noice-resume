@@ -16,7 +16,7 @@ export const metadata: Metadata = {
     locale: "en_US",
     images: [
       {
-        url: "/og-default.svg",
+        url: "/og-builder.png",
         width: 1200,
         height: 630,
         alt: "NoiceResume — Free Resume Builder",
@@ -28,7 +28,7 @@ export const metadata: Metadata = {
     title: "Free Resume Builder — No Sign-Up | NoiceResume",
     description:
       "Create a professional resume with ATS-optimized templates, PDF import, and AI-powered suggestions.",
-    images: ["/og-default.svg"],
+    images: ["/og-builder.png"],
   },
   alternates: {
     canonical: `${SITE_URL}/resume-builder`,

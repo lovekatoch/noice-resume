@@ -18,7 +18,7 @@ import {
   faqPageSchema,
 } from "lib/structured-data";
 
-import { fetchDownloadStats } from "lib/analytics";
+import { captureLandingCtaClick } from "lib/analytics";
 import { TEMPLATE_META } from "lib/templates";
 
 // ─── ICONS ─────────────────────────────────────────────────────────
@@ -207,7 +207,7 @@ function LandingHeader() {
 
 // ─── HERO ──────────────────────────────────────────────────────────
 
-function Hero({ monthCount }: { monthCount: number }) {
+function Hero() {
   const router = useRouter();
   const [savedName, setSavedName] = useState<string | null>(null);
 
@@ -223,11 +223,13 @@ function Hero({ monthCount }: { monthCount: number }) {
   }, []);
 
   const handleStartFresh = () => {
+    captureLandingCtaClick({ ctaLabel: "Begin your resume", ctaLocation: "hero" });
     localStorage.removeItem("open-resume-state");
     router.push("/resume-builder");
   };
 
   const handleContinue = () => {
+    captureLandingCtaClick({ ctaLabel: "Continue resume", ctaLocation: "hero" });
     router.push("/resume-builder");
   };
 
@@ -276,7 +278,7 @@ function Hero({ monthCount }: { monthCount: number }) {
             <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--fun-yellow)] text-[#15130C]">
               <Sparkle />
             </span>
-            Less formatting, more you
+            Free forever · No sign-up · No watermark
           </div>
 
           <h1
@@ -298,11 +300,11 @@ function Hero({ monthCount }: { monthCount: number }) {
           </h1>
 
           <p
-            className="hero-rise mt-5 max-w-[560px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]"
+            className="hero-rise mt-5 max-w-[580px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]"
             style={{ animationDelay: "170ms" }}
           >
-            Start from a blank page or bring your old PDF. Edit on the left, watch the
-            page redraw on the right, then download the PDF.
+            Build an ATS-ready resume in minutes. Start blank or import your old PDF,
+            edit with a live preview, and download it free — no account, no watermark.
           </p>
 
           <div
@@ -319,29 +321,18 @@ function Hero({ monthCount }: { monthCount: number }) {
             <ImportButton className="w-full sm:w-auto" />
           </div>
 
-          {(monthCount > 0 || savedName) && (
+          {savedName && (
             <div
               className="hero-rise mt-6 flex flex-wrap items-center justify-center gap-x-5 gap-y-2"
               style={{ animationDelay: "320ms" }}
             >
-              {monthCount > 0 && (
-                <p className="text-[13px] leading-[20px] text-[var(--muted)]">
-                  <span className="font-[510] tabular-nums text-[var(--fg)]">
-                    {monthCount.toLocaleString()}+
-                  </span>{" "}
-                  resumes built this month
-                </p>
-              )}
-
-              {savedName && (
-                <button
-                  onClick={handleContinue}
-                  className="inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
-                >
-                  Continue &ldquo;{savedName}&rdquo;
-                  <ArrowRight />
-                </button>
-              )}
+              <button
+                onClick={handleContinue}
+                className="inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--muted)] transition-colors hover:text-[var(--fg)]"
+              >
+                Continue &ldquo;{savedName}&rdquo;
+                <ArrowRight />
+              </button>
             </div>
           )}
         </div>
@@ -704,6 +695,7 @@ function FinalCTA() {
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
           <button
             onClick={() => {
+              captureLandingCtaClick({ ctaLabel: "Begin your resume", ctaLocation: "final_cta" });
               localStorage.removeItem("open-resume-state");
               router.push("/resume-builder");
             }}
@@ -819,14 +811,6 @@ function SiteFooter() {
 // ─── MAIN PAGE ──────────────────────────────────────────────────────
 
 export default function Home() {
-  const [monthCount, setMonthCount] = useState(0);
-
-  useEffect(() => {
-    void fetchDownloadStats().then((stats) => {
-      if (stats) setMonthCount(stats.thisMonth);
-    });
-  }, []);
-
   return (
     <>
       <LandingHeader />
@@ -845,7 +829,7 @@ export default function Home() {
             faqPageSchema(FAQ),
           ]}
         />
-        <Hero monthCount={monthCount} />
+        <Hero />
         <Marquee />
         <TemplatePreviews />
         <HowItWorks />

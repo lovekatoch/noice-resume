@@ -2,7 +2,11 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { captureCampaignAttribution, captureShareAttributedVisit } from "lib/analytics";
+import {
+  captureCampaignAttribution,
+  captureShareAttributedVisit,
+  getTrafficSource,
+} from "lib/analytics";
 
 export function PageViewTracker() {
   const pathname = usePathname();
@@ -44,7 +48,11 @@ export function PageViewTracker() {
     void fetch(`${workerUrl}/view`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: pathname, referrer }),
+      body: JSON.stringify({
+        path: pathname,
+        referrer,
+        source: getTrafficSource(),
+      }),
       keepalive: true,
     }).catch(() => {});
   }, [pathname]);
