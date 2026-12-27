@@ -2,10 +2,12 @@
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDispatch } from "react-redux";
+import { EyeIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
 import { ResumeForm } from "components/ResumeForm";
 import { Resume } from "components/Resume";
 import { FloatingDownloadButton } from "components/Resume/FloatingDownloadButton";
 import { CelebrationOverlay } from "components/CelebrationOverlay";
+import { Mascot } from "components/fun/Mascot";
 import { changeSettings, changeShowForm } from "lib/redux/settingsSlice";
 import { setResume } from "lib/redux/resumeSlice";
 import { END_HOME_RESUME } from "home/constants";
@@ -139,23 +141,27 @@ export default function Create() {
             <button
               onClick={() => setMobileTab("form")}
               aria-pressed={mobileTab === "form"}
-              className={`rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+              aria-controls="builder-form-panel"
+              className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
                 mobileTab === "form"
                   ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
+              <PencilSquareIcon className="h-4 w-4" aria-hidden="true" />
               Edit details
             </button>
             <button
               onClick={() => setMobileTab("preview")}
               aria-pressed={mobileTab === "preview"}
-              className={`rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+              aria-controls="builder-preview-panel"
+              className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
                 mobileTab === "preview"
                   ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                   : "text-[var(--muted)] hover:text-[var(--fg)]"
               }`}
             >
+              <EyeIcon className="h-4 w-4" aria-hidden="true" />
               Preview
             </button>
           </div>
@@ -164,17 +170,16 @@ export default function Create() {
 
       {showOnboarding && (
         <div className="shrink-0 px-3 pt-2 md:px-4 md:pt-3">
-          <div className="glass-panel glass-strong flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:px-4 md:py-3">
-            <div className="mt-0.5 flex h-5 w-5 shrink-0 items-center justify-center rounded-[6px] text-[11px] font-[590] md:mt-0"
-              style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
-            >
-              i
-            </div>
+          <div className="builder-onboarding glass-panel glass-strong flex items-start gap-2.5 rounded-[12px] px-3 py-2.5 text-sm md:items-center md:gap-3 md:px-4 md:py-2">
+            <Mascot size={40} sparkles={false} className="mt-0.5 shrink-0 md:mt-0" />
             <div className="flex-1 min-w-0">
               <p className="font-medium" style={{ color: "var(--fg)" }}>
                 Get started in seconds
               </p>
-              <p className="text-[12px] mt-0.5 leading-snug md:text-[13px]" style={{ color: "var(--muted)" }}>
+              <p
+                className="builder-onboarding-copy text-[12px] mt-0.5 leading-snug md:text-[13px]"
+                style={{ color: "var(--muted)" }}
+              >
                 We&rsquo;ve filled in sample content so you can preview the format. Edit any field or download as-is.
               </p>
             </div>
@@ -208,6 +213,7 @@ export default function Create() {
       <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)]">
         {/* Left panel — Form */}
         <div
+          id="builder-form-panel"
           className="md:col-span-5 md:h-full md:min-h-0 md:overflow-hidden"
           style={{
             display: isMobile && mobileTab !== "form" ? "none" : undefined,
@@ -218,6 +224,7 @@ export default function Create() {
 
         {/* Right panel — Preview shell */}
         <div
+          id="builder-preview-panel"
           className="ambient-preview md:col-span-7 md:h-full md:min-h-0 md:overflow-hidden md:border-l"
           style={{
             display: isMobile && mobileTab !== "preview" ? "none" : undefined,

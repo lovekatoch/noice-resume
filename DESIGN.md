@@ -420,6 +420,34 @@ Gen Z audience. It stays opt-in per section and keeps product copy truthful.
   layer is the sanctioned exception to the "no glow shadows / gradient blobs"
   rule, which still applies to product chrome and builder surfaces.
 
+## Builder fun layer
+
+The resume builder reuses the landing fun tokens sparingly, only on chrome and
+feedback; the form fields and the resume paper stay quiet and readable.
+
+- **Section stickers:** `SectionBadge` tiles (lime personal details, yellow
+  settings, sky work experience, yellow education, coral projects, violet
+  skills, pink custom) sit beside every form heading with a slight tilt that
+  straightens on card hover/focus-within. "Add" buttons carry a matching tinted
+  plus chip.
+- **Settings:** `Resume Settings` shows a template chip and a **Surprise me**
+  button that rolls a random template + theme colour + suggested font (same
+  logic as the landing shuffle). Theme swatches and font/size chips lift on
+  hover.
+- **Onboarding + feedback:** the builder onboarding banner uses the `Mascot`
+  at 40px with balanced copy; the celebration overlay reuses the mascot;
+  `AutoSaveIndicator` is a lime-dot "Saved on this device" pill; the control
+  bar shows a pulsing lime "Live preview" dot.
+- **Preview stage:** the preview column gets a faint indigo dot grid and paper
+  settle animation; the resume sheet lifts on hover (`hover: hover` only).
+- **Menus:** export format rows and the floating actions menu use tinted icon
+  chips (PDF lime, DOCX sky, TXT yellow, JSON violet; Clear coral, Import sky,
+  Download lime) and a short scale/fade entrance.
+- **Motion rules:** same as the landing layer — `transform`/`opacity` only,
+  hover effects gated by `@media (hover: hover)`, all animations/transitions
+  disabled under `prefers-reduced-motion`. Avoid adding looping motion inside
+  the form or preview paper.
+
 ## Migration Notes
 
 - Legacy `.notion-*` aliases in `globals.css` now map to dark tokens

@@ -152,15 +152,14 @@ export function DownloadConfirmDialog({
       >
         <div className="flex items-start gap-3">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-[10px]"
+            className="flex h-10 w-10 shrink-0 -rotate-3 items-center justify-center rounded-[10px] text-[#15130C]"
             style={{
-              color: "var(--accent)",
-              backgroundColor: "var(--accent-light)",
-              border: "1px solid var(--border)",
+              backgroundColor: "var(--fun-lime)",
+              boxShadow: "0 8px 18px -10px rgba(0,0,0,0.55)",
             }}
             aria-hidden="true"
           >
-            <ArrowDownTrayIcon className="h-5 w-5" />
+            <ArrowDownTrayIcon className="h-5 w-5" strokeWidth={2.2} />
           </span>
           <div className="min-w-0 flex-1">
             <h2
@@ -263,7 +262,7 @@ export function DownloadConfirmDialog({
             type="button"
             onClick={onConfirm}
             disabled={isBusy}
-            className="cta-primary inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-[510] disabled:cursor-not-allowed disabled:opacity-60"
+            className="cta-primary fun-cta group inline-flex min-w-[150px] items-center justify-center gap-2 rounded-full px-5 py-2.5 text-sm font-[510] disabled:cursor-not-allowed disabled:opacity-60"
           >
             {isBusy ? (
               <span

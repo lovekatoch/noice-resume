@@ -994,3 +994,249 @@ textarea::placeholder {
     display: none;
   }
 }
+
+/* ─────────────────────────────────────────────────────────────────
+   BUILDER CHARM — playful layer for the resume builder workspace
+   ───────────────────────────────────────────────────────────────── */
+
+/* Section sticker tiles */
+.section-badge {
+  transform: rotate(-4deg);
+  box-shadow:
+    0 5px 12px -6px rgba(0, 0, 0, 0.6),
+    inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 380ms cubic-bezier(0.34, 1.56, 0.64, 1);
+  will-change: transform;
+}
+.builder-card {
+  border-color: var(--border);
+  transition:
+    border-color 200ms var(--ease-glass),
+    box-shadow 260ms var(--ease-glass);
+}
+.builder-card:focus-within .section-badge {
+  transform: rotate(4deg) scale(1.06);
+}
+
+.builder-add-btn {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease;
+}
+.builder-add-btn:active {
+  transform: translateY(0) scale(0.99);
+}
+
+.builder-add-plus {
+  transition: transform 320ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Onboarding copy balances so the last word never sits alone */
+.builder-onboarding-copy {
+  text-wrap: balance;
+}
+
+/* Settings shuffle + swatches + selection chips */
+.builder-shuffle {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 220ms ease;
+}
+.builder-shuffle:active {
+  transform: translateY(0) scale(0.97);
+}
+.theme-swatch {
+  transition:
+    transform 220ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    box-shadow 220ms ease;
+}
+.theme-swatch:active {
+  transform: scale(0.94);
+}
+.builder-selection {
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 160ms ease,
+    border-color 160ms ease,
+    color 160ms ease;
+}
+
+/* Onboarding banner */
+@keyframes builder-banner-in {
+  from { opacity: 0; transform: translateY(-8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+.builder-onboarding {
+  overflow: hidden;
+  background-image: linear-gradient(
+    100deg,
+    rgba(201, 242, 92, 0.07),
+    transparent 42%,
+    rgba(116, 215, 255, 0.055)
+  );
+  animation: builder-banner-in 420ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Builder header sticker pill */
+@keyframes builder-pill-in {
+  from { opacity: 0; transform: translateY(-6px) rotate(-9deg) scale(0.9); }
+  to { opacity: 1; transform: translateY(0) rotate(-2deg) scale(1); }
+}
+.builder-nav-pill {
+  animation: builder-pill-in 480ms cubic-bezier(0.34, 1.56, 0.64, 1) 140ms both;
+}
+
+/* Preview canvas + paper */
+.builder-stage {
+  background-image:
+    radial-gradient(70% 45% at 18% 0%, rgba(113, 112, 255, 0.16), transparent 70%),
+    radial-gradient(55% 40% at 88% 6%, rgba(255, 216, 77, 0.09), transparent 70%),
+    radial-gradient(rgba(255, 255, 255, 0.07) 1px, transparent 1px);
+  background-size: auto, auto, 22px 22px;
+}
+@keyframes paper-settle {
+  from { opacity: 0; transform: translateY(14px) scale(0.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.builder-paper {
+  box-shadow:
+    0 24px 60px -24px rgba(0, 0, 0, 0.6),
+    0 0 70px -32px rgba(113, 112, 255, 0.5);
+  transition:
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 420ms ease;
+  animation: paper-settle 560ms cubic-bezier(0.22, 1, 0.36, 1) 60ms backwards;
+}
+
+/* Control bar bits */
+.builder-live-dot {
+  animation: builder-live-pulse 2.4s ease-in-out infinite;
+}
+@keyframes builder-live-pulse {
+  0%, 100% { opacity: 0.6; transform: scale(0.88); }
+  50% { opacity: 1; transform: scale(1.18); }
+}
+.builder-icon-btn {
+  transition:
+    transform 180ms cubic-bezier(0.34, 1.56, 0.64, 1),
+    background-color 160ms ease;
+}
+
+/* Download button group */
+.builder-export-group {
+  transition:
+    transform 220ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 240ms ease;
+}
+.builder-export-group:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Dropdown menus */
+@keyframes builder-menu-in {
+  from { opacity: 0; transform: translateY(-6px) scale(0.97); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.builder-menu-enter {
+  animation: builder-menu-in 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Floating actions menu button */
+.builder-fab svg {
+  transition: transform 280ms cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+@media (hover: hover) {
+  .builder-card:hover {
+    border-color: var(--border-strong);
+  }
+  .builder-card:hover .section-badge {
+    transform: rotate(4deg) scale(1.07);
+  }
+  .builder-card:hover .builder-add-plus,
+  .builder-add-btn:hover .builder-add-plus {
+    transform: scale(1.18);
+  }
+  .builder-add-btn:hover {
+    transform: translateY(-2px);
+  }
+  .builder-shuffle:hover {
+    transform: translateY(-2px) rotate(-1.2deg);
+    box-shadow: 0 10px 22px -10px rgba(255, 216, 77, 0.55);
+  }
+  .builder-add-btn:hover {
+    transform: translateY(-2px);
+    border-color: var(--accent);
+  }
+  .theme-swatch:hover {
+    transform: scale(1.1);
+  }
+  .builder-selection:hover {
+    transform: translateY(-1px);
+  }
+  .builder-icon-btn:hover {
+    transform: scale(1.12);
+  }
+  .builder-export-group:hover {
+    transform: translateY(-2px);
+    box-shadow:
+      0 10px 24px -12px rgba(255, 255, 255, 0.35),
+      0 0 0 1px rgba(255, 255, 255, 0.16);
+  }
+  .builder-fab:hover {
+    border-color: rgba(201, 242, 92, 0.5);
+    box-shadow: 0 12px 26px -12px rgba(0, 0, 0, 0.7);
+  }
+  .builder-fab:hover svg {
+    transform: rotate(90deg) scale(1.08);
+  }
+  .builder-paper:hover {
+    transform: translateY(-3px) rotate(-0.25deg);
+    box-shadow:
+      0 30px 70px -26px rgba(0, 0, 0, 0.7),
+      0 0 90px -30px rgba(113, 112, 255, 0.6);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .builder-onboarding,
+  .builder-nav-pill,
+  .builder-menu-enter,
+  .builder-paper,
+  .builder-live-dot {
+    animation: none !important;
+  }
+  .builder-card,
+  .section-badge,
+  .builder-add-btn,
+  .builder-add-plus,
+  .builder-shuffle,
+  .theme-swatch,
+  .builder-selection,
+  .builder-export-group,
+  .builder-icon-btn,
+  .builder-fab svg,
+  .builder-paper {
+    transition: none !important;
+  }
+  .section-badge,
+  .builder-paper,
+  .builder-paper:hover,
+  .builder-card:hover .section-badge,
+  .builder-card:focus-within .section-badge,
+  .builder-card:hover .builder-add-plus,
+  .builder-add-btn:hover .builder-add-plus,
+  .builder-shuffle:hover,
+  .theme-swatch:hover,
+  .theme-swatch:active,
+  .builder-selection:hover,
+  .builder-icon-btn:hover,
+  .builder-export-group:hover,
+  .builder-export-group:active,
+  .builder-fab:hover svg,
+  .builder-add-btn:hover,
+  .builder-add-btn:active {
+    transform: none !important;
+  }
+}

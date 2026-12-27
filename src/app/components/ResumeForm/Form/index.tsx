@@ -36,6 +36,7 @@ import {
 } from "lib/redux/resumeSlice";
 import { useSound } from "lib/sound/provider";
 import { captureFirstSectionAdded, captureFormFieldEdited } from "lib/analytics";
+import { SectionBadge } from "components/fun/SectionBadge";
 
 /**
  * BaseForm is the bare bone form, i.e. just the outline with no title and no control buttons.
@@ -49,10 +50,9 @@ export const BaseForm = ({
   className?: string;
 }) => (
   <section
-    className={`flex w-full flex-col gap-3 border ${className}`}
+    className={`builder-card flex w-full flex-col gap-3 border ${className ?? ""}`}
     style={{
       backgroundColor: "var(--surface)",
-      borderColor: "var(--border)",
       borderRadius: 12,
       padding: "18px",
       marginBottom: "12px",
@@ -68,6 +68,14 @@ const FORM_TO_ICON: { [section in ShowForm]: typeof BuildingOfficeIcon } = {
   projects: LightBulbIcon,
   skills: WrenchIcon,
   custom: WrenchIcon,
+};
+
+const FORM_TO_BADGE_COLOR: { [section in ShowForm]: string } = {
+  workExperiences: "var(--fun-sky)",
+  educations: "var(--fun-yellow)",
+  projects: "var(--fun-coral)",
+  skills: "var(--fun-violet)",
+  custom: "var(--fun-pink)",
 };
 
 export const Form = ({
@@ -122,6 +130,7 @@ export const Form = ({
   };
 
   const Icon = FORM_TO_ICON[form];
+  const badgeColor = FORM_TO_BADGE_COLOR[form];
 
   return (
     <BaseForm
@@ -133,20 +142,31 @@ export const Form = ({
         className="flex items-center justify-between gap-2"
         onClick={() => setShowForm(!showForm)}
       >
-        <div className="flex grow cursor-pointer items-center gap-2 min-w-0">
-          <Icon className="h-5 w-5 shrink-0" style={{ color: "var(--accent)" }} aria-hidden="true" />
+        <div className="flex grow cursor-pointer items-center gap-2.5 min-w-0">
+          <SectionBadge color={badgeColor}>
+            <Icon className="h-[17px] w-[17px]" strokeWidth={2.2} />
+          </SectionBadge>
           <input
             type="text"
             className="block w-full cursor-pointer border-b border-transparent bg-transparent text-base font-semibold outline-none"
             style={{ color: "var(--fg)" }}
             value={heading}
             onChange={(e) => setHeading(e.target.value)}
+            aria-label="Section heading"
           />
           {sectionCount > 0 && (
-            <div className="flex items-center gap-0.5 shrink-0 ml-1" style={{ color: "var(--accent)" }}>
-              <RectangleStackIcon className="h-3.5 w-3.5" aria-hidden="true" />
-              <span className="text-xs font-semibold leading-none">{sectionCount}</span>
-            </div>
+            <span
+              className="ml-1 inline-flex shrink-0 items-center gap-1 rounded-full px-1.5 py-0.5 text-[11px] font-semibold leading-none"
+              style={{
+                color: "var(--body)",
+                backgroundColor: "var(--surface-2)",
+                border: "1px solid var(--border)",
+              }}
+              title={`${sectionCount} ${sectionCount === 1 ? "entry" : "entries"}`}
+            >
+              <RectangleStackIcon className="h-3 w-3" aria-hidden="true" />
+              {sectionCount}
+            </span>
           )}
         </div>
         <div className="flex items-center gap-1 shrink-0" onClick={(e) => e.stopPropagation()}>
@@ -180,16 +200,22 @@ export const Form = ({
               dispatch(addSectionInForm({ form }));
               void play("interaction.tap");
             }}
-            className="w-full rounded-[12px] border border-dashed py-2.5 text-sm font-medium transition-colors hover:bg-[var(--accent-light)]"
+            className="builder-add-btn group flex w-full items-center justify-center gap-2 rounded-[10px] border border-dashed py-2.5 text-sm font-[510] hover:bg-[var(--accent-light)]"
             style={{
               borderColor: "var(--border-strong)",
               color: "var(--accent)",
             }}
           >
-            <PlusSmallIcon
-              className="-ml-0.5 mr-1.5 h-4 w-4 inline"
-              aria-hidden="true"
-            />
+            <span
+              className="builder-add-plus flex h-5 w-5 items-center justify-center rounded-full text-[#15130C]"
+              style={{ backgroundColor: badgeColor }}
+            >
+              <PlusSmallIcon
+                className="h-3.5 w-3.5"
+                strokeWidth={2.6}
+                aria-hidden="true"
+              />
+            </span>
             {addButtonText}
           </button>
         </div>

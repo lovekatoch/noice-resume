@@ -11,7 +11,8 @@ import { selectThemeColor } from "lib/redux/settingsSlice";
 import { ResumeProfile } from "lib/redux/types";
 import { useAIPanel } from "lib/hooks/useAIPanel";
 import { useState } from "react";
-import { UserCircleIcon } from "@heroicons/react/24/outline";
+import { UserIcon } from "@heroicons/react/24/outline";
+import { SectionBadge } from "components/fun/SectionBadge";
 
 export const ProfileForm = () => {
   const profile = useAppSelector(selectProfile);
@@ -101,12 +102,10 @@ Write a compelling professional summary / sales pitch for this candidate based o
 
   return (
     <BaseForm>
-      <div className="flex items-center gap-2">
-        <UserCircleIcon
-          className="h-5 w-5 shrink-0"
-          style={{ color: "var(--accent)" }}
-          aria-hidden="true"
-        />
+      <div className="flex items-center gap-2.5">
+        <SectionBadge color="var(--fun-lime)">
+          <UserIcon className="h-[17px] w-[17px]" strokeWidth={2.2} />
+        </SectionBadge>
         <h2
           className="font-body text-base font-semibold"
           style={{ color: "var(--fg)" }}

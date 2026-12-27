@@ -1,33 +1,73 @@
 import type { CSSProperties } from "react";
 
+interface MascotProps {
+  /** Rendered edge length in pixels. */
+  size?: number;
+  /** Show the two twinkling stars around the character. */
+  sparkles?: boolean;
+  className?: string;
+}
+
 /** Friendly paper-sheet character that greets people near the final CTA. */
-export function Mascot() {
+export function Mascot({
+  size = 82,
+  sparkles = true,
+  className = "mb-4",
+}: MascotProps) {
+  const scale = size / 82;
+
   return (
     <div
-      className="mascot-float relative mb-4 inline-flex items-center justify-center"
+      className={`mascot-float relative inline-flex items-center justify-center ${className}`.trim()}
       style={{ "--sticker-rot": "-3deg" } as CSSProperties}
       aria-hidden="true"
     >
-      <span
-        className="fun-twinkle absolute -left-10 -top-2 text-[var(--fun-yellow)]"
-        style={{ "--twinkle-delay": "-0.4s" } as CSSProperties}
-      >
-        <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2c.5 4.8 2.2 6.5 7 7-4.8.5-6.5 2.2-7 7-.5-4.8-2.2-6.5-7-7 4.8-.5 6.5-2.2 7-7Z" />
-        </svg>
-      </span>
-      <span
-        className="fun-twinkle absolute -right-9 top-1 text-[var(--fun-lime)]"
-        style={{ "--twinkle-delay": "-1.6s" } as CSSProperties}
-      >
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M12 2c.5 4.8 2.2 6.5 7 7-4.8.5-6.5 2.2-7 7-.5-4.8-2.2-6.5-7-7 4.8-.5 6.5-2.2 7-7Z" />
-        </svg>
-      </span>
+      {sparkles && (
+        <>
+          <span
+            className="fun-twinkle absolute text-[var(--fun-yellow)]"
+            style={
+              {
+                left: -40 * scale,
+                top: -8 * scale,
+                "--twinkle-delay": "-0.4s",
+              } as CSSProperties
+            }
+          >
+            <svg
+              width={Math.round(18 * scale)}
+              height={Math.round(18 * scale)}
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 2c.5 4.8 2.2 6.5 7 7-4.8.5-6.5 2.2-7 7-.5-4.8-2.2-6.5-7-7 4.8-.5 6.5-2.2 7-7Z" />
+            </svg>
+          </span>
+          <span
+            className="fun-twinkle absolute text-[var(--fun-lime)]"
+            style={
+              {
+                right: -36 * scale,
+                top: 4 * scale,
+                "--twinkle-delay": "-1.6s",
+              } as CSSProperties
+            }
+          >
+            <svg
+              width={Math.round(14 * scale)}
+              height={Math.round(14 * scale)}
+              viewBox="0 0 24 24"
+              fill="currentColor"
+            >
+              <path d="M12 2c.5 4.8 2.2 6.5 7 7-4.8.5-6.5 2.2-7 7-.5-4.8-2.2-6.5-7-7 4.8-.5 6.5-2.2 7-7Z" />
+            </svg>
+          </span>
+        </>
+      )}
 
       <svg
-        width="82"
-        height="82"
+        width={size}
+        height={size}
         viewBox="0 0 96 96"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
