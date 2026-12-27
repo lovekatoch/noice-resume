@@ -67,9 +67,6 @@ function HeroSection({ guide }: { guide: RoleGuideMeta }) {
         backgroundImage: `radial-gradient(ellipse 55% 45% at 50% 0%, rgba(113,112,255,0.10) 0%, transparent 70%)`,
       }} />
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        <p className="mb-4 text-xs font-medium uppercase tracking-[0.4px]" style={{ color: "var(--accent)" }}>
-          {guide.role} Resume Guide
-        </p>
         <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
           {guide.headline}
         </h1>
@@ -83,7 +80,7 @@ function HeroSection({ guide }: { guide: RoleGuideMeta }) {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Build Your Resume Free
+          Build your resume
           <ArrowRightIcon />
         </button>
       </div>
@@ -198,12 +195,9 @@ function CTASection() {
         className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-8 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Put this guide into action
         </h2>
-        <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
-          Stop wrestling with formatting. Build your resume in minutes with NoiceResume.
-        </p>
         <button
           onClick={() => {
             localStorage.removeItem("open-resume-state");
@@ -211,21 +205,9 @@ function CTASection() {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Build Your Resume Now
+          Build your resume
           <ArrowRightIcon />
         </button>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <section className="px-6 py-10" style={{ backgroundColor: "var(--canvas)" }}>
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="text-sm" style={{ color: "var(--muted-subtle)" }}>
-          NoiceResume — Free, modern resume builder.
-        </p>
       </div>
     </section>
   );
@@ -256,7 +238,6 @@ export function RoleGuidePageClient({ guide }: { guide: RoleGuideMeta | undefine
       <ContentSection guide={guide} />
       <RelatedTemplatesSection guide={guide} />
       <CTASection />
-      <Footer />
     </main>
   );
 }

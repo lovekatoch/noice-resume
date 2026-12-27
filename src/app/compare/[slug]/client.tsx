@@ -68,25 +68,12 @@ function BreadcrumbNav({ comparison }: { comparison: ComparisonMeta }) {
 function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
   const router = useRouter();
 
-  const winnerBadge = {
-    noiceresume: { label: "NoiceResume wins", color: "var(--accent)", bg: "rgba(113,112,255,0.14)" },
-    competitor: { label: `${comparison.competitor} wins`, color: "var(--error)", bg: "rgba(235,87,87,0.12)" },
-    depends: { label: "Depends on your needs", color: "#F0BF00", bg: "rgba(240,191,0,0.12)" },
-  }[comparison.winner];
-
   return (
     <section className="relative flex items-center justify-center overflow-hidden px-6 py-20" style={{ backgroundColor: "var(--canvas)" }}>
       <div className="pointer-events-none absolute inset-0" style={{
         backgroundImage: `radial-gradient(ellipse 55% 45% at 50% 0%, rgba(113,112,255,0.10) 0%, transparent 70%)`,
       }} />
       <div className="relative z-10 mx-auto w-full max-w-3xl text-center">
-        <span
-          className="mb-4 inline-flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium"
-          style={{ backgroundColor: winnerBadge.bg, color: winnerBadge.color }}
-        >
-          <TrophyIcon />
-          {winnerBadge.label}
-        </span>
         <h1 className="text-[clamp(2rem,4.5vw,2.8rem)] mb-4 font-[590] tracking-[-0.03em]" style={{ color: "var(--fg)" }}>
           {comparison.headline}
         </h1>
@@ -100,7 +87,7 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Try NoiceResume Free
+          Build your resume
           <ArrowRightIcon />
         </button>
       </div>
@@ -109,6 +96,12 @@ function HeroSection({ comparison }: { comparison: ComparisonMeta }) {
 }
 
 function VerdictBanner({ comparison }: { comparison: ComparisonMeta }) {
+  const winnerBadge = {
+    noiceresume: { label: "NoiceResume wins", color: "var(--accent)", bg: "rgba(113,112,255,0.14)" },
+    competitor: { label: `${comparison.competitor} wins`, color: "var(--error)", bg: "rgba(235,87,87,0.12)" },
+    depends: { label: "Depends on your needs", color: "#F0BF00", bg: "rgba(240,191,0,0.12)" },
+  }[comparison.winner];
+
   return (
     <section className="px-6 py-10" style={{ backgroundColor: "var(--surface)" }}>
       <div className="mx-auto max-w-3xl rounded-[8px] border p-6"
@@ -122,7 +115,15 @@ function VerdictBanner({ comparison }: { comparison: ComparisonMeta }) {
             <TrophyIcon />
           </div>
           <div>
-            <h2 className="mb-1 text-sm font-[590]" style={{ color: "var(--fg)" }}>Our Verdict</h2>
+            <div className="mb-2 flex flex-wrap items-center gap-2">
+              <h2 className="text-sm font-[590]" style={{ color: "var(--fg)" }}>Our verdict</h2>
+              <span
+                className="inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-medium"
+                style={{ backgroundColor: winnerBadge.bg, color: winnerBadge.color }}
+              >
+                {winnerBadge.label}
+              </span>
+            </div>
             <p className="text-sm leading-relaxed" style={{ color: "var(--body)" }}>{comparison.winnerReason}</p>
           </div>
         </div>
@@ -188,12 +189,9 @@ function CTASection() {
         className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-8 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Ready to build your resume?
         </h2>
-        <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
-          Stop comparing. Start building. NoiceResume is free, fast, and requires no sign-up.
-        </p>
         <button
           onClick={() => {
             localStorage.removeItem("open-resume-state");
@@ -201,21 +199,9 @@ function CTASection() {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Build Your Resume Now
+          Build your resume
           <ArrowRightIcon />
         </button>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <section className="px-6 py-10" style={{ backgroundColor: "var(--canvas)" }}>
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="text-sm" style={{ color: "var(--muted-subtle)" }}>
-          NoiceResume — Free, modern resume builder.
-        </p>
       </div>
     </section>
   );
@@ -247,7 +233,6 @@ export function ComparisonPageClient({ comparison }: { comparison: ComparisonMet
       <ContentSection comparison={comparison} />
       <MoreComparisonsSection currentSlug={comparison.slug} />
       <CTASection />
-      <Footer />
     </main>
   );
 }

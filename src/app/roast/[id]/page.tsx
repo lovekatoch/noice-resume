@@ -48,17 +48,8 @@ export default function RoastLandingPage() {
           border: "1px solid var(--border)",
         }}
       >
-        {/* Logo header */}
-        <div className="flex items-center justify-center pt-8 pb-4 gap-2">
-          <svg width="24" height="24" viewBox="0 0 32 32" fill="var(--accent)" aria-hidden="true">
-            <rect x="4" y="4" width="24" height="24" rx="6" />
-            <text x="16" y="21" textAnchor="middle" fill="#08090A" fontSize="16" fontWeight="bold">N</text>
-          </svg>
-          <span className="font-body text-[17px] font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>NoiceResume</span>
-        </div>
-
         {/* Roast card preview placeholder */}
-        <div className="px-6 pb-4">
+        <div className="px-6 pt-6 pb-4">
           <div
             className="rounded-[8px] p-6 text-center"
             style={{ backgroundColor: "var(--surface-2)", border: "1px solid var(--border)" }}
@@ -80,16 +71,13 @@ export default function RoastLandingPage() {
         </div>
 
         {/* CTA */}
-        <div className="px-6 pb-8">
+        <div className="px-6 pb-6">
           <Link
             href="/resume-builder"
             className="cta-primary block w-full text-center py-3 rounded-full text-[15px] font-[510]"
           >
             Build your free resume →
           </Link>
-          <p className="text-xs text-center mt-3" style={{ color: "var(--muted-subtle)" }}>
-            No sign-up required · AI-powered · Free forever
-          </p>
         </div>
       </div>
     </main>

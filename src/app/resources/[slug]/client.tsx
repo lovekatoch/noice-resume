@@ -81,7 +81,7 @@ function HeroSection({ resource }: { resource: ResourceMeta }) {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Build Your Resume Free
+          Build your resume
           <ArrowRightIcon />
         </button>
       </div>
@@ -159,12 +159,9 @@ function CTASection() {
         className="mx-auto max-w-2xl rounded-[8px] border p-8 md:p-12 text-center"
         style={{ backgroundColor: "var(--surface)", borderColor: "var(--border)" }}
       >
-        <h2 className="mb-4 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
+        <h2 className="mb-8 text-2xl font-[590] tracking-[-0.02em]" style={{ color: "var(--fg)" }}>
           Put this guide into action
         </h2>
-        <p className="mb-8 text-sm" style={{ color: "var(--muted-subtle)" }}>
-          Stop wrestling with formatting. Build your resume in minutes with NoiceResume.
-        </p>
         <button
           onClick={() => {
             localStorage.removeItem("open-resume-state");
@@ -172,21 +169,9 @@ function CTASection() {
           }}
           className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
         >
-          Build Your Resume Now
+          Build your resume
           <ArrowRightIcon />
         </button>
-      </div>
-    </section>
-  );
-}
-
-function Footer() {
-  return (
-    <section className="px-6 py-10" style={{ backgroundColor: "var(--canvas)" }}>
-      <div className="mx-auto max-w-4xl text-center">
-        <p className="text-sm" style={{ color: "var(--muted-subtle)" }}>
-          NoiceResume — Free, modern resume builder.
-        </p>
       </div>
     </section>
   );
@@ -217,7 +202,6 @@ export function ResourcePageClient({ resource }: { resource: ResourceMeta | unde
       <ContentSection resource={resource} />
       <RelatedTemplatesSection />
       <CTASection />
-      <Footer />
     </main>
   );
 }

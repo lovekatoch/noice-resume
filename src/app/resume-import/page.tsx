@@ -33,12 +33,6 @@ export default function ImportResume() {
       />
 
       <header className="mx-auto mb-8 max-w-2xl text-center md:mb-10">
-        <p
-          className="mb-3 font-mono text-[11px] uppercase tracking-[0.04em]"
-          style={{ color: "var(--muted-subtle)" }}
-        >
-          Import
-        </p>
         <h1
           className="text-balance font-body text-[32px] font-[590] leading-[40px] tracking-[-0.02em] md:text-[44px] md:leading-[48px] md:tracking-[-0.03em]"
           style={{ color: "var(--fg)" }}
@@ -50,7 +44,7 @@ export default function ImportResume() {
           style={{ color: "var(--body)" }}
         >
           Upload a PDF and we&rsquo;ll turn it into an editable resume in
-          seconds. Your file never leaves this browser.
+          seconds.
         </p>
       </header>
 

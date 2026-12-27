@@ -52,32 +52,16 @@ const FAQ = [
     a: "Yes. Every template, PDF import and PDF download are free — no trials, no upgrades, no paywall. Compare us with other premium builders in our <a href='/resources/best-free-resume-builder' style='color: var(--link); text-decoration: underline;'>detailed guide</a>.",
   },
   {
-    q: "Do I need to create an account?",
-    a: "No. There is no sign-up and your resume is saved in this browser, not on our servers. Your progress stays on your device and only the optional AI suggestion feature sends selected text over the network. Read our <a href='/privacy' style='color: var(--link); text-decoration: underline;'>privacy policy</a>.",
-  },
-  {
-    q: "Where is my resume saved?",
-    a: "In this browser. The editor writes your changes to local storage so they survive a refresh. Clearing site data removes them. See our <a href='/privacy' style='color: var(--link); text-decoration: underline;'>privacy policy</a> for details.",
-  },
-  {
-    q: "Does importing a PDF upload my file?",
-    a: "No. The PDF is read and parsed on your device and is never uploaded. Only the optional AI suggestion feature sends selected text to a server, and only when you ask for a suggestion.",
+    q: "Do I need an account, and where is my resume saved?",
+    a: "No account. Your resume lives in this browser's local storage, so a refresh keeps your progress and clearing site data removes it. Nothing is stored on our servers. Read our <a href='/privacy' style='color: var(--link); text-decoration: underline;'>privacy policy</a>.",
   },
   {
     q: "Will my resume pass ATS screening?",
     a: "Yes. Every layout uses single-column structure, clean typography, and standard section headers — designed to be parsed cleanly by applicant tracking systems. For deeper guidance, read our guides on <a href='/resources/ats-friendly-resume' style='color: var(--link); text-decoration: underline;'>ATS-friendly resumes</a> and <a href='/resources/beat-ai-screening' style='color: var(--link); text-decoration: underline;'>AI screening</a>.",
   },
   {
-    q: "Can I import my current resume?",
-    a: "Yes. Upload an existing PDF and the parser fills the editor so you can fix anything it missed. It works best on single-column resumes in English. Our <a href='/resources/professional-resume-format' style='color: var(--link); text-decoration: underline;'>format guide</a> can help you decide what to keep.",
-  },
-  {
-    q: "Which templates can I switch between?",
-    a: "Classic, Modern, Stack Overflow, Onyx, Rhyhorn, Azurill, Gengar, Ink and Harvard, plus theme colour, font, font size and paper size in the preview settings.",
-  },
-  {
-    q: "How is this different from a template?",
-    a: "Templates make you chase alignment, fix font sizes, and wrestle with formatting. NoiceResume handles all of that — change your theme in one click, let the optional AI sharpen your bullet points, and focus on what matters: your story. See how we compare in our <a href='/resources/best-free-resume-builder' style='color: var(--link); text-decoration: underline;'>comparison guide</a>.",
+    q: "Can I change template, colour or font later?",
+    a: "Yes. Switch between nine layouts anytime from the preview toolbar, and adjust theme colour, font, font size and paper size in resume settings.",
   },
 ];
 
@@ -91,9 +75,6 @@ const h2Class =
   "font-body text-[20px] font-[590] leading-[28px] tracking-[-0.1px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]";
 
 const bodyClass = "text-[15px] leading-[24px] text-[var(--muted)]";
-
-const quietLinkClass =
-  "inline-flex items-center gap-1.5 text-[13px] font-[510] text-[var(--accent)] transition-colors hover:text-[var(--accent-hover)]";
 
 function SectionHeader({
   title,
@@ -121,7 +102,7 @@ function AnnouncementBar() {
       style={{ backgroundColor: "#FFFFFF" }}
     >
       <div
-        className={`${containerClass} flex min-h-11 items-center justify-between gap-4 py-2.5 text-[13px] leading-[20px]`}
+        className={`${containerClass} flex min-h-11 items-center justify-center gap-3 py-2.5 text-[13px] leading-[20px]`}
       >
         <p className="flex min-w-0 items-center gap-3">
           <span className="whitespace-nowrap font-[510]">
@@ -131,17 +112,9 @@ function AnnouncementBar() {
             className="hidden truncate md:inline"
             style={{ color: "#6F6E77" }}
           >
-            Your resume stays in your browser — optional AI is the only network call.
+            Your resume stays in your browser.
           </span>
         </p>
-        <Link
-          href="/resume-builder"
-          className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap font-[510] transition-opacity hover:opacity-70"
-          style={{ color: "#282A30" }}
-        >
-          Open builder
-          <ArrowRight />
-        </Link>
       </div>
     </div>
   );
@@ -251,7 +224,7 @@ function Hero({ monthCount }: { monthCount: number }) {
 
           <p className="mt-5 max-w-[560px] text-[15px] leading-[24px] text-[var(--muted)] [text-wrap:pretty] md:mt-6 md:text-[17px] md:leading-[27px]">
             Start from a blank page or bring your old PDF. Edit on the left, watch the
-            page redraw on the right, then download — free, no sign-up.
+            page redraw on the right, then download the PDF.
           </p>
 
           <div className="mt-8 flex flex-col items-stretch gap-3 sm:flex-row sm:items-center">
@@ -262,22 +235,14 @@ function Hero({ monthCount }: { monthCount: number }) {
               Begin your resume
             </button>
             <ImportButton className="w-full sm:w-auto" />
-            <Link
-              href="/resume-builder"
-              className="hidden h-10 items-center gap-1.5 px-2 text-[15px] text-[var(--muted)] transition-colors hover:text-[var(--fg)] sm:inline-flex"
-            >
-              Open the builder
-              <ArrowRight />
-            </Link>
           </div>
 
           {monthCount > 0 && (
             <p className="mt-6 text-[13px] leading-[20px] text-[var(--muted)]">
-              Joined by{" "}
               <span className="font-[510] tabular-nums text-[var(--fg)]">
                 {monthCount.toLocaleString()}+
               </span>{" "}
-              people building their resumes this month
+              resumes built this month
             </p>
           )}
 
@@ -290,54 +255,6 @@ function Hero({ monthCount }: { monthCount: number }) {
               <ArrowRight />
             </button>
           )}
-        </div>
-      </div>
-    </section>
-  );
-}
-
-// ─── TRUST STRIP ───────────────────────────────────────────────────
-
-function TrustStrip({ monthCount }: { monthCount: number }) {
-  const facts = [
-    {
-      value: monthCount > 0 ? `${monthCount.toLocaleString()}+` : "9",
-      label: monthCount > 0 ? "resumes built this month" : "layout templates",
-    },
-    { value: "9", label: "layout templates" },
-    { value: "0", label: "accounts required" },
-    { value: "100%", label: "local storage and parsing" },
-  ].slice(0, 4);
-
-  // Avoid duplicating the template count when stats are unavailable.
-  if (monthCount <= 0) {
-    facts[0] = { value: "9", label: "layout templates" };
-  }
-
-  return (
-    <section className="px-6 pb-6 pt-2 md:pb-12">
-      <div className={containerClass}>
-        <p className="font-mono text-[11px] uppercase leading-[16.8px] tracking-[0.04em] text-[var(--muted-subtle)]">
-          Private by default · No account · Free PDF export
-        </p>
-        <div
-          className="mt-5 grid grid-cols-2 gap-px overflow-hidden rounded-[8px] border md:grid-cols-4"
-          style={{ backgroundColor: "var(--border)", borderColor: "var(--border)" }}
-        >
-          {facts.map((fact) => (
-            <div
-              key={fact.label}
-              className="px-5 py-5 md:px-6 md:py-6"
-              style={{ backgroundColor: "var(--canvas)" }}
-            >
-              <p className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] tabular-nums text-[var(--fg)]">
-                {fact.value}
-              </p>
-              <p className="mt-1 text-[13px] leading-[20px] text-[var(--muted)]">
-                {fact.label}
-              </p>
-            </div>
-          ))}
         </div>
       </div>
     </section>
@@ -382,11 +299,11 @@ function HowItWorks() {
       <div className={containerClass}>
         <SectionHeader
           title="From blank page or old PDF to a file you can send"
-          description="Three steps. No account, no setup, no formatting detour."
+          description="Three steps. No setup, no formatting detour."
         />
 
         <ol
-          className="mb-8 mt-10 grid gap-px overflow-hidden rounded-[8px] border md:mt-12 md:grid-cols-3"
+          className="mt-10 grid gap-px overflow-hidden rounded-[8px] border md:mt-12 md:grid-cols-3"
           style={{ backgroundColor: "var(--border)", borderColor: "var(--border)" }}
         >
           {steps.map((step, index) => (
@@ -407,11 +324,6 @@ function HowItWorks() {
             </li>
           ))}
         </ol>
-
-        <Link href="/resume-builder" className={quietLinkClass}>
-          Open the builder
-          <ArrowRight />
-        </Link>
       </div>
     </section>
   );
@@ -434,16 +346,6 @@ function ImportSection() {
               the editor so you can fix anything it missed. It works best on
               single-column resumes in English.
             </p>
-            <p className="mt-3 text-[13px] leading-[20px] text-[var(--muted-subtle)]">
-              Or{" "}
-              <Link
-                href="/resume-import"
-                className="text-[var(--link)] underline decoration-white/20 underline-offset-4 transition-colors hover:decoration-white/60"
-              >
-                open the import page
-              </Link>{" "}
-              to keep previously saved data.
-            </p>
           </div>
           <div className="flex justify-start md:justify-end">
             <ImportButton />
@@ -465,11 +367,11 @@ function AISection() {
           <p className={`mt-3 max-w-[52ch] ${bodyClass}`}>
             Ask for a stronger summary or rewritten bullet points from any description
             field. A suggestion opens in a panel where you can accept it, ask for
-            another version or cancel without changing your text.
+            another version or cancel.
           </p>
           <p className="mt-4 max-w-[52ch] text-[13px] leading-[20px] text-[var(--muted)]">
-            Nothing is rewritten unless you press Accept. This is the only feature that
-            sends your text over the network.
+            Nothing changes unless you press Accept. Only this feature sends your text
+            over the network.
           </p>
         </div>
 
@@ -546,10 +448,7 @@ function PrivacyAndFaq() {
         </div>
 
         <div className="max-w-[860px]">
-          <SectionHeader
-            title="Frequently asked"
-            description="Everything you need to know"
-          />
+          <SectionHeader title="Frequently asked" />
 
           <div
             className="mt-8 overflow-hidden rounded-[8px] border md:mt-10"
@@ -615,7 +514,7 @@ function FinalCTA() {
           ready to send.
         </h2>
         <p className="mx-auto mt-5 max-w-[460px] text-[15px] leading-[24px] text-[var(--muted)] md:text-[17px] md:leading-[27px]">
-          Free, private, and built in your browser — no account needed.
+          Start from a blank page, or bring your old PDF.
         </p>
 
         <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row">
@@ -678,7 +577,7 @@ function SiteFooter() {
               <BrandLogo className="text-[17px]" />
             </Link>
             <p className="mt-3 max-w-[280px] text-[13px] leading-[20px] text-[var(--muted)]">
-              Free, private resume builder. Your resume stays in this browser.
+              A browser-based resume builder.
             </p>
           </div>
 
@@ -735,7 +634,7 @@ function SiteFooter() {
 // ─── MAIN PAGE ──────────────────────────────────────────────────────
 
 export default function Home() {
-  const [monthCount, setMonthCount] = useState(8400);
+  const [monthCount, setMonthCount] = useState(0);
 
   useEffect(() => {
     void fetchDownloadStats().then((stats) => {
@@ -766,7 +665,6 @@ export default function Home() {
           ]}
         />
         <Hero monthCount={monthCount} />
-        <TrustStrip monthCount={monthCount} />
         <TemplatePreviews />
         <HowItWorks />
         <ImportSection />

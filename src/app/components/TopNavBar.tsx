@@ -31,23 +31,16 @@ export const TopNavBar = () => {
           <BrandLogo className="text-[17px]" />
         </Link>
 
-        <nav aria-label="Site" className="flex items-center gap-1.5">
-          <Link
-            href="/"
-            className="inline-flex h-8 items-center rounded-full px-3 text-[13px] font-normal transition-colors hover:text-[var(--fg)]"
-            style={{ color: "var(--muted)" }}
-          >
-            Home
-          </Link>
-          {!isBuilder && (
+        {!isBuilder && (
+          <nav aria-label="Site" className="flex items-center">
             <Link
               href="/resume-builder"
               className="cta-primary inline-flex h-8 items-center whitespace-nowrap rounded-full px-3 text-[13px] font-[510]"
             >
               Open builder
             </Link>
-          )}
-        </nav>
+          </nav>
+        )}
       </div>
     </header>
   );
