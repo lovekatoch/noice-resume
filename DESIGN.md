@@ -344,9 +344,6 @@ Inverted light pill on the dark canvas.
   backdrop `rgba(0,0,0,0.62)` + blur, inverted primary action pill.
 - AI bottom sheet: 12px top radius, surface fill, white 18% drag handle,
   hairline sections, inverted Accept pill, secondary Cancel/Regenerate pills.
-- AI Roast modal: dark surface with accent ring score, surface-2 cards, dark
-  share pill buttons; the downloadable share card uses the dark canvas with
-  Inter-only typography.
 
 ### Secondary pages
 
@@ -359,7 +356,6 @@ Inverted light pill on the dark canvas.
 - `/privacy`, `/terms`: narrow prose column, Inter 590 heading, muted body.
 - `/resume-parser`: dark canvas, documentation primitives mapped to tokens,
   surface-2 table headers, accent borders on selected examples.
-- `/roast/preview`: centered dark surface card with inverted CTA.
 
 ## Do's and Don'ts
 

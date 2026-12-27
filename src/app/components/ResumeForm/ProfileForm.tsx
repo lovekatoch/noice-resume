@@ -3,14 +3,12 @@ import { Input, Textarea } from "components/ResumeForm/Form/InputGroup";
 import { SparkleIconButton } from "components/SparkleIconButton";
 import { AIPanel } from "components/AIPanel";
 import { ErrorBoundary } from "components/ErrorBoundary";
-import { AIRoastCard } from "components/AIRoastCard";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import { changeProfile, selectResume, selectProfile } from "lib/redux/resumeSlice";
 import { captureFormFieldEdited } from "lib/analytics";
 import { selectThemeColor } from "lib/redux/settingsSlice";
 import { ResumeProfile } from "lib/redux/types";
 import { useAIPanel } from "lib/hooks/useAIPanel";
-import { useState } from "react";
 import { UserIcon } from "@heroicons/react/24/outline";
 import { SectionBadge } from "components/fun/SectionBadge";
 
@@ -20,8 +18,6 @@ export const ProfileForm = () => {
   const dispatch = useAppDispatch();
   const { name, email, phone, url, summary, location } = profile;
   const themeColor = useAppSelector(selectThemeColor) || "#1E3A5F";
-  const [showRoastPrompt, setShowRoastPrompt] = useState(false);
-  const [showRoastCard, setShowRoastCard] = useState(false);
 
   const handleProfileChange = (field: keyof ResumeProfile, value: string) => {
     dispatch(changeProfile({ field, value }));
@@ -46,9 +42,6 @@ export const ProfileForm = () => {
   } = useAIPanel({
     onAccept: (text) => {
       dispatch(changeProfile({ field: "summary", value: text }));
-    },
-    onClose: () => {
-      setShowRoastPrompt(true);
     },
   });
 
@@ -183,52 +176,6 @@ Write a compelling professional summary / sales pitch for this candidate based o
           cachedSuggestion={cachedSuggestion}
         />
       </ErrorBoundary>
-
-      {showRoastPrompt && !showRoastCard && (
-        <div
-          className="rounded-lg p-3 flex items-center justify-between gap-2"
-          style={{
-            backgroundColor: "var(--surface-2)",
-            border: "1px solid var(--border)",
-          }}
-        >
-          <div className="flex items-center gap-2">
-            <svg className="h-4 w-4 shrink-0" fill="none" viewBox="0 0 24 24" stroke="var(--accent)" strokeWidth="2">
-              <path strokeLinecap="round" strokeLinejoin="round" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
-            </svg>
-            <p className="text-xs" style={{ color: "var(--body)" }}>
-              Want to see your resume score?
-            </p>
-          </div>
-          <div className="flex gap-1.5">
-            <button
-              onClick={() => {
-                setShowRoastPrompt(false);
-                setShowRoastCard(true);
-              }}
-              className="cta-primary rounded-full px-3 py-1.5 text-xs font-[510]"
-            >
-              Roast my resume
-            </button>
-            <button
-              onClick={() => setShowRoastPrompt(false)}
-              className="rounded-full px-2 py-1.5 text-xs font-medium transition-opacity hover:opacity-70"
-              style={{ color: "var(--muted)" }}
-            >
-              No thanks
-            </button>
-          </div>
-        </div>
-      )}
-
-      {showRoastCard && (
-        <AIRoastCard
-          onClose={() => {
-            setShowRoastCard(false);
-            setShowRoastPrompt(false);
-          }}
-        />
-      )}
     </BaseForm>
   );
 };

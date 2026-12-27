@@ -146,7 +146,7 @@ export const TemplateCarousel = () => {
       <div className="flex flex-wrap items-end justify-between gap-6">
         <div className="max-w-[560px]">
           <h2 className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]">
-            {COUNT} layouts, one editor
+            Every template, zero cost
           </h2>
           <p className="mt-3 max-w-[52ch] text-[15px] leading-[24px] text-[var(--muted)]">
             Pick a layout to open it in the builder, or switch anytime from the preview
