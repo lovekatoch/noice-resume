@@ -455,12 +455,58 @@ function normalizeSource(raw: unknown, fallback = "direct"): string {
   return cleaned || fallback;
 }
 
-function sanitizeProps(raw: unknown): string | null {
+// Keep in sync with EVENT_PROPS_WHITELIST in src/app/lib/analytics.ts.
+// Server-side filtering guarantees unapproved fields (file names, resume text,
+// etc.) are never stored even if an old or buggy client sends them.
+const EVENT_PROPS_WHITELIST: Record<string, readonly string[]> = {
+  landing_cta_clicked: ["ctaLabel", "ctaLocation"],
+  template_viewed: ["templateSlug"],
+  template_selected: ["template"],
+  builder_session_started: ["resumed", "fromTemplate", "sessionAgeDays"],
+  pdf_generation_started: ["template", "sectionCount"],
+  resume_downloaded: ["template", "fileType"],
+  ai_enhancement_used: ["sectionType", "fieldCount"],
+  ai_enhance_requested: ["sectionType", "isRegenerate"],
+  ai_enhance_success: ["sectionType", "isRegenerate", "responseTimeMs"],
+  ai_enhance_error: ["sectionType", "isRegenerate", "errorMessage"],
+  ai_enhance_accepted: ["sectionType"],
+  ai_token_usage: [
+    "sectionType",
+    "promptTokens",
+    "completionTokens",
+    "totalTokens",
+    "model",
+    "cost",
+  ],
+  form_field_edited: ["sectionType", "fieldName", "action"],
+  import_event: ["event"],
+  content_page_viewed: ["pageType", "slug"],
+  campaign_attribution: [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+  ],
+  template_browsed: ["templateCount"],
+  quick_start_selected: ["role"],
+  first_run_prefill: [],
+  onboarding_hint_dismissed: [],
+  section_auto_shown: ["section"],
+  first_section_added: ["sectionType"],
+  share_attributed_visit: ["shareId"],
+  share_event: ["event"],
+};
+
+function sanitizeProps(
+  raw: unknown,
+  allowedKeys: readonly string[]
+): string | null {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const source = raw as Record<string, unknown>;
   const cleaned: Record<string, string | number | boolean> = {};
-  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
-    if (Object.keys(cleaned).length >= 12) break;
-    if (!/^[a-zA-Z0-9_]{1,40}$/.test(key)) continue;
+  for (const key of allowedKeys) {
+    const value = source[key];
     if (typeof value === "string") {
       cleaned[key] = value.slice(0, 120);
     } else if (typeof value === "number" && Number.isFinite(value)) {
@@ -533,7 +579,13 @@ async function handleEvent(
   try {
     const body = (await request.json().catch(() => ({}))) as EventPayload;
     const name = typeof body.name === "string" ? body.name.trim() : "";
-    if (!/^[a-z][a-z0-9_]{1,59}$/.test(name)) {
+    const allowedProps = Object.prototype.hasOwnProperty.call(
+      EVENT_PROPS_WHITELIST,
+      name
+    )
+      ? EVENT_PROPS_WHITELIST[name]
+      : null;
+    if (!allowedProps) {
       return new Response(JSON.stringify({ error: "Invalid event name" }), {
         status: 400,
         headers: { "Content-Type": "application/json", ...cors },
@@ -543,7 +595,7 @@ async function handleEvent(
     const now = new Date();
     const path = normalizePath(body.path) || "/";
     const source = normalizeSource(body.source, "direct");
-    const props = sanitizeProps(body.props);
+    const props = sanitizeProps(body.props, allowedProps);
 
     await env.TRAFFIC_DB.prepare(
       "INSERT INTO events (created_at, day, name, path, source, props) VALUES (?, ?, ?, ?, ?, ?)"
