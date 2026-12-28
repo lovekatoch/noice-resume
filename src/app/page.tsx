@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { ImportButton } from "components/ImportButton";
 import { BrandLogo } from "components/Brand";
-import { TemplateCarousel } from "components/TemplateCarousel";
+import { TemplateShowcase } from "components/TemplateShowcase";
 import StructuredData from "components/StructuredData";
 import { Reveal } from "components/fun/Reveal";
 import { SpotlightCard } from "components/fun/SpotlightCard";
@@ -347,13 +347,9 @@ function TemplatePreviews() {
   return (
     <section
       id="templates"
-      className={`${sectionPadding} relative scroll-mt-20 overflow-hidden`}
+      className="relative scroll-mt-20 overflow-hidden py-16 md:py-24"
     >
-      <div className={containerClass}>
-        <Reveal>
-          <TemplateCarousel />
-        </Reveal>
-      </div>
+      <TemplateShowcase />
     </section>
   );
 }
