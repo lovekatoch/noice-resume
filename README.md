@@ -45,7 +45,7 @@ Built and deployed entirely with modern AI tooling:
 |---|---|---|
 | **AI Coding Agent** | [OpenCode](https://opencode.ai) | Autonomous coding — writes, refactors, and reviews code from natural language prompts |
 | **AI Design Agent** | [OpenDesign](https://github.com/lovekatoch/open-design) | Generates UI prototypes and screens from design descriptions; 130+ design systems |
-| **Frontend Framework** | Next.js 13 (TypeScript) | React-based, handles routing, API routes, and static generation |
+| **Frontend Framework** | Next.js 13 (TypeScript) | React-based, handles routing and static generation |
 | **UI Library** | React 18 + TypeScript | Type-safe, component-based architecture |
 | **Styling** | Tailwind CSS | Utility-first; fast iteration without context switching |
 | **State Management** | Redux Toolkit | Centralized state for the complex resume data model |
