@@ -36,6 +36,16 @@ const RESUME_EXAMPLES = [
 ];
 
 const defaultFileUrl = RESUME_EXAMPLES[0]["fileUrl"];
+
+/**
+ * Only allow blob URLs created by this page for uploaded files, or
+ * static example PDFs shipped with the site. Blocks javascript:/data:
+ * and other injected schemes from being loaded in the iframe.
+ */
+const isSafeFileUrl = (url: string): boolean =>
+  url.startsWith("blob:") ||
+  RESUME_EXAMPLES.some((example) => example.fileUrl === url);
+
 export function ResumeParserClient() {
   const [fileUrl, setFileUrl] = useState(defaultFileUrl);
   const [textItems, setTextItems] = useState<TextItems>([]);
@@ -57,7 +67,10 @@ export function ResumeParserClient() {
         <div className="hidden justify-center px-2 md:col-span-3 md:flex md:h-[calc(100vh-var(--top-nav-bar-height))] md:justify-end">
           <section className="mt-5 grow px-4 md:max-w-[600px] md:px-0">
             <div className="aspect-h-[9.5] aspect-w-7">
-              <iframe src={`${fileUrl}#navpanes=0`} className="h-full w-full" />
+              <iframe
+                src={`${isSafeFileUrl(fileUrl) ? fileUrl : defaultFileUrl}#navpanes=0`}
+                className="h-full w-full"
+              />
             </div>
           </section>
           <FlexboxSpacer maxWidth={45} className="hidden md:block" />

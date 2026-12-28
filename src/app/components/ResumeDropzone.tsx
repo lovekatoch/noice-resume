@@ -62,7 +62,7 @@ export const ResumeDropzone = ({
   const onDrop = (event: React.DragEvent<HTMLDivElement>) => {
     event.preventDefault();
     const newFile = event.dataTransfer.files[0];
-    if (newFile.name.endsWith(".pdf")) {
+    if (newFile && newFile.name.toLowerCase().endsWith(".pdf")) {
       setHasNonPdfFile(false);
       setNewFile(newFile);
     } else {
@@ -73,9 +73,14 @@ export const ResumeDropzone = ({
 
   const onInputChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
     const files = event.target.files;
-    if (!files) return;
+    if (!files || files.length === 0) return;
 
     const newFile = files[0];
+    if (!newFile.name.toLowerCase().endsWith(".pdf")) {
+      setHasNonPdfFile(true);
+      return;
+    }
+    setHasNonPdfFile(false);
     setNewFile(newFile);
   };
 
