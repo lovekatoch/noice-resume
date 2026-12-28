@@ -5,10 +5,9 @@ const ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
 const TOKEN_LENGTH = 16;
 
 export function generateReferralToken() {
-  const bytes = crypto.randomBytes(TOKEN_LENGTH);
   let token = "";
   for (let i = 0; i < TOKEN_LENGTH; i++) {
-    token += ALPHABET[bytes[i] % ALPHABET.length];
+    token += ALPHABET[crypto.randomInt(ALPHABET.length)];
   }
   return token;
 }

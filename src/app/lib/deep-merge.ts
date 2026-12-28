@@ -1,28 +1,42 @@
-type Object = { [key: string]: any };
+/**
+ * Deep merge two objects by overriding target with fields in source.
+ * Returns a fresh result; never mutates the caller's `target`.
+ * Dangerous prototype-changing keys (__proto__, prototype, constructor)
+ * are skipped so that source cannot pollute the result's prototype.
+ */
+type DeepMergeResult = Record<string, unknown>;
 
-const isObject = (item: any): item is Object => {
-  return item && typeof item === "object" && !Array.isArray(item);
-};
+const SKIP_KEYS = new Set(["__proto__", "prototype", "constructor", "_"]);
+
+const isObject = (item: unknown): item is Record<string, unknown> =>
+  item != null && typeof item === "object" && !Array.isArray(item);
 
 /**
  * Deep merge two objects by overriding target with fields in source.
- * It returns a new object and doesn't modify any object in place since
- * it deep clones the target object first.
+ * Returns a fresh result; never mutates the caller's `target`.
  */
-export const deepMerge = (target: Object, source: Object, level = 0) => {
-  const copyTarget = level === 0 ? structuredClone(target) : target;
+export const deepMerge = (
+  target: Record<string, unknown>,
+  source: Record<string, unknown>,
+  level = 0,
+): DeepMergeResult => {
+  const result = structuredClone(target);
+  if (!source || Object.keys(source).length === 0) {
+    return result;
+  }
   for (const key in source) {
+    if (SKIP_KEYS.has(key)) {
+      continue;
+    }
     const sourceValue = source[key];
-    // Assign source value to copyTarget if source value is not an object.
-    // Otherwise, call deepMerge recursively to merge all its keys
     if (!isObject(sourceValue)) {
-      copyTarget[key] = sourceValue;
+      result[key] = sourceValue;
     } else {
-      if (!isObject(copyTarget[key])) {
-        copyTarget[key] = {};
+      if (!isObject(result[key])) {
+        result[key] = {};
       }
-      deepMerge(copyTarget[key], sourceValue, level + 1);
+      deepMerge(result[key], sourceValue, level + 1);
     }
   }
-  return copyTarget;
+  return result;
 };

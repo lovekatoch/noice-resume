@@ -21,19 +21,31 @@ const RECORD_CACHE_TTL_SECONDS = 300;
 function generateId(): string {
   const chars = "abcdefghijklmnopqrstuvwxyz0123456789";
   let id = "";
-  const array = new Uint8Array(8);
-  crypto.getRandomValues(array);
   for (let i = 0; i < 8; i++) {
-    id += chars[array[i] % chars.length];
+    id += chars[crypto.randomInt(chars.length)];
   }
   return id;
 }
 
+function isAllowedOrigin(origin: string): boolean {
+  let hostname = "";
+  try {
+    hostname = new URL(origin).hostname.toLowerCase();
+  } catch {
+    hostname = origin.toLowerCase();
+  }
+  const exactHosts = new Set(["localhost", "127.0.0.1"]);
+  if (exactHosts.has(hostname)) return true;
+  return (
+    hostname === "noiceresume.com" ||
+    hostname.endsWith(".noiceresume.com") ||
+    hostname === "noiceresume.pages.dev" ||
+    hostname.endsWith(".noiceresume.pages.dev")
+  );
+}
+
 function corsHeaders(origin: string): Record<string, string> {
-  const allowed =
-    origin.endsWith(".pages.dev") ||
-    origin.endsWith("noiceresume.com") ||
-    origin === "http://localhost:3000";
+  const allowed = isAllowedOrigin(origin);
   return {
     "Access-Control-Allow-Origin": allowed ? origin : "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",

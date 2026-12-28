@@ -95,12 +95,24 @@ function parseCount(raw: string | null | undefined): number {
   return Number.isFinite(parsed) ? parsed : 0;
 }
 
+function isAllowedOrigin(origin: string): boolean {
+  let hostname = "";
+  try {
+    hostname = new URL(origin).hostname.toLowerCase();
+  } catch {
+    hostname = origin.toLowerCase();
+  }
+  const exactHosts = new Set(["noiceresume.com", "localhost", "127.0.0.1"]);
+  if (exactHosts.has(hostname)) return true;
+  return (
+    hostname === "noiceresume.pages.dev" ||
+    hostname.endsWith(".noiceresume.pages.dev") ||
+    hostname.endsWith(".noiceresume.com")
+  );
+}
+
 function corsHeaders(origin: string): Record<string, string> {
-  const allowed =
-    origin.endsWith(".pages.dev") ||
-    origin.endsWith("noiceresume.com") ||
-    /^http:\/\/localhost(:\d+)?$/.test(origin) ||
-    /^http:\/\/127\.0\.0\.1(:\d+)?$/.test(origin);
+  const allowed = isAllowedOrigin(origin);
   return {
     "Access-Control-Allow-Origin": allowed ? origin : "*",
     "Access-Control-Allow-Methods": "GET, POST, OPTIONS",
