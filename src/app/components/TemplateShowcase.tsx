@@ -187,58 +187,10 @@ function CountTile() {
   );
 }
 
-function MobileMarquee({
-  paused,
-  onToggle,
-}: {
-  paused: boolean;
-  onToggle: () => void;
-}) {
+function MobileMarquee() {
   return (
     <div className="lg:hidden">
-      <div className="mb-3 flex items-center justify-between gap-3 px-6">
-        <div
-          className="inline-flex items-baseline gap-1.5 rounded-full border px-3 py-1.5"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          <span className="text-[16px] font-[590] leading-none tabular-nums text-[var(--fg)]">
-            {COUNT}
-          </span>
-          <span className="text-[13px] font-[510] leading-none text-[var(--fg)]">
-            free templates
-          </span>
-        </div>
-        <button
-          type="button"
-          onClick={onToggle}
-          aria-label={paused ? "Resume template scroll" : "Pause template scroll"}
-          aria-pressed={paused}
-          className="motion-reduce:hidden inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full border text-[var(--fg)] transition-colors hover:bg-white/[0.06]"
-          style={{
-            backgroundColor: "var(--surface)",
-            borderColor: "var(--border)",
-          }}
-        >
-          {paused ? (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <path d="M7 4.5v15l12-7.5-12-7.5Z" />
-            </svg>
-          ) : (
-            <svg width="12" height="12" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-              <rect x="6" y="4.5" width="4" height="15" rx="1" />
-              <rect x="14" y="4.5" width="4" height="15" rx="1" />
-            </svg>
-          )}
-        </button>
-      </div>
-
-      <div
-        className="tpl-marquee overflow-hidden pb-1"
-        data-paused={paused ? "true" : undefined}
-      >
+      <div className="tpl-marquee overflow-hidden pb-1">
         <div className="tpl-marquee-track" style={{ animationDuration: "46s" }}>
           {[0, 1].map((group) => (
             <div
@@ -289,7 +241,6 @@ export const TemplateShowcase = () => {
   const rollIntervalRef = useRef<number | null>(null);
   const [rolling, setRolling] = useState(false);
   const [rollIndex, setRollIndex] = useState<number | null>(null);
-  const [paused, setPaused] = useState(false);
 
   useEffect(() => {
     captureTemplateBrowsed({ templateCount: COUNT });
@@ -339,8 +290,51 @@ export const TemplateShowcase = () => {
       />
 
       <Reveal>
+        <div className="mx-auto mb-4 flex w-full max-w-[1400px] items-center justify-end gap-3 px-6 md:mb-5">
+          <span className="text-[12px] leading-[18px] text-[var(--muted)]">
+            Can&rsquo;t decide?
+          </span>
+          <button
+            type="button"
+            onClick={handleSurprise}
+            disabled={rolling}
+            aria-label="Open a random template"
+            className="group inline-flex h-10 items-center justify-center gap-2 rounded-[8px] px-3.5 text-[13px] font-[510] text-[var(--fg)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] disabled:cursor-wait disabled:hover:translate-y-0"
+            style={{
+              backgroundColor: "var(--surface)",
+              border: "1px solid var(--border)",
+            }}
+          >
+            <svg
+              width="14"
+              height="14"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2.2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+              className={`text-[var(--fun-yellow)] transition-transform duration-300 ${
+                rolling ? "rotate-180" : "group-hover:rotate-90"
+              }`}
+            >
+              <path d="M16 3h5v5" />
+              <path d="M4 20 21 3" />
+              <path d="M21 16v5h-5" />
+              <path d="M15 15l6 6" />
+              <path d="M4 4l5 5" />
+            </svg>
+            <span className="w-[120px] truncate text-left tabular-nums">
+              {rolling && rollIndex !== null
+                ? TEMPLATE_META[rollIndex].name
+                : "Surprise me"}
+            </span>
+          </button>
+        </div>
+
         {/* Mobile / tablet: two drifting rows show several templates at once */}
-        <MobileMarquee paused={paused} onToggle={() => setPaused((p) => !p)} />
+        <MobileMarquee />
 
         {/* Desktop: the full wall — 13 previews plus the count tile */}
         <div className="relative mx-auto hidden w-full max-w-[1400px] px-6 lg:block">
@@ -389,71 +383,26 @@ export const TemplateShowcase = () => {
 
       <Reveal delay={100}>
         <div className="mx-auto mt-9 w-full max-w-[1250px] px-6 md:mt-12">
-          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-            <div className="max-w-[620px]">
-              <h2 className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]">
-                Every template, zero cost
-              </h2>
-              <p className="mt-3 max-w-[54ch] text-[15px] leading-[24px] text-[var(--muted)]">
-                {COUNT} layouts, all free. Pick one to open it in the builder, or
-                switch anytime from the preview toolbar. Your content stays where
-                it is; only the layout changes.
-              </p>
-              <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] leading-[20px] text-[var(--muted)]">
-                <li className="inline-flex items-center gap-1.5">
-                  <CheckIcon /> All {COUNT} included
-                </li>
-                <li className="inline-flex items-center gap-1.5">
-                  <CheckIcon /> Switch anytime
-                </li>
-                <li className="inline-flex items-center gap-1.5">
-                  <CheckIcon /> No paywall or watermark
-                </li>
-              </ul>
-            </div>
-
-            <div className="flex shrink-0 flex-col items-start gap-2 md:items-end">
-              <span className="text-[12px] leading-[18px] text-[var(--muted)]">
-                Can&rsquo;t decide?
-              </span>
-              <button
-                type="button"
-                onClick={handleSurprise}
-                disabled={rolling}
-                aria-label="Open a random template"
-                className="group inline-flex h-11 items-center justify-center gap-2 rounded-[8px] px-3.5 text-[13px] font-[510] text-[var(--fg)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[var(--border-strong)] disabled:cursor-wait disabled:hover:translate-y-0"
-                style={{
-                  backgroundColor: "var(--surface)",
-                  border: "1px solid var(--border)",
-                }}
-              >
-                <svg
-                  width="14"
-                  height="14"
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2.2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  aria-hidden="true"
-                  className={`text-[var(--fun-yellow)] transition-transform duration-300 ${
-                    rolling ? "rotate-180" : "group-hover:rotate-90"
-                  }`}
-                >
-                  <path d="M16 3h5v5" />
-                  <path d="M4 20 21 3" />
-                  <path d="M21 16v5h-5" />
-                  <path d="M15 15l6 6" />
-                  <path d="M4 4l5 5" />
-                </svg>
-                <span className="w-[120px] truncate text-left tabular-nums">
-                  {rolling && rollIndex !== null
-                    ? TEMPLATE_META[rollIndex].name
-                    : "Surprise me"}
-                </span>
-              </button>
-            </div>
+          <div className="max-w-[620px]">
+            <h2 className="font-body text-[24px] font-[590] leading-[32px] tracking-[-0.24px] text-[var(--fg)] [text-wrap:balance] md:text-[32px] md:leading-[40px] md:tracking-[-0.16px]">
+              Every template, zero cost
+            </h2>
+            <p className="mt-3 max-w-[54ch] text-[15px] leading-[24px] text-[var(--muted)]">
+              {COUNT} layouts, all free. Pick one to open it in the builder, or
+              switch anytime from the preview toolbar. Your content stays where
+              it is; only the layout changes.
+            </p>
+            <ul className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[13px] leading-[20px] text-[var(--muted)]">
+              <li className="inline-flex items-center gap-1.5">
+                <CheckIcon /> All {COUNT} included
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <CheckIcon /> Switch anytime
+              </li>
+              <li className="inline-flex items-center gap-1.5">
+                <CheckIcon /> No paywall or watermark
+              </li>
+            </ul>
           </div>
         </div>
       </Reveal>

@@ -867,8 +867,7 @@ textarea::placeholder {
     animation-play-state: paused;
   }
 }
-.tpl-marquee:focus-within .tpl-marquee-track,
-.tpl-marquee[data-paused="true"] .tpl-marquee-track {
+.tpl-marquee:focus-within .tpl-marquee-track {
   animation-play-state: paused;
 }
 @media (prefers-reduced-motion: reduce) {
