@@ -31,6 +31,8 @@ export const ResumeDropzone = ({
   const [file, setFile] = useState(defaultFileState);
   const [isHoveredOnDropzone, setIsHoveredOnDropzone] = useState(false);
   const [hasNonPdfFile, setHasNonPdfFile] = useState(false);
+  const [isImporting, setIsImporting] = useState(false);
+  const [importError, setImportError] = useState<string | null>(null);
   const router = useRouter();
   const dispatch = useDispatch();
 
@@ -53,6 +55,7 @@ export const ResumeDropzone = ({
     const { name, size } = newFile;
     const fileUrl = URL.createObjectURL(newFile);
     setFile({ name, size, fileUrl });
+    setImportError(null);
     onFileUrlChange(fileUrl);
   };
 
@@ -78,38 +81,53 @@ export const ResumeDropzone = ({
 
   const onRemove = () => {
     setFile(defaultFileState);
+    setImportError(null);
     onFileUrlChange("");
   };
 
   const onImportClick = async () => {
-    const result = await parseResumeFromPdf(file.fileUrl);
+    setIsImporting(true);
+    setImportError(null);
 
-    if (!result.success) {
-      throw new Error(result.error || "Failed to parse PDF");
-    }
+    try {
+      const result = await parseResumeFromPdf(file.fileUrl);
 
-    const { resume } = result;
-    const settings = deepClone(initialSettings);
-
-    // Set formToShow settings based on uploaded resume if users have used the app before
-    if (getHasUsedAppBefore()) {
-      const sections = Object.keys(settings.formToShow) as ShowForm[];
-      const sectionToFormToShow: Record<ShowForm, boolean> = {
-        workExperiences: resume.workExperiences.length > 0,
-        educations: resume.educations.length > 0,
-        projects: resume.projects.length > 0,
-        skills: resume.skills.descriptions.length > 0,
-        custom: resume.custom.descriptions.length > 0,
-      };
-      for (const section of sections) {
-        settings.formToShow[section] = sectionToFormToShow[section];
+      if (!result.success) {
+        setImportError(result.error || "Failed to parse PDF. Please try a different file.");
+        return;
       }
-    }
 
-    saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
-    dispatch(setResume(resume));
-    dispatch(setSettings(settings));
-    router.push("/resume-builder");
+      const { resume } = result;
+      const settings = deepClone(initialSettings);
+
+      // Set formToShow settings based on uploaded resume if users have used the app before
+      if (getHasUsedAppBefore()) {
+        const sections = Object.keys(settings.formToShow) as ShowForm[];
+        const sectionToFormToShow: Record<ShowForm, boolean> = {
+          workExperiences: resume.workExperiences.length > 0,
+          educations: resume.educations.length > 0,
+          projects: resume.projects.length > 0,
+          skills: resume.skills.descriptions.length > 0,
+          custom: resume.custom.descriptions.length > 0,
+        };
+        for (const section of sections) {
+          settings.formToShow[section] = sectionToFormToShow[section];
+        }
+      }
+
+      saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
+      dispatch(setResume(resume));
+      dispatch(setSettings(settings));
+      router.push("/resume-builder");
+    } catch (err) {
+      setImportError(
+        err instanceof Error
+          ? err.message
+          : "Failed to import PDF. Please try a different file."
+      );
+    } finally {
+      setIsImporting(false);
+    }
   };
 
   return (
@@ -210,12 +228,26 @@ export const ResumeDropzone = ({
               <div className="mt-5">
                 <button
                   type="button"
-                  className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510]"
+                  className="cta-primary inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-[510] disabled:opacity-60"
                   onClick={onImportClick}
-                  aria-label="Import and continue"
+                  disabled={isImporting}
+                  aria-label={isImporting ? "Importing resume" : "Import and continue"}
                 >
-                  Import and Continue <span aria-hidden="true">→</span>
+                  {isImporting ? "Importing..." : (
+                    <>
+                      Import and Continue <span aria-hidden="true">→</span>
+                    </>
+                  )}
                 </button>
+                {importError && (
+                  <p
+                    role="alert"
+                    className="mx-auto mt-3 max-w-md text-sm"
+                    style={{ color: "var(--error)" }}
+                  >
+                    {importError}
+                  </p>
+                )}
               </div>
             )}
             <p

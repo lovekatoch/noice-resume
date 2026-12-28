@@ -26,9 +26,9 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
 
     setIsLoading(true);
     setError(null);
+    const fileUrl = URL.createObjectURL(file);
 
     try {
-      const fileUrl = URL.createObjectURL(file);
       const result = await parseResumeFromPdf(fileUrl);
 
       if (!result.success) {
@@ -52,13 +52,14 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
       }
 
       saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
-      URL.revokeObjectURL(fileUrl);
       router.push("/resume-builder");
     } catch (err) {
       console.error("Failed to parse PDF:", err);
       const message = err instanceof Error ? err.message : "Failed to import PDF. Please try a different file.";
       setError(message);
       setIsLoading(false);
+    } finally {
+      URL.revokeObjectURL(fileUrl);
     }
   };
 
