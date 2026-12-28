@@ -15,14 +15,14 @@ const isObject = (item: unknown): item is Record<string, unknown> =>
  * Deep merge two objects by overriding target with fields in source.
  * Returns a fresh result; never mutates the caller's `target`.
  */
-export const deepMerge = (
-  target: Record<string, unknown>,
+export const deepMerge = <T extends object>(
+  target: T,
   source: Record<string, unknown>,
   level = 0,
-): DeepMergeResult => {
-  const result = structuredClone(target);
+): T => {
+  const result = structuredClone(target) as unknown as DeepMergeResult;
   if (!source || Object.keys(source).length === 0) {
-    return result;
+    return result as unknown as T;
   }
   for (const key in source) {
     if (SKIP_KEYS.has(key)) {
@@ -32,11 +32,10 @@ export const deepMerge = (
     if (!isObject(sourceValue)) {
       result[key] = sourceValue;
     } else {
-      if (!isObject(result[key])) {
-        result[key] = {};
-      }
-      deepMerge(result[key], sourceValue, level + 1);
+      const existing = result[key];
+      const base = isObject(existing) ? existing : {};
+      result[key] = deepMerge(base, sourceValue, level + 1);
     }
   }
-  return result;
+  return result as unknown as T;
 };
