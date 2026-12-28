@@ -100,7 +100,7 @@ const ResumeIframe = ({
     };
   }, [documentWidth]);
 
-  const effectiveScale = autoFitScale * scale;
+  const effectiveScale = Math.min(autoFitScale, 1) * scale;
 
   if (enablePDFViewer) {
     return (
