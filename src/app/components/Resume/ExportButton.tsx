@@ -188,17 +188,18 @@ export const ExportButton = ({
             style={{ backgroundColor: "var(--invert-bg)", color: "var(--invert-fg)" }}
             aria-label="Download PDF"
           >
+            <span className="hidden sm:inline">Download PDF</span>
+            <span className="sm:hidden">Download</span>
             {isExporting === "pdf" ? (
-              <span className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" />
+              <span className="h-5 w-5 animate-spin rounded-full border-2 border-current border-t-transparent" />
             ) : (
-              <ArrowDownTrayIcon className="h-4 w-4 transition-transform duration-300 ease-out group-hover:translate-y-0.5" />
+              <ArrowDownTrayIcon className="h-5 w-5 transition-transform duration-300 ease-out group-hover:translate-y-0.5" />
             )}
-            Download PDF
           </button>
           <button
             onClick={() => setIsOpen(!isOpen)}
             disabled={isExporting !== null}
-            className="flex items-center rounded-r-[8px] px-2.5 py-2 transition-colors hover:bg-[var(--invert-bg-hover)] disabled:opacity-60"
+            className="flex items-center rounded-r-[8px] px-3 py-2.5 transition-colors hover:bg-[var(--invert-bg-hover)] disabled:opacity-60"
             style={{
               backgroundColor: "var(--invert-bg)",
               color: "var(--invert-fg)",
@@ -209,7 +210,7 @@ export const ExportButton = ({
             aria-haspopup="listbox"
           >
             <ChevronDownIcon
-              className={`h-3.5 w-3.5 transition-transform ${
+              className={`h-4 w-4 transition-transform ${
                 isOpen ? "rotate-180" : ""
               }`}
             />

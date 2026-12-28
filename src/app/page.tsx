@@ -268,21 +268,22 @@ function Hero() {
       <div className={`${containerClass} relative`}>
         <div className="mx-auto flex max-w-[760px] flex-col items-center text-center">
           <div
-            className="hero-rise inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[12px] font-medium leading-none text-[var(--fg)]"
+            className="hero-rise inline-flex items-center gap-2 rounded-full border px-2 py-1 text-[11px] font-medium leading-none text-[var(--fg)] sm:px-3 sm:py-1.5 sm:text-[12px]"
             style={{
               borderColor: "var(--border)",
               backgroundColor: "var(--surface)",
               animationDelay: "0ms",
             }}
           >
-            <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[var(--fun-yellow)] text-[#15130C]">
+            <span className="flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[var(--fun-yellow)] text-[#15130C] sm:h-5 sm:w-5">
               <Sparkle />
             </span>
-            Free forever · No sign-up · No watermark
+            <span className="whitespace-nowrap">Free forever · No sign-up</span>
+            <span className="hidden whitespace-nowrap sm:inline"> · No watermark</span>
           </div>
 
           <h1
-            className="hero-rise mt-5 font-body text-[34px] font-[590] leading-[40px] tracking-[-0.4px] text-[var(--fg)] [text-wrap:balance] md:text-[52px] md:leading-[57px] md:tracking-[-0.6px]"
+            className="hero-rise mt-5 font-body text-[30px] font-[590] leading-[36px] tracking-[-0.4px] text-[var(--fg)] [text-wrap:balance] md:text-[52px] md:leading-[57px] md:tracking-[-0.6px]"
             style={{ animationDelay: "90ms" }}
           >
             Present yourself at the{" "}

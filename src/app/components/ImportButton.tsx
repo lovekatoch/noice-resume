@@ -69,7 +69,7 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
 
   const sizing = compact
     ? "h-8 px-3 text-[13px] font-[510]"
-    : "h-9 px-4 text-[13px] font-[510] md:h-10 md:px-[16px] md:text-[15px]";
+    : "h-11 px-4 text-[13px] font-[510] md:h-10 md:px-[16px] md:text-[15px]";
 
   return (
     <>

@@ -64,10 +64,10 @@ const ResumeControlBar = ({
       <div className="flex items-center gap-1.5 px-1">
         <button
           onClick={() => onZoomChange(Math.max(100, zoomLevel - 10))}
-          className="builder-icon-btn flex h-7 w-7 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
+          className="builder-icon-btn flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
           aria-label="Zoom out"
         >
-          <MinusIcon className="h-3.5 w-3.5" style={{ color: "var(--muted)" }} />
+          <MinusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
         </button>
         <input
           type="range"
@@ -97,7 +97,7 @@ const ResumeControlBar = ({
       </span>
 
       {/* Template Dropdown + Export Button — same row on mobile */}
-      <div className="flex items-center gap-2 flex-1 sm:flex-none justify-end">
+      <div className="flex w-full min-w-0 items-center gap-2 sm:flex-none justify-end">
         <select
           value={template}
           onChange={(e) => {
@@ -105,7 +105,7 @@ const ResumeControlBar = ({
             onTemplateChange(e.target.value);
             void play("overlay.open");
           }}
-          className="h-9 cursor-pointer rounded-[10px] border px-3.5 text-sm font-medium text-[var(--fg)] outline-none transition-colors hover:bg-[var(--bg)] focus-visible:border-[var(--accent)]"
+          className="min-w-0 h-9 cursor-pointer rounded-[10px] border px-3.5 text-sm font-medium text-[var(--fg)] outline-none transition-colors hover:bg-[var(--bg)] focus-visible:border-[var(--accent)] w-full sm:w-auto"
           style={{ borderColor: "var(--border-strong)", backgroundColor: "var(--surface)" }}
           aria-label="Select template"
         >
