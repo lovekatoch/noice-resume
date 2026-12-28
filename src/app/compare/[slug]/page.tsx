@@ -24,7 +24,7 @@ export function generateMetadata({ params }: PageProps): Metadata {
       description: comparison.ogDescription,
       url: `${COMPARE_SITE_URL}/compare/${comparison.slug}`,
       type: "article",
-      images: [{ url: "/og-default.png", width: 1200, height: 630, alt: comparison.ogTitle }],
+      images: [{ url: "/og-default.png", width: 1200, height: 630, type: "image/png", alt: comparison.ogTitle }],
     },
     twitter: {
       card: "summary_large_image",

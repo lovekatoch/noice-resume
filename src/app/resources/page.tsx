@@ -13,7 +13,7 @@ export const metadata: Metadata = {
       "Expert guides on resume writing, ATS optimization, and career advice.",
     type: "website",
     url: `${SITE_URL}/resources`,
-    images: [{ url: "/og-resources.png", width: 1200, height: 630, alt: "Resume Resources & Guides" }],
+    images: [{ url: "/og-resources.png", width: 1200, height: 630, type: "image/png", alt: "Resume Resources & Guides" }],
   },
   twitter: {
     card: "summary_large_image",

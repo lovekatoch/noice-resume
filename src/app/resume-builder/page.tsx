@@ -1,5 +1,5 @@
 "use client";
-import { useState, useEffect, useCallback, useRef } from "react";
+import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDispatch } from "react-redux";
 import { EyeIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
@@ -18,7 +18,7 @@ import { getTemplateMeta, resolveTemplateId } from "lib/templates";
 import StructuredData from "components/StructuredData";
 import { breadcrumbSchema, howToSchema, SITE_URL } from "lib/structured-data";
 
-export default function Create() {
+function CreateContent() {
   const [mobileTab, setMobileTab] = useState<"form" | "preview">("preview");
   const [isMobile, setIsMobile] = useState(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
@@ -245,5 +245,24 @@ export default function Create() {
         />
       )}
     </main>
+  );
+}
+
+// useSearchParams opts this route into client-side rendering unless it sits
+// under a Suspense boundary during static export. Without this wrapper the
+// exported /resume-builder HTML has no title, meta tags or social card.
+export default function Create() {
+  return (
+    <Suspense
+      fallback={
+        <main className="ambient-canvas flex min-h-screen items-center justify-center">
+          <p className="text-sm" style={{ color: "var(--muted)" }}>
+            Loading builder...
+          </p>
+        </main>
+      }
+    >
+      <CreateContent />
+    </Suspense>
   );
 }

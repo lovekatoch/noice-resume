@@ -33,6 +33,7 @@ export const metadata = {
     images: [
       {
         url: "/og-default.png",
+        type: "image/png",
         width: 1200,
         height: 630,
         alt: "NoiceResume - Free AI Resume Builder",
@@ -59,11 +60,6 @@ export const metadata = {
   },
   alternates: {
     canonical: "https://noiceresume.pages.dev",
-  },
-  other: {
-    "og:image:width": "1200",
-    "og:image:height": "630",
-    "og:image:type": "image/png",
   },
 };
 

@@ -13,7 +13,7 @@ export const metadata: Metadata = {
       "Expert resume guides tailored to your profession. Software engineer, product manager, data scientist, and more.",
     type: "website",
     url: `${ROLE_GUIDE_SITE_URL}/guides/role`,
-    images: [{ url: "/og-resources.png", width: 1200, height: 630, alt: "Role-Specific Resume Guides" }],
+    images: [{ url: "/og-resources.png", width: 1200, height: 630, type: "image/png", alt: "Role-Specific Resume Guides" }],
   },
   twitter: {
     card: "summary_large_image",

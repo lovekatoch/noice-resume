@@ -17,6 +17,7 @@ export const metadata: Metadata = {
     images: [
       {
         url: "/og-default.png",
+        type: "image/png",
         width: 1200,
         height: 630,
         alt: "NoiceResume — Free Resume Builder",

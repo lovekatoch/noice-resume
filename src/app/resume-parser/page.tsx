@@ -13,7 +13,7 @@ export const metadata: Metadata = {
       "Upload your resume to see how well it parses through ATS systems. Test your resume formatting and optimize for applicant tracking systems.",
     type: "website",
     url: `${SITE_URL}/resume-parser`,
-    images: [{ url: "/og-default.png", width: 1200, height: 630, alt: "Resume Parser — AI Resume Analysis" }],
+    images: [{ url: "/og-default.png", width: 1200, height: 630, type: "image/png", alt: "Resume Parser — AI Resume Analysis" }],
   },
   twitter: {
     card: "summary_large_image",
