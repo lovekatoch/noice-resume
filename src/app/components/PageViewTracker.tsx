@@ -2,7 +2,32 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
-import { captureCampaignAttribution, captureShareAttributedVisit } from "lib/analytics";
+import {
+  captureCampaignAttribution,
+  captureShareAttributedVisit,
+  getTrafficSource,
+} from "lib/analytics";
+
+// document.referrer survives client-side navigation, so only the first page
+// view in this JS runtime should claim the external referrer. Later views are
+// internal navigation, not extra referrals.
+let referrerCaptured = false;
+
+function takeInitialReferrer(): string {
+  if (referrerCaptured) return "internal";
+  referrerCaptured = true;
+
+  try {
+    if (!document.referrer) return "direct";
+    const host = new URL(document.referrer).hostname
+      .toLowerCase()
+      .replace(/^www\./, "");
+    if (host && host !== window.location.hostname) return host;
+    return host ? "internal" : "direct";
+  } catch {
+    return "other";
+  }
+}
 
 export function PageViewTracker() {
   const pathname = usePathname();
@@ -25,26 +50,16 @@ export function PageViewTracker() {
     const workerUrl = process.env.NEXT_PUBLIC_DOWNLOAD_COUNTER_WORKER_URL;
     if (!workerUrl) return;
 
-    let referrer = "direct";
-    try {
-      if (document.referrer) {
-        const host = new URL(document.referrer).hostname
-          .toLowerCase()
-          .replace(/^www\./, "");
-        if (host && host !== window.location.hostname) {
-          referrer = host;
-        } else if (host) {
-          referrer = "internal";
-        }
-      }
-    } catch {
-      referrer = "other";
-    }
+    const referrer = takeInitialReferrer();
 
     void fetch(`${workerUrl}/view`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ path: pathname, referrer }),
+      body: JSON.stringify({
+        path: pathname,
+        referrer,
+        source: getTrafficSource(),
+      }),
       keepalive: true,
     }).catch(() => {});
   }, [pathname]);

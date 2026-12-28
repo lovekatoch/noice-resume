@@ -226,6 +226,71 @@
     <changefreq>monthly</changefreq>
   </url>
   <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-resumegenius</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-myperfectresume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-livecareer</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-resumenow</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-jobscan</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-visualcv</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-cakeresume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-flowcv</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-rxresume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-overleaf</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-indeed-resume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-linkedin-resume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
+    <loc>https://noiceresume.pages.dev/compare/noiceresume-vs-google-docs-resume</loc>
+    <priority>0.7</priority>
+    <changefreq>monthly</changefreq>
+  </url>
+  <url>
     <loc>https://noiceresume.pages.dev/guides/role/software-engineer</loc>
     <priority>0.8</priority>
     <changefreq>monthly</changefreq>

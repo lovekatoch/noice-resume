@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useRef } from "react";
+import { useEffect, useState } from "react";
 import { useSound } from "lib/sound/provider";
 import { Mascot } from "components/fun/Mascot";
 
@@ -20,11 +20,7 @@ interface CelebrationOverlayProps {
 
 const COLORS = ["#7170FF", "#68CC58", "#F0BF00", "#EB5757", "#4ECDC4", "#A78BFA", "#FC7840"];
 
-function randomDownloaderNum(): number {
-  return 12000 + Math.floor(Math.random() * 4000);
-}
-
-function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
+function CompletionCard() {
   const [entered, setEntered] = useState(false);
 
   useEffect(() => {
@@ -46,16 +42,10 @@ function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
     >
       <Mascot size={64} sparkles={false} className="mb-2" />
       <p className="text-sm font-[590]" style={{ color: "var(--fg)" }}>
-        You are downloader
-      </p>
-      <p
-        className="text-[28px] font-[590] leading-[32px] mt-0.5 tabular-nums tracking-[-0.02em]"
-        style={{ color: "var(--fg)" }}
-      >
-        #{downloaderNum.toLocaleString()}
+        Resume downloaded
       </p>
       <p className="text-xs mt-1.5" style={{ color: "var(--muted)" }}>
-        today
+        Your file is ready to send.
       </p>
     </div>
   );
@@ -64,7 +54,6 @@ function MilestoneCard({ downloaderNum }: { downloaderNum: number }) {
 export function CelebrationOverlay({ show, onComplete }: CelebrationOverlayProps) {
   const { play } = useSound();
   const [particles, setParticles] = useState<Particle[]>([]);
-  const downloaderNum = useRef(randomDownloaderNum());
 
   useEffect(() => {
     if (show) {
@@ -112,7 +101,7 @@ export function CelebrationOverlay({ show, onComplete }: CelebrationOverlayProps
         ))}
       </div>
       <div className="relative" style={{ marginTop: "-15vh" }}>
-        <MilestoneCard downloaderNum={downloaderNum.current} />
+        <CompletionCard />
       </div>
     </div>
   );

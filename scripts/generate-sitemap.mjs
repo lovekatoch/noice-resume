@@ -38,6 +38,19 @@ const COMPARE_SLUGS = [
   "noiceresume-vs-kickresume",
   "noiceresume-vs-enhancv",
   "noiceresume-vs-canva",
+  "noiceresume-vs-resumegenius",
+  "noiceresume-vs-myperfectresume",
+  "noiceresume-vs-livecareer",
+  "noiceresume-vs-resumenow",
+  "noiceresume-vs-jobscan",
+  "noiceresume-vs-visualcv",
+  "noiceresume-vs-cakeresume",
+  "noiceresume-vs-flowcv",
+  "noiceresume-vs-rxresume",
+  "noiceresume-vs-overleaf",
+  "noiceresume-vs-indeed-resume",
+  "noiceresume-vs-linkedin-resume",
+  "noiceresume-vs-google-docs-resume",
 ];
 
 const ROLE_GUIDE_SLUGS = [

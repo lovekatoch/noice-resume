@@ -142,7 +142,11 @@ export const AIPanel = ({
 
         {/* Status display */}
         <div className="px-5 pb-3">
-          {isOffline ? (
+          {isLoading ? (
+            <p className="text-xs" style={{ color: "var(--muted)" }}>
+              Generating your suggestion...
+            </p>
+          ) : isOffline ? (
             <p className="text-xs" style={{ color: "var(--muted)" }}>
               <span className="inline-flex items-center gap-1">
                 <svg xmlns="http://www.w3.org/2000/svg" className="h-3 w-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>

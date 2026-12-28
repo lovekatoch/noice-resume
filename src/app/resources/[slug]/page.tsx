@@ -24,13 +24,13 @@ export function generateMetadata({ params }: PageProps): Metadata {
       description: resource.ogDescription,
       url: `${SITE_URL}/resources/${resource.slug}`,
       type: "article",
-      images: [{ url: "/og-resources.svg", width: 1200, height: 630, alt: resource.ogTitle }],
+      images: [{ url: "/og-resources.png", width: 1200, height: 630, type: "image/png", alt: resource.ogTitle }],
     },
     twitter: {
       card: "summary_large_image",
       title: resource.ogTitle,
       description: resource.ogDescription,
-      images: ["/og-resources.svg"],
+      images: ["/og-resources.png"],
     },
     alternates: {
       canonical: `${SITE_URL}/resources/${resource.slug}`,

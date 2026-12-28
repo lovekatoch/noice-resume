@@ -34,6 +34,14 @@ interface IncrementPayload {
 interface ViewPayload {
   path?: string;
   referrer?: string;
+  source?: string;
+}
+
+interface EventPayload {
+  name?: string;
+  path?: string;
+  source?: string;
+  props?: Record<string, unknown>;
 }
 
 interface TrafficStats {
@@ -44,6 +52,9 @@ interface TrafficStats {
   topPaths: Array<{ path: string; views: number }>;
   topReferrers: Array<{ referrer: string; views: number }>;
   topCountries: Array<{ country: string; views: number }>;
+  topSources: Array<{ source: string; views: number }>;
+  events: Array<{ name: string; count: number }>;
+  downloadsBySource: Array<{ source: string; downloads: number }>;
   daily: Array<{ day: string; views: number }>;
 }
 
@@ -194,6 +205,10 @@ export default {
 
     if (request.method === "POST" && url.pathname === "/view") {
       return handleView(request, env, cors);
+    }
+
+    if (request.method === "POST" && url.pathname === "/event") {
+      return handleEvent(request, env, cors);
     }
 
     if (request.method === "GET" && url.pathname === "/traffic") {
@@ -425,6 +440,94 @@ function normalizeReferrer(raw: unknown): string {
   return cleaned.slice(0, 80);
 }
 
+function normalizeSource(raw: unknown, fallback = "direct"): string {
+  if (typeof raw !== "string") return fallback;
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)[0]
+    .replace(/^www\./, "")
+    .replace(/[^a-z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return cleaned || fallback;
+}
+
+// Keep in sync with EVENT_PROPS_WHITELIST in src/app/lib/analytics.ts.
+// Server-side filtering guarantees unapproved fields (file names, resume text,
+// etc.) are never stored even if an old or buggy client sends them.
+const EVENT_PROPS_WHITELIST: Record<string, readonly string[]> = {
+  landing_cta_clicked: ["ctaLabel", "ctaLocation"],
+  template_viewed: ["templateSlug"],
+  template_selected: ["template"],
+  builder_session_started: ["resumed", "fromTemplate", "sessionAgeDays"],
+  pdf_generation_started: ["template", "sectionCount"],
+  resume_downloaded: ["template", "fileType"],
+  ai_enhancement_used: ["sectionType", "fieldCount"],
+  ai_enhance_requested: ["sectionType", "isRegenerate"],
+  ai_enhance_success: ["sectionType", "isRegenerate", "responseTimeMs"],
+  ai_enhance_error: ["sectionType", "isRegenerate", "errorMessage"],
+  ai_enhance_accepted: ["sectionType"],
+  ai_token_usage: [
+    "sectionType",
+    "promptTokens",
+    "completionTokens",
+    "totalTokens",
+    "model",
+    "cost",
+  ],
+  form_field_edited: ["sectionType", "fieldName", "action"],
+  import_event: ["event"],
+  content_page_viewed: ["pageType", "slug"],
+  campaign_attribution: [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+  ],
+  template_browsed: ["templateCount"],
+  quick_start_selected: ["role"],
+  first_run_prefill: [],
+  onboarding_hint_dismissed: [],
+  section_auto_shown: ["section"],
+  first_section_added: ["sectionType"],
+  share_attributed_visit: ["shareId"],
+  share_event: ["event"],
+};
+
+function sanitizeProps(
+  raw: unknown,
+  allowedKeys: readonly string[]
+): string | null {
+  if (!raw || typeof raw !== "object" || Array.isArray(raw)) return null;
+  const source = raw as Record<string, unknown>;
+  const cleaned: Record<string, string | number | boolean> = {};
+  for (const key of allowedKeys) {
+    const value = source[key];
+    if (typeof value === "string") {
+      cleaned[key] = value.slice(0, 120);
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      cleaned[key] = value;
+    } else if (typeof value === "boolean") {
+      cleaned[key] = value;
+    }
+  }
+  return Object.keys(cleaned).length > 0 ? JSON.stringify(cleaned) : null;
+}
+
+async function invalidateTrafficCache(): Promise<void> {
+  const cache = getEdgeCache();
+  if (!cache) return;
+  try {
+    await cache.delete(new Request(TRAFFIC_EDGE_CACHE_KEY, { method: "GET" }));
+  } catch {
+    // Ignore cache invalidation failures.
+  }
+}
+
 async function handleView(
   request: Request,
   env: Env,
@@ -442,25 +545,65 @@ async function handleView(
 
     const now = new Date();
     const referrer = normalizeReferrer(body.referrer);
+    const source = normalizeSource(body.source, referrer !== "internal" ? referrer : "direct");
     const cf = (request as Request & { cf?: { country?: string } }).cf;
     const country = (cf?.country || "XX").toUpperCase().slice(0, 2);
 
     await env.TRAFFIC_DB.prepare(
-      "INSERT INTO pageviews (created_at, day, path, referrer, country) VALUES (?, ?, ?, ?, ?)"
+      "INSERT INTO pageviews (created_at, day, path, referrer, country, source) VALUES (?, ?, ?, ?, ?, ?)"
     )
-      .bind(now.toISOString(), getDateKey(now), path, referrer, country)
+      .bind(now.toISOString(), getDateKey(now), path, referrer, country, source)
       .run();
 
-    const cache = getEdgeCache();
-    if (cache) {
-      try {
-        await cache.delete(
-          new Request(TRAFFIC_EDGE_CACHE_KEY, { method: "GET" })
-        );
-      } catch {
-        // Ignore cache invalidation failures.
-      }
+    await invalidateTrafficCache();
+
+    return new Response(JSON.stringify({ ok: true }), {
+      status: 200,
+      headers: { "Content-Type": "application/json", ...cors },
+    });
+  } catch (error) {
+    return new Response(
+      JSON.stringify({
+        error: `Internal error: ${error instanceof Error ? error.message : "Unknown"}`,
+      }),
+      { status: 500, headers: { "Content-Type": "application/json", ...cors } }
+    );
+  }
+}
+
+async function handleEvent(
+  request: Request,
+  env: Env,
+  cors: Record<string, string>
+): Promise<Response> {
+  try {
+    const body = (await request.json().catch(() => ({}))) as EventPayload;
+    const name = typeof body.name === "string" ? body.name.trim() : "";
+    const allowedProps = Object.prototype.hasOwnProperty.call(
+      EVENT_PROPS_WHITELIST,
+      name
+    )
+      ? EVENT_PROPS_WHITELIST[name]
+      : null;
+    if (!allowedProps) {
+      return new Response(JSON.stringify({ error: "Invalid event name" }), {
+        status: 400,
+        headers: { "Content-Type": "application/json", ...cors },
+      });
     }
+
+    const now = new Date();
+    const path = normalizePath(body.path) || "/";
+    const source = normalizeSource(body.source, "direct");
+    const props = sanitizeProps(body.props, allowedProps);
+
+    await env.TRAFFIC_DB.prepare(
+      "INSERT INTO events (created_at, day, name, path, source, props) VALUES (?, ?, ?, ?, ?, ?)"
+    )
+      .bind(now.toISOString(), getDateKey(now), name, path, source, props)
+      .run();
+
+    await invalidateTrafficCache();
 
     return new Response(JSON.stringify({ ok: true }), {
       status: 200,
@@ -479,9 +622,13 @@ async function handleView(
 type TrafficRow = {
   total?: number;
   views?: number;
+  count?: number;
+  downloads?: number;
   path?: string;
   referrer?: string;
   country?: string;
+  source?: string;
+  name?: string;
   day?: string;
 };
 
@@ -520,6 +667,21 @@ async function computeTraffic(env: Env): Promise<TrafficStats> {
         "SELECT day, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY day ORDER BY day ASC"
       )
       .bind(since14),
+    db
+      .prepare(
+        "SELECT source, COUNT(*) AS views FROM pageviews WHERE day >= ? GROUP BY source ORDER BY views DESC LIMIT 20"
+      )
+      .bind(since30),
+    db
+      .prepare(
+        "SELECT name, COUNT(*) AS count FROM events WHERE day >= ? GROUP BY name ORDER BY count DESC LIMIT 25"
+      )
+      .bind(since30),
+    db
+      .prepare(
+        "SELECT source, COUNT(*) AS downloads FROM events WHERE day >= ? AND name = 'resume_downloaded' GROUP BY source ORDER BY downloads DESC LIMIT 20"
+      )
+      .bind(since30),
   ]);
 
   const rows = (index: number): TrafficRow[] => results[index]?.results ?? [];
@@ -540,6 +702,18 @@ async function computeTraffic(env: Env): Promise<TrafficStats> {
     topCountries: rows(6).map((row) => ({
       country: row.country ?? "XX",
       views: Number(row.views ?? 0),
+    })),
+    topSources: rows(8).map((row) => ({
+      source: row.source ?? "direct",
+      views: Number(row.views ?? 0),
+    })),
+    events: rows(9).map((row) => ({
+      name: row.name ?? "unknown",
+      count: Number(row.count ?? 0),
+    })),
+    downloadsBySource: rows(10).map((row) => ({
+      source: row.source ?? "direct",
+      downloads: Number(row.downloads ?? 0),
     })),
     daily: rows(7).map((row) => ({
       day: row.day ?? "",

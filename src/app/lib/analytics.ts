@@ -1,7 +1,96 @@
 "use client";
 
 const DEVICE_ID_KEY = "noiceresume_device_id";
+const SOURCE_STORAGE_KEY = "noiceresume_source";
 let _sessionStarted = false;
+let _lastEventKey = "";
+let _lastEventAt = 0;
+
+function sanitizeSource(raw: string | null | undefined): string {
+  if (!raw) return "";
+  const cleaned = raw
+    .trim()
+    .toLowerCase()
+    .replace(/^https?:\/\//, "")
+    .split(/[/?#]/)[0]
+    .replace(/^www\./, "")
+    .replace(/[^a-z0-9._-]/g, "-")
+    .replace(/-+/g, "-")
+    .replace(/^-|-$/g, "")
+    .slice(0, 40);
+  return cleaned;
+}
+
+/**
+ * First-touch channel for this browser tab: UTM source if present, otherwise
+ * the external referrer domain, otherwise "direct". Kept in sessionStorage so
+ * builder events can be attributed to the visit source without cookies.
+ */
+export function getTrafficSource(): string {
+  if (typeof window === "undefined") return "direct";
+  try {
+    const params = new URLSearchParams(window.location.search);
+    const utm = sanitizeSource(params.get("utm_source"));
+    if (utm) {
+      sessionStorage.setItem(SOURCE_STORAGE_KEY, utm);
+      return utm;
+    }
+    const stored = sanitizeSource(sessionStorage.getItem(SOURCE_STORAGE_KEY));
+    if (stored) return stored;
+
+    let source = "direct";
+    if (document.referrer) {
+      const host = sanitizeSource(new URL(document.referrer).hostname);
+      if (host && host !== window.location.hostname) source = host;
+    }
+    sessionStorage.setItem(SOURCE_STORAGE_KEY, source);
+    return source;
+  } catch {
+    return "direct";
+  }
+}
+
+// Only anonymous, product-level events are sent; keys not listed here are
+// dropped before the request leaves the browser (e.g. fileName).
+const EVENT_PROPS_WHITELIST: Record<string, readonly string[]> = {
+  landing_cta_clicked: ["ctaLabel", "ctaLocation"],
+  template_viewed: ["templateSlug"],
+  template_selected: ["template"],
+  builder_session_started: ["resumed", "fromTemplate", "sessionAgeDays"],
+  pdf_generation_started: ["template", "sectionCount"],
+  resume_downloaded: ["template", "fileType"],
+  ai_enhancement_used: ["sectionType", "fieldCount"],
+  ai_enhance_requested: ["sectionType", "isRegenerate"],
+  ai_enhance_success: ["sectionType", "isRegenerate", "responseTimeMs"],
+  ai_enhance_error: ["sectionType", "isRegenerate", "errorMessage"],
+  ai_enhance_accepted: ["sectionType"],
+  ai_token_usage: [
+    "sectionType",
+    "promptTokens",
+    "completionTokens",
+    "totalTokens",
+    "model",
+    "cost",
+  ],
+  form_field_edited: ["sectionType", "fieldName", "action"],
+  import_event: ["event"],
+  content_page_viewed: ["pageType", "slug"],
+  campaign_attribution: [
+    "utm_source",
+    "utm_medium",
+    "utm_campaign",
+    "utm_term",
+    "utm_content",
+  ],
+  template_browsed: ["templateCount"],
+  quick_start_selected: ["role"],
+  first_run_prefill: [],
+  onboarding_hint_dismissed: [],
+  section_auto_shown: ["section"],
+  first_section_added: ["sectionType"],
+  share_attributed_visit: ["shareId"],
+  share_event: ["event"],
+};
 
 export function getDeviceId(): string {
   if (typeof window === "undefined") return "";
@@ -26,7 +115,43 @@ export function initAnalytics() {
   }
 }
 
-export function capture(_event: string, _properties?: Record<string, unknown>) {
+export function capture(event: string, properties?: Record<string, unknown>) {
+  if (typeof window === "undefined" || process.env.NODE_ENV === "test") return;
+  const allowedKeys = EVENT_PROPS_WHITELIST[event];
+  if (!allowedKeys) return;
+
+  const workerUrl = process.env.NEXT_PUBLIC_DOWNLOAD_COUNTER_WORKER_URL;
+  if (!workerUrl) return;
+
+  const props: Record<string, string | number | boolean> = {};
+  for (const key of allowedKeys) {
+    const value = properties?.[key];
+    if (typeof value === "string") {
+      props[key] = value.slice(0, 120);
+    } else if (typeof value === "number" && Number.isFinite(value)) {
+      props[key] = value;
+    } else if (typeof value === "boolean") {
+      props[key] = value;
+    }
+  }
+
+  const key = `${event}:${JSON.stringify(props)}`;
+  const now = Date.now();
+  if (key === _lastEventKey && now - _lastEventAt < 1000) return;
+  _lastEventKey = key;
+  _lastEventAt = now;
+
+  void fetch(`${workerUrl}/event`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      name: event,
+      path: window.location.pathname,
+      source: getTrafficSource(),
+      props,
+    }),
+    keepalive: true,
+  }).catch(() => {});
 }
 
 export function captureLandingCtaClick(opts: {
