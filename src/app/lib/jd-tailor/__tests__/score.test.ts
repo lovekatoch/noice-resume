@@ -126,5 +126,6 @@ test("applying a tailored summary change improves the deterministic score", () =
 test("verdict reflects score thresholds deterministically", () => {
   expect(verdictForScore(85)).toBe("Strong match");
   expect(verdictForScore(65)).toBe("Competitive match");
-  expect(verdictForScore(20)).toBe("Stretch match");
+  expect(verdictForScore(45)).toBe("Stretch match");
+  expect(verdictForScore(20)).toBe("Low fit");
 });

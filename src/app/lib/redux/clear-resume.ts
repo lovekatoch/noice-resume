@@ -8,6 +8,12 @@ import { initialUserState } from "lib/redux/userSlice";
  */
 export function clearResumeStateAndReload() {
   try {
+    sessionStorage.removeItem("noiceresume_jd_text");
+    sessionStorage.removeItem("noiceresume_jobmatch_analysis");
+  } catch {
+    // ignore storage errors
+  }
+  try {
     localStorage.setItem(
       "open-resume-state",
       JSON.stringify({

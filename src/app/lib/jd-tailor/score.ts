@@ -161,7 +161,8 @@ export interface FitScoreResult {
 export function verdictForScore(score: number): string {
   if (score >= 80) return "Strong match";
   if (score >= 60) return "Competitive match";
-  return "Stretch match";
+  if (score >= 35) return "Stretch match";
+  return "Low fit";
 }
 
 export function computeFitScore(resume: Resume, jdText: string): FitScoreResult {

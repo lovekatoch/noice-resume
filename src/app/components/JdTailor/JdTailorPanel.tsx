@@ -8,12 +8,14 @@ import {
   changeWorkExperiences,
   changeProjects,
   changeSkills,
+  setResume,
 } from "lib/redux/resumeSlice";
 import {
   parseStrategistResponse,
   type StrategistResult,
   type StrategistChange,
 } from "lib/jd-tailor/strategist";
+import type { Resume } from "lib/redux/types";
 import { computeFitScore, verdictForScore } from "lib/jd-tailor/score";
 import { applyChangeToResume } from "lib/jd-tailor/apply";
 import { ScoreHeader, StrategistReport } from "components/JdTailor/StrategistReport";
@@ -21,8 +23,10 @@ import { AiDiffReview } from "components/JdTailor/AiDiffReview";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 
 const STORAGE_KEY_JD = "noiceresume_jd_text";
+const STORAGE_KEY_ANALYSIS = "noiceresume_jobmatch_analysis";
 const STORAGE_KEY_RESUME_UPDATED = "noiceresume_resumeUpdated";
 const AI_COUNT_KEY = "noiceresume_ai_count";
+const MIN_JD_CHARS = 100;
 
 // Worker direct URL (static export has no API routes) — same as useAIPanel.
 const WORKER_URL = "https://ai-enhance.lovekashyapkatoch.workers.dev";
@@ -107,38 +111,19 @@ const StrategistSkeleton = ({ stage }: { stage: string }) => (
   </div>
 );
 
-function useAnimatedNumber(target: number, duration = 650): number {
-  const [value, setValue] = useState(target);
-  const valueRef = useRef(target);
-  const rafRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const from = valueRef.current;
-    if (from === target) return;
-    const start = performance.now();
-    const step = (now: number) => {
-      const t = Math.min(1, (now - start) / duration);
-      const eased = 1 - Math.pow(1 - t, 3);
-      const next = from + (target - from) * eased;
-      valueRef.current = next;
-      if (t < 1) {
-        setValue(next);
-        rafRef.current = requestAnimationFrame(step);
-      } else {
-        valueRef.current = target;
-        setValue(target);
-      }
-    };
-    rafRef.current = requestAnimationFrame(step);
-    return () => {
-      if (rafRef.current) cancelAnimationFrame(rafRef.current);
-    };
-  }, [target, duration]);
-
-  return Math.round(value);
+interface UndoState {
+  kind: "accept" | "reject" | "accept-all";
+  label: string;
+  prevResume?: Resume;
+  prevScore?: number;
+  prevChanges: StrategistChange[];
 }
 
-export const JdTailorPanel = () => {
+interface JdTailorPanelProps {
+  onOpenPreview?: () => void;
+}
+
+export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
   const resume = useAppSelector(selectResume);
   const dispatch = useAppDispatch();
   const [jdText, setJdText] = useState("");
@@ -160,6 +145,8 @@ export const JdTailorPanel = () => {
   const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
   const exitingRef = useRef<Set<string>>(new Set());
   const scoreTargetRef = useRef(0);
+  const abortRef = useRef<AbortController | null>(null);
+  const [lastUndo, setLastUndo] = useState<UndoState | null>(null);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   // Load persisted JD text + resume-updated acknowledgement on mount
@@ -170,6 +157,24 @@ export const JdTailorPanel = () => {
       if (saved) setJdText(saved);
       const ack = sessionStorage.getItem(STORAGE_KEY_RESUME_UPDATED);
       if (ack === "true") setResumeUpdatedAck(true);
+      const savedAnalysis = sessionStorage.getItem(STORAGE_KEY_ANALYSIS);
+      if (savedAnalysis) {
+        const parsed = JSON.parse(savedAnalysis) as {
+          result?: StrategistResult;
+          analyzedJd?: string;
+          view?: "analysis" | "review";
+          score?: number;
+        };
+        if (parsed.result && parsed.analyzedJd) {
+          setResult(parsed.result);
+          setAnalyzedJd(parsed.analyzedJd);
+          setView(parsed.view === "review" ? "review" : "analysis");
+          if (typeof parsed.score === "number") {
+            scoreTargetRef.current = parsed.score;
+            setScoreTarget(parsed.score);
+          }
+        }
+      }
     } catch {
       // ignore storage errors
     }
@@ -184,6 +189,38 @@ export const JdTailorPanel = () => {
       // ignore storage errors
     }
   }, [jdText]);
+
+  // Persist the last analysis so reloads keep score / gaps / review state.
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    try {
+      if (result && analyzedJd) {
+        sessionStorage.setItem(
+          STORAGE_KEY_ANALYSIS,
+          JSON.stringify({
+            result,
+            analyzedJd,
+            view: view === "review" ? "review" : "analysis",
+            score: scoreTarget,
+          })
+        );
+      } else {
+        sessionStorage.removeItem(STORAGE_KEY_ANALYSIS);
+      }
+    } catch {
+      // ignore storage errors
+    }
+  }, [result, analyzedJd, view, scoreTarget]);
+
+  // Single source of truth: keep the displayed score in sync with resume+JD.
+  useEffect(() => {
+    if (!result || !analyzedJd) return;
+    const computed = computeFitScore(resume, analyzedJd).score;
+    if (computed !== scoreTargetRef.current) {
+      scoreTargetRef.current = computed;
+      setScoreTarget(computed);
+    }
+  }, [resume, analyzedJd, result]);
 
   // Rotate the loading status text while the AI call is running
   useEffect(() => {
@@ -255,15 +292,28 @@ export const JdTailorPanel = () => {
   }, [jdText, resume]);
 
   const handleAnalyze = useCallback(async () => {
-    if (!jdText.trim()) {
+    const trimmed = jdText.trim();
+    if (!trimmed) {
       setError("Please paste a job description first.");
       return;
     }
+    if (trimmed.length < MIN_JD_CHARS) {
+      setError(
+        `JobMatch needs more context — paste at least ${MIN_JD_CHARS} characters of the role requirements.`
+      );
+      return;
+    }
+
+    abortRef.current?.abort();
+    const controller = new AbortController();
+    abortRef.current = controller;
+
     setIsAnalyzing(true);
     setView("loading");
     setError(null);
     setResult(null);
     setAnalyzedJd("");
+    setLastUndo(null);
     scoreTargetRef.current = 0;
     setScoreTarget(0);
     setScoreDelta(null);
@@ -279,6 +329,7 @@ export const JdTailorPanel = () => {
           context: "jobmatch",
           section: "jobmatch",
         }),
+        signal: controller.signal,
       });
 
       if (!response.ok) {
@@ -295,6 +346,8 @@ export const JdTailorPanel = () => {
       if (!parsed) {
         throw new Error("AI returned an unexpected response. Please try again.");
       }
+
+      if (abortRef.current !== controller) return;
 
       const initialScore = computeFitScore(resume, jdText).score;
       setResult(parsed);
@@ -317,22 +370,44 @@ export const JdTailorPanel = () => {
         }
       }
     } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Analysis failed");
       setView("input");
     } finally {
-      setIsAnalyzing(false);
+      if (abortRef.current === controller) {
+        abortRef.current = null;
+        setIsAnalyzing(false);
+      }
     }
   }, [jdText, resume, buildStrategistPrompt]);
 
+  const handleCancelAnalysis = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsAnalyzing(false);
+    setView("input");
+    setError(null);
+  }, []);
+
   const resetResults = useCallback(() => {
+    abortRef.current?.abort();
+    abortRef.current = null;
     setResult(null);
     setError(null);
     setAnalyzedJd("");
     scoreTargetRef.current = 0;
     setScoreTarget(0);
     setScoreDelta(null);
+    setLastUndo(null);
     setExitingIds(new Set());
     exitingRef.current.clear();
+    try {
+      if (typeof window !== "undefined") {
+        sessionStorage.removeItem(STORAGE_KEY_ANALYSIS);
+      }
+    } catch {
+      // ignore storage errors
+    }
   }, []);
 
   const handleClear = useCallback(() => {
@@ -345,6 +420,20 @@ export const JdTailorPanel = () => {
     resetResults();
     setView("input");
   }, [resetResults]);
+
+  const handlePasteJd = useCallback(async () => {
+    try {
+      const text = await navigator.clipboard.readText();
+      if (text?.trim()) {
+        setJdText(text);
+        setError(null);
+      } else {
+        setError("Your clipboard is empty.");
+      }
+    } catch {
+      setError("Clipboard access was blocked. Paste with ⌘V / Ctrl+V instead.");
+    }
+  }, []);
 
   const handleEditAfter = useCallback((id: string, text: string) => {
     setResult((prev) =>
@@ -400,11 +489,24 @@ export const JdTailorPanel = () => {
     [resume, dispatch]
   );
 
+  const flashScoreDelta = useCallback((delta: number) => {
+    if (delta <= 0) return;
+    const key = Date.now();
+    setScoreDelta({ amount: delta, key });
+    window.setTimeout(() => {
+      setScoreDelta((prev) => (prev && prev.key === key ? null : prev));
+    }, 900);
+  }, []);
+
   const handleAcceptChange = useCallback(
     (id: string) => {
       if (exitingRef.current.has(id)) return;
       const change = result?.changes.find((c) => c.id === id);
-      if (!change) return;
+      if (!change || !result) return;
+
+      const prevChanges = result.changes;
+      const prevResume = resume;
+      const prevScore = scoreTargetRef.current;
 
       exitingRef.current.add(id);
       setExitingIds((prev) => new Set(prev).add(id));
@@ -416,18 +518,18 @@ export const JdTailorPanel = () => {
       const basisJd = analyzedJd || jdText;
       const nextResume = applyChangeToResume(resume, change);
       const newScore = computeFitScore(nextResume, basisJd).score;
-      const currentScore = scoreTargetRef.current;
-      const delta = newScore - currentScore;
+      const delta = newScore - prevScore;
 
       scoreTargetRef.current = newScore;
       setScoreTarget(newScore);
-      if (delta > 0) {
-        const key = Date.now();
-        setScoreDelta({ amount: delta, key });
-        window.setTimeout(() => {
-          setScoreDelta((prev) => (prev && prev.key === key ? null : prev));
-        }, 900);
-      }
+      flashScoreDelta(delta);
+      setLastUndo({
+        kind: "accept",
+        label: change.label,
+        prevResume,
+        prevScore,
+        prevChanges,
+      });
 
       // Remove the suggestion card after its exit animation finishes.
       window.setTimeout(() => {
@@ -444,36 +546,112 @@ export const JdTailorPanel = () => {
         exitingRef.current.delete(id);
       }, 320);
     },
-    [result, applyChange, resume, analyzedJd, jdText]
+    [result, applyChange, resume, analyzedJd, jdText, flashScoreDelta]
   );
 
-  const handleRejectChange = useCallback((id: string) => {
-    if (exitingRef.current.has(id)) return;
-    exitingRef.current.add(id);
-    setExitingIds((prev) => new Set(prev).add(id));
+  const handleRejectChange = useCallback(
+    (id: string) => {
+      if (exitingRef.current.has(id)) return;
+      const change = result?.changes.find((c) => c.id === id);
+      if (!change || !result) return;
 
+      setLastUndo({
+        kind: "reject",
+        label: change.label,
+        prevChanges: result.changes,
+      });
+
+      exitingRef.current.add(id);
+      setExitingIds((prev) => new Set(prev).add(id));
+
+      window.setTimeout(() => {
+        setResult((prev) =>
+          prev
+            ? { ...prev, changes: prev.changes.filter((c) => c.id !== id) }
+            : prev
+        );
+        setExitingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        exitingRef.current.delete(id);
+      }, 320);
+    },
+    [result]
+  );
+
+  const handleAcceptAll = useCallback(() => {
+    if (!result || result.changes.length === 0) return;
+    const changes = result.changes.filter((c) => !exitingRef.current.has(c.id));
+    if (changes.length === 0) return;
+
+    const prevChanges = result.changes;
+    const prevResume = resume;
+    const prevScore = scoreTargetRef.current;
+    const basisJd = analyzedJd || jdText;
+    const finalResume = changes.reduce(
+      (acc, change) => applyChangeToResume(acc, change),
+      resume
+    );
+    const newScore = computeFitScore(finalResume, basisJd).score;
+    const delta = newScore - prevScore;
+
+    changes.forEach((c) => exitingRef.current.add(c.id));
+    setExitingIds(new Set(changes.map((c) => c.id)));
+    dispatch(setResume(finalResume));
+    scoreTargetRef.current = newScore;
+    setScoreTarget(newScore);
+    flashScoreDelta(delta);
+    setLastUndo({
+      kind: "accept-all",
+      label: `${changes.length} suggestions`,
+      prevResume,
+      prevScore,
+      prevChanges,
+    });
+
+    const ids = new Set(changes.map((c) => c.id));
     window.setTimeout(() => {
       setResult((prev) =>
         prev
-          ? { ...prev, changes: prev.changes.filter((c) => c.id !== id) }
+          ? { ...prev, changes: prev.changes.filter((c) => !ids.has(c.id)) }
           : prev
       );
-      setExitingIds((prev) => {
-        const next = new Set(prev);
-        next.delete(id);
-        return next;
-      });
-      exitingRef.current.delete(id);
+      setExitingIds(new Set());
+      exitingRef.current.clear();
     }, 320);
-  }, []);
+  }, [result, resume, analyzedJd, jdText, dispatch, flashScoreDelta]);
+
+  const handleUndo = useCallback(() => {
+    if (!lastUndo) return;
+    if (lastUndo.prevResume) {
+      dispatch(setResume(lastUndo.prevResume));
+    }
+    if (typeof lastUndo.prevScore === "number") {
+      scoreTargetRef.current = lastUndo.prevScore;
+      setScoreTarget(lastUndo.prevScore);
+    }
+    setResult((prev) =>
+      prev ? { ...prev, changes: lastUndo.prevChanges } : prev
+    );
+    exitingRef.current.clear();
+    setExitingIds(new Set());
+    setScoreDelta(null);
+    setLastUndo(null);
+  }, [lastUndo, dispatch]);
 
   const handleDismissAll = useCallback(() => {
+    if (!result) return;
+    setLastUndo({
+      kind: "reject",
+      label: "all remaining suggestions",
+      prevChanges: result.changes,
+    });
     exitingRef.current.clear();
     setExitingIds(new Set());
     setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
-  }, []);
-
-  const animatedScore = useAnimatedNumber(scoreTarget, 400);
+  }, [result]);
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
@@ -555,11 +733,39 @@ export const JdTailorPanel = () => {
           disabled={isAnalyzing}
         />
 
+        <div className="mt-2 flex items-center justify-between gap-2 text-xs">
+          <span
+            style={{
+              color:
+                jdText.trim().length >= MIN_JD_CHARS
+                  ? "var(--muted-subtle)"
+                  : "var(--warning)",
+            }}
+          >
+            {jdText.trim().length >= MIN_JD_CHARS
+              ? "Looks good — ready to analyze."
+              : `Add more detail — at least ${MIN_JD_CHARS} characters needed.`}
+          </span>
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="tabular-nums" style={{ color: "var(--muted-subtle)" }}>
+              {jdText.trim().length} chars
+            </span>
+            <button
+              type="button"
+              onClick={handlePasteJd}
+              className="font-medium underline underline-offset-2"
+              style={{ color: "var(--muted)" }}
+            >
+              Paste
+            </button>
+          </span>
+        </div>
+
         <div className="mt-3 flex items-center gap-3">
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={isAnalyzing || !jdText.trim()}
+            disabled={isAnalyzing || jdText.trim().length < MIN_JD_CHARS}
             aria-busy={isAnalyzing}
             className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -630,6 +836,15 @@ export const JdTailorPanel = () => {
             aria-label="Analyzing match"
           >
             <StrategistSkeleton stage={LOADING_STAGES[loadingStage]} />
+            <div className="mt-4 flex justify-center">
+              <button
+                type="button"
+                onClick={handleCancelAnalysis}
+                className="cta-secondary rounded-full px-4 py-1.5 text-sm font-[510] transition-colors"
+              >
+                Cancel
+              </button>
+            </div>
           </section>
         )}
 
@@ -643,8 +858,8 @@ export const JdTailorPanel = () => {
           >
             <StrategistReport
               result={result}
-              score={animatedScore}
-              verdict={verdictForScore(animatedScore)}
+              score={scoreTarget}
+              verdict={verdictForScore(scoreTarget)}
               scoreDelta={scoreDelta?.amount ?? null}
               scoreDeltaKey={scoreDelta?.key}
             />
@@ -683,12 +898,38 @@ export const JdTailorPanel = () => {
               }}
             >
               <ScoreHeader
-                score={animatedScore}
-                verdict={verdictForScore(animatedScore)}
+                score={scoreTarget}
+                verdict={verdictForScore(scoreTarget)}
                 scoreDelta={scoreDelta?.amount ?? null}
                 scoreDeltaKey={scoreDelta?.key}
               />
             </section>
+
+            {lastUndo && (
+              <div
+                className="flex items-center justify-between gap-3 rounded-[10px] border px-3 py-2 text-xs"
+                style={{
+                  backgroundColor: "var(--surface-2)",
+                  borderColor: "var(--border)",
+                }}
+              >
+                <span style={{ color: "var(--body)" }}>
+                  {lastUndo.kind === "reject"
+                    ? `Rejected “${lastUndo.label}”`
+                    : lastUndo.kind === "accept-all"
+                    ? `Accepted ${lastUndo.label}`
+                    : `Applied “${lastUndo.label}”`}
+                </span>
+                <button
+                  type="button"
+                  onClick={handleUndo}
+                  className="shrink-0 font-semibold underline underline-offset-2"
+                  style={{ color: "var(--fg)" }}
+                >
+                  Undo
+                </button>
+              </div>
+            )}
 
             {result.changes.length > 0 ? (
               <section
@@ -748,23 +989,33 @@ export const JdTailorPanel = () => {
                 </div>
 
                 <div
-                  className="flex gap-3 border-t pt-3"
+                  className="flex flex-col gap-2 border-t pt-3"
                   style={{ borderColor: "var(--border)" }}
                 >
                   <button
                     type="button"
-                    onClick={handleDismissAll}
-                    className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    onClick={handleAcceptAll}
+                    disabled={exitingIds.size > 0}
+                    className="cta-primary w-full rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
                   >
-                    Dismiss all
+                    Accept all ({result.changes.length})
                   </button>
-                  <button
-                    type="button"
-                    onClick={handleEditJd}
-                    className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
-                  >
-                    New analysis
-                  </button>
+                  <div className="flex gap-2">
+                    <button
+                      type="button"
+                      onClick={handleDismissAll}
+                      className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    >
+                      Dismiss all
+                    </button>
+                    <button
+                      type="button"
+                      onClick={handleEditJd}
+                      className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    >
+                      New analysis
+                    </button>
+                  </div>
                 </div>
               </section>
             ) : (
@@ -775,10 +1026,42 @@ export const JdTailorPanel = () => {
                   borderColor: "var(--border)",
                 }}
               >
-                <p className="text-sm" style={{ color: "var(--body)" }}>
+                <p className="mb-3 text-sm" style={{ color: "var(--body)" }}>
                   All suggested changes reviewed. Your resume and match score
                   are updated.
                 </p>
+                <div className="flex flex-wrap gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onOpenPreview?.()}
+                    className="cta-primary min-w-[140px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                  >
+                    Download PDF
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleAnalyze}
+                    className="cta-secondary min-w-[120px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                  >
+                    Re-run match
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleEditJd}
+                    className="cta-secondary min-w-[120px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                  >
+                    Edit JD
+                  </button>
+                  {lastUndo && (
+                    <button
+                      type="button"
+                      onClick={handleUndo}
+                      className="cta-secondary min-w-[120px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    >
+                      Undo last action
+                    </button>
+                  )}
+                </div>
               </section>
             )}
           </>

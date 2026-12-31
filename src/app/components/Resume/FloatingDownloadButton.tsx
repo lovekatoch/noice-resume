@@ -134,6 +134,10 @@ function FloatingButton({ onMilestone }: { onMilestone?: () => void }) {
       }
 
       saveStateToLocalStorage({ resume: parsedResume, settings: parsedSettings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
+      try {
+        sessionStorage.removeItem("noiceresume_jd_text");
+        sessionStorage.removeItem("noiceresume_jobmatch_analysis");
+      } catch {}
       URL.revokeObjectURL(fileUrl);
       setIsOpen(false);
       window.location.href = "/resume-builder";

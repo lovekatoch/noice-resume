@@ -253,7 +253,7 @@ function CreateContent() {
         >
           <div className="w-full bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent">
             <section className="flex w-full flex-col gap-3 p-4 md:p-5">
-              <JdTailorPanel />
+              <JdTailorPanel onOpenPreview={() => setPanelTab("preview")} />
             </section>
           </div>
         </div>

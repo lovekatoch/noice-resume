@@ -118,6 +118,10 @@ export const ResumeDropzone = ({
       }
 
       saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
+      try {
+        sessionStorage.removeItem("noiceresume_jd_text");
+        sessionStorage.removeItem("noiceresume_jobmatch_analysis");
+      } catch {}
       dispatch(setResume(resume));
       dispatch(setSettings(settings));
       router.push("/resume-builder");

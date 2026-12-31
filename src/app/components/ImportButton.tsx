@@ -52,6 +52,10 @@ export const ImportButton = ({ compact, className = "" }: Props) => {
       }
 
       saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });
+      try {
+        sessionStorage.removeItem("noiceresume_jd_text");
+        sessionStorage.removeItem("noiceresume_jobmatch_analysis");
+      } catch {}
       router.push("/resume-builder");
     } catch (err) {
       console.error("Failed to parse PDF:", err);
