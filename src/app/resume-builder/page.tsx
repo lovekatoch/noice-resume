@@ -2,9 +2,10 @@
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import { useSearchParams } from "next/navigation";
 import { useDispatch } from "react-redux";
-import { EyeIcon, PencilSquareIcon } from "@heroicons/react/24/outline";
+import { EyeIcon, PencilSquareIcon, SparklesIcon } from "@heroicons/react/24/outline";
 import { ResumeForm } from "components/ResumeForm";
 import { Resume } from "components/Resume";
+import { JdTailorPanel } from "components/JdTailor/JdTailorPanel";
 import { FloatingDownloadButton } from "components/Resume/FloatingDownloadButton";
 import { CelebrationOverlay } from "components/CelebrationOverlay";
 import { Mascot } from "components/fun/Mascot";
@@ -19,8 +20,9 @@ import StructuredData from "components/StructuredData";
 import { breadcrumbSchema, howToSchema, SITE_URL } from "lib/structured-data";
 
 function CreateContent() {
-  const [mobileTab, setMobileTab] = useState<"form" | "preview">("preview");
+  const [panelTab, setPanelTab] = useState<"form" | "preview" | "jobmatch">("form");
   const [isMobile, setIsMobile] = useState(false);
+  const didInitTabRef = useRef(false);
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -36,6 +38,10 @@ function CreateContent() {
   useEffect(() => {
     const check = () => setIsMobile(window.innerWidth < 768);
     check();
+    if (!didInitTabRef.current) {
+      didInitTabRef.current = true;
+      setPanelTab(window.innerWidth < 768 ? "preview" : "form");
+    }
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
   }, []);
@@ -134,39 +140,50 @@ function CreateContent() {
           ]),
         ]}
       />
-      {/* Mobile tab bar — floating segmented glass capsule */}
-      {isMobile && (
-        <div className="sticky top-16 z-30 px-4 pt-2">
-          <div className="glass-nav grid grid-cols-2 gap-1 p-1">
-            <button
-              onClick={() => setMobileTab("form")}
-              aria-pressed={mobileTab === "form"}
-              aria-controls="builder-form-panel"
-              className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
-                mobileTab === "form"
-                  ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
-                  : "text-[var(--muted)] hover:text-[var(--fg)]"
-              }`}
-            >
-              <PencilSquareIcon className="h-4 w-4" aria-hidden="true" />
-              Edit details
-            </button>
-            <button
-              onClick={() => setMobileTab("preview")}
-              aria-pressed={mobileTab === "preview"}
-              aria-controls="builder-preview-panel"
-              className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
-                mobileTab === "preview"
-                  ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
-                  : "text-[var(--muted)] hover:text-[var(--fg)]"
-              }`}
-            >
-              <EyeIcon className="h-4 w-4" aria-hidden="true" />
-              Preview
-            </button>
-          </div>
+      {/* Panel tab bar — floating segmented glass capsule */}
+      <div className="sticky top-16 z-30 px-4 pt-2 md:static md:px-5 md:pt-3">
+        <div className="glass-nav grid grid-cols-3 gap-1 p-1 md:mx-auto md:max-w-md">
+          <button
+            onClick={() => setPanelTab("form")}
+            aria-pressed={panelTab === "form"}
+            aria-controls="builder-form-panel"
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+              panelTab === "form"
+                ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
+                : "text-[var(--muted)] hover:text-[var(--fg)]"
+            }`}
+          >
+            <PencilSquareIcon className="h-4 w-4" aria-hidden="true" />
+            Edit details
+          </button>
+          <button
+            onClick={() => setPanelTab("preview")}
+            aria-pressed={panelTab === "preview"}
+            aria-controls="builder-preview-panel"
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+              panelTab === "preview"
+                ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
+                : "text-[var(--muted)] hover:text-[var(--fg)]"
+            }`}
+          >
+            <EyeIcon className="h-4 w-4" aria-hidden="true" />
+            Preview
+          </button>
+          <button
+            onClick={() => setPanelTab("jobmatch")}
+            aria-pressed={panelTab === "jobmatch"}
+            aria-controls="builder-jobmatch-panel"
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+              panelTab === "jobmatch"
+                ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
+                : "text-[var(--muted)] hover:text-[var(--fg)]"
+            }`}
+          >
+            <SparklesIcon className="h-4 w-4" aria-hidden="true" />
+            JobMatch
+          </button>
         </div>
-      )}
+      </div>
 
       {showOnboarding && (
         <div className="shrink-0 px-3 pt-2 md:px-4 md:pt-3">
@@ -210,24 +227,45 @@ function CreateContent() {
         </div>
       )}
 
-      <div className="flex min-h-0 flex-1 flex-col md:grid md:grid-cols-12 md:grid-rows-[minmax(0,1fr)]">
-        {/* Left panel — Form */}
+      <div
+        className={`flex min-h-0 flex-1 flex-col md:grid md:grid-rows-[minmax(0,1fr)] ${
+          panelTab === "preview" ? "md:grid-cols-1" : "md:grid-cols-12"
+        }`}
+      >
+        {/* Left panel — Form (kept mounted so state loads even when hidden) */}
         <div
           id="builder-form-panel"
           className="md:col-span-5 md:h-full md:min-h-0 md:overflow-hidden"
           style={{
-            display: isMobile && mobileTab !== "form" ? "none" : undefined,
+            display: panelTab === "form" ? undefined : "none",
           }}
         >
           <ResumeForm />
         </div>
 
+        {/* Left panel — JobMatch */}
+        <div
+          id="builder-jobmatch-panel"
+          className="md:col-span-5 md:h-full md:min-h-0 md:overflow-hidden"
+          style={{
+            display: panelTab === "jobmatch" ? undefined : "none",
+          }}
+        >
+          <div className="w-full bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent">
+            <section className="flex w-full flex-col gap-3 p-4 md:p-5">
+              <JdTailorPanel />
+            </section>
+          </div>
+        </div>
+
         {/* Right panel — Preview shell */}
         <div
           id="builder-preview-panel"
-          className="ambient-preview md:col-span-7 md:h-full md:min-h-0 md:overflow-hidden md:border-l"
+          className={`ambient-preview md:h-full md:min-h-0 md:overflow-hidden md:border-l ${
+            panelTab === "preview" ? "md:col-span-12" : "md:col-span-7"
+          }`}
           style={{
-            display: isMobile && mobileTab !== "preview" ? "none" : undefined,
+            display: isMobile && panelTab !== "preview" ? "none" : undefined,
             borderColor: "var(--border)",
           }}
         >

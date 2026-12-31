@@ -380,7 +380,7 @@ RULES:
                 className="text-sm font-semibold"
                 style={{ color: "var(--fg)" }}
               >
-                Make sure your resume is complete before running JobMatch AI
+                Make sure your resume is complete before running JobMatch
               </p>
               <ul
                 className="mt-1 list-disc space-y-1 pl-5 text-sm"
@@ -421,7 +421,7 @@ RULES:
             style={{ color: "var(--accent)" }}
             aria-hidden="true"
           />
-          JobMatch AI
+          JobMatch
         </h2>
 
         <textarea
