@@ -35,15 +35,9 @@ export interface StrategistChange {
   rationale: string;
   before: string;
   after: string;
-  /** Estimated fit-score points gained by applying this change (1-10). */
-  scoreImpact: number;
-  accepted?: boolean;
-  rejected?: boolean;
 }
 
 export interface StrategistResult {
-  fitScore: number;
-  verdict: string;
   summary: string;
   strengths: StrategistStrength[];
   gaps: StrategistGap[];
@@ -103,12 +97,6 @@ function normalizePriority(value: unknown): GapPriority {
   return "medium";
 }
 
-function defaultVerdict(score: number): string {
-  if (score >= 80) return "Strong match";
-  if (score >= 60) return "Competitive match";
-  return "Stretch match";
-}
-
 export function parseStrategistResponse(
   content: string
 ): StrategistResult | null {
@@ -116,19 +104,6 @@ export function parseStrategistResponse(
   const obj = asRecord(raw);
   if (!obj) return null;
 
-  // fitScore
-  const rawScore = obj.fitScore ?? obj.fit_score ?? obj.score;
-  const scoreNum =
-    typeof rawScore === "number"
-      ? rawScore
-      : typeof rawScore === "string"
-      ? Number(rawScore)
-      : 0;
-  const fitScore = Number.isFinite(scoreNum)
-    ? Math.max(0, Math.min(100, Math.round(scoreNum)))
-    : 0;
-
-  const verdict = str(obj.verdict) || defaultVerdict(fitScore);
   const summary = firstString(obj.summary, obj.assessment);
 
   // strengths
@@ -253,22 +228,6 @@ export function parseStrategistResponse(
       while (seenIds.has(id)) id = `${id}-${index}`;
       seenIds.add(id);
 
-      const rawImpact = rec.scoreImpact ?? rec.score_impact ?? rec.impact;
-      const impactNum =
-        typeof rawImpact === "number" ? rawImpact : Number(rawImpact);
-      const fallbackImpact =
-        section === "summary"
-          ? 4
-          : section === "skills"
-          ? 2
-          : section === "projects"
-          ? 3
-          : 5;
-      const scoreImpact =
-        Number.isFinite(impactNum) && impactNum > 0
-          ? Math.max(1, Math.min(10, Math.round(impactNum)))
-          : fallbackImpact;
-
       changes.push({
         id,
         section,
@@ -277,7 +236,6 @@ export function parseStrategistResponse(
         rationale: firstString(rec.rationale, rec.why, rec.reason),
         before,
         after,
-        scoreImpact,
       });
     });
   }
@@ -303,8 +261,6 @@ export function parseStrategistResponse(
   if (!hasAnything) return null;
 
   return {
-    fitScore,
-    verdict,
     summary,
     strengths: cappedStrengths,
     gaps: cappedGaps,

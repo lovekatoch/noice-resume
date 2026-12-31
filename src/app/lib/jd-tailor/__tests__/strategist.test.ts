@@ -1,11 +1,9 @@
 import { parseStrategistResponse } from "lib/jd-tailor/strategist";
 
 const VALID = {
-  fitScore: 78,
-  verdict: "Competitive match",
   summary: "Strong product background, but missing explicit SaaS metrics.",
   strengths: [
-    { title: "Product leadership", detail: "Led cross-functional teams", evidence: "Managed 3 launches" },
+    { title: "Product leadership", detail: "Led cross-functional teams" },
   ],
   gaps: [
     { title: "SaaS metrics", detail: "No ARR/NRR evidence", priority: "high", howToAddress: "Add existing usage metrics" },
@@ -43,8 +41,7 @@ const VALID = {
 test("parses a valid strategist JSON response", () => {
   const result = parseStrategistResponse(JSON.stringify(VALID));
   expect(result).not.toBeNull();
-  expect(result!.fitScore).toBe(78);
-  expect(result!.verdict).toBe("Competitive match");
+  expect(result!.summary).toBe(VALID.summary);
   expect(result!.strengths).toHaveLength(1);
   expect(result!.gaps[0].priority).toBe("high");
   expect(result!.positioning).toEqual([
@@ -62,13 +59,12 @@ test("handles markdown fences and surrounding prose", () => {
   const content = "Here is the analysis:\n```json\n" + JSON.stringify(VALID) + "\n```\nHope this helps!";
   const result = parseStrategistResponse(content);
   expect(result).not.toBeNull();
-  expect(result!.fitScore).toBe(78);
+  expect(result!.summary).toBe(VALID.summary);
   expect(result!.changes).toHaveLength(3);
 });
 
 test("coerces loose fields and drops invalid changes", () => {
   const content = JSON.stringify({
-    fit_score: "120",
     summary: "Test",
     strengths: ["Strong ownership"],
     gaps: [{ gap: "Domain fit", advice: "Mention industry work", priority: "urgent" }],
@@ -86,7 +82,6 @@ test("coerces loose fields and drops invalid changes", () => {
   });
   const result = parseStrategistResponse(content);
   expect(result).not.toBeNull();
-  expect(result!.fitScore).toBe(100);
   expect(result!.strengths[0].title).toBe("Strong ownership");
   expect(result!.gaps[0].priority).toBe("medium");
   expect(result!.gaps[0].howToAddress).toBe("Mention industry work");
@@ -97,7 +92,6 @@ test("coerces loose fields and drops invalid changes", () => {
 
 test("skips one-word cosmetic changes", () => {
   const content = JSON.stringify({
-    fitScore: 70,
     summary: "Verdict",
     changes: [
       {
@@ -123,7 +117,6 @@ test("caps verbose arrays and sorts gaps by priority", () => {
     { section: "projects", idx: 1, before: "Built app", after: "Built onboarding flow reducing setup time" },
   ];
   const content = JSON.stringify({
-    fitScore: 70,
     summary: "Short verdict",
     strengths: [
       { title: "A", detail: "a" },
@@ -154,39 +147,5 @@ test("caps verbose arrays and sorts gaps by priority", () => {
 test("returns null for empty or invalid content", () => {
   expect(parseStrategistResponse("")).toBeNull();
   expect(parseStrategistResponse("not json at all")).toBeNull();
-  expect(parseStrategistResponse(JSON.stringify({ fitScore: 50 }))).toBeNull();
-});
-
-test("parses and clamps scoreImpact with section fallbacks", () => {
-  const content = JSON.stringify({
-    fitScore: 70,
-    summary: "Verdict",
-    changes: [
-      {
-        section: "summary",
-        before: "Old summary text here",
-        after: "Rewritten summary focused on business impact",
-        scoreImpact: 8,
-      },
-      {
-        section: "skills",
-        before: "React, SQL",
-        after: "React, SQL, Product Analytics, Growth Strategy",
-      },
-      {
-        section: "workExperiences",
-        idx: 0,
-        before: "Did work",
-        after: "Owned roadmap and shipped growth",
-        scoreImpact: 99,
-      },
-    ],
-  });
-  const result = parseStrategistResponse(content)!;
-  const summary = result.changes.find((c) => c.section === "summary");
-  const skills = result.changes.find((c) => c.section === "skills");
-  const we = result.changes.find((c) => c.section === "workExperiences");
-  expect(summary?.scoreImpact).toBe(8);
-  expect(skills?.scoreImpact).toBe(2);
-  expect(we?.scoreImpact).toBe(10);
+  expect(parseStrategistResponse(JSON.stringify({ strengths: [] }))).toBeNull();
 });

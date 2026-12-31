@@ -7,11 +7,78 @@ import {
 } from "@heroicons/react/24/outline";
 import type { GapPriority, StrategistResult } from "lib/jd-tailor/strategist";
 
-interface StrategistReportProps {
-  result: StrategistResult;
-  displayScore?: number;
+interface ScoreHeaderProps {
+  score: number;
+  verdict: string;
   scoreDelta?: number | null;
   scoreDeltaKey?: number;
+}
+
+export const ScoreHeader = ({
+  score,
+  verdict,
+  scoreDelta,
+  scoreDeltaKey,
+}: ScoreHeaderProps) => (
+  <div>
+    <div className="mb-1.5 flex items-center justify-between gap-3">
+      <div className="flex items-center gap-2">
+        <span className="text-sm font-medium" style={{ color: "var(--body)" }}>
+          Match score
+        </span>
+        <span
+          className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
+          style={{
+            backgroundColor: "var(--accent-light)",
+            color: "var(--fg)",
+            border: "1px solid var(--border-strong)",
+          }}
+        >
+          {verdict}
+        </span>
+      </div>
+      <span className="relative inline-flex items-baseline">
+        <span
+          key={scoreDeltaKey ?? "score"}
+          className={`text-2xl font-semibold tabular-nums leading-none ${
+            scoreDelta ? "jobmatch-score-bump" : ""
+          }`}
+          style={{ color: "var(--fg)" }}
+        >
+          {score}%
+        </span>
+        {scoreDelta != null && scoreDelta > 0 && (
+          <span
+            key={`delta-${scoreDeltaKey}`}
+            className="jobmatch-score-delta text-xs font-semibold"
+            style={{ color: "var(--success)" }}
+          >
+            +{scoreDelta}
+          </span>
+        )}
+      </span>
+    </div>
+    <div
+      className="h-2 w-full overflow-hidden rounded-full"
+      style={{ backgroundColor: "var(--surface-3)" }}
+    >
+      <div
+        className="h-full rounded-full transition-all duration-500"
+        style={{
+          width: `${score}%`,
+          backgroundColor: "var(--accent)",
+        }}
+        role="progressbar"
+        aria-valuenow={score}
+        aria-valuemin={0}
+        aria-valuemax={100}
+      />
+    </div>
+  </div>
+);
+
+interface StrategistReportProps extends ScoreHeaderProps {
+  result: StrategistResult;
 }
 
 const PRIORITY_STYLES: Record<
@@ -40,68 +107,21 @@ const PRIORITY_STYLES: Record<
 
 export const StrategistReport = ({
   result,
-  displayScore,
+  score,
+  verdict,
   scoreDelta,
   scoreDeltaKey,
 }: StrategistReportProps) => {
-  const score = displayScore ?? result.fitScore;
   return (
     <div className="flex flex-col gap-4" data-testid="strategist-report">
       {/* Score + verdict */}
       <div>
-        <div className="mb-1.5 flex items-center justify-between gap-3">
-          <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: "var(--body)" }}>
-              Match score
-            </span>
-            <span
-              className="inline-flex items-center rounded-full px-2 py-0.5 text-[11px] font-semibold"
-              style={{
-                backgroundColor: "var(--accent-light)",
-                color: "var(--fg)",
-                border: "1px solid var(--border-strong)",
-              }}
-            >
-              {result.verdict}
-            </span>
-          </div>
-          <span className="relative inline-flex items-baseline">
-            <span
-              key={scoreDeltaKey ?? "score"}
-              className={`text-2xl font-semibold tabular-nums leading-none ${
-                scoreDelta ? "jobmatch-score-bump" : ""
-              }`}
-              style={{ color: "var(--fg)" }}
-            >
-              {score}%
-            </span>
-            {scoreDelta != null && scoreDelta > 0 && (
-              <span
-                key={`delta-${scoreDeltaKey}`}
-                className="jobmatch-score-delta text-xs font-semibold"
-                style={{ color: "var(--success)" }}
-              >
-                +{scoreDelta}
-              </span>
-            )}
-          </span>
-        </div>
-        <div
-          className="h-2 w-full overflow-hidden rounded-full"
-          style={{ backgroundColor: "var(--surface-3)" }}
-        >
-          <div
-            className="h-full rounded-full transition-all duration-500"
-            style={{
-              width: `${score}%`,
-              backgroundColor: "var(--accent)",
-            }}
-            role="progressbar"
-            aria-valuenow={score}
-            aria-valuemin={0}
-            aria-valuemax={100}
-          />
-        </div>
+        <ScoreHeader
+          score={score}
+          verdict={verdict}
+          scoreDelta={scoreDelta}
+          scoreDeltaKey={scoreDeltaKey}
+        />
         {result.summary && (
           <p
             className="mt-2.5 text-sm leading-relaxed"

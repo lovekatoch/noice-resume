@@ -14,7 +14,9 @@ import {
   type StrategistResult,
   type StrategistChange,
 } from "lib/jd-tailor/strategist";
-import { StrategistReport } from "components/JdTailor/StrategistReport";
+import { computeFitScore, verdictForScore } from "lib/jd-tailor/score";
+import { applyChangeToResume } from "lib/jd-tailor/apply";
+import { ScoreHeader, StrategistReport } from "components/JdTailor/StrategistReport";
 import { AiDiffReview } from "components/JdTailor/AiDiffReview";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 
@@ -146,6 +148,10 @@ export const JdTailorPanel = () => {
   const [resumeUpdatedAck, setResumeUpdatedAck] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
   const [resultVersion, setResultVersion] = useState(0);
+  const [view, setView] = useState<"input" | "loading" | "analysis" | "review">(
+    "input"
+  );
+  const [analyzedJd, setAnalyzedJd] = useState("");
   const [scoreTarget, setScoreTarget] = useState(0);
   const [scoreDelta, setScoreDelta] = useState<{
     amount: number;
@@ -192,7 +198,7 @@ export const JdTailorPanel = () => {
 
   // Auto-scroll to the skeleton / report so it's visible on mobile
   useEffect(() => {
-    if (!isAnalyzing && resultVersion === 0) return;
+    if (view === "input") return;
     const timer = window.setTimeout(() => {
       reportRef.current?.scrollIntoView({
         behavior: "smooth",
@@ -200,7 +206,7 @@ export const JdTailorPanel = () => {
       });
     }, 60);
     return () => window.clearTimeout(timer);
-  }, [isAnalyzing, resultVersion]);
+  }, [isAnalyzing, resultVersion, view]);
 
   const handleResumeUpdated = useCallback(() => {
     setResumeUpdatedAck(true);
@@ -253,8 +259,10 @@ export const JdTailorPanel = () => {
       return;
     }
     setIsAnalyzing(true);
+    setView("loading");
     setError(null);
     setResult(null);
+    setAnalyzedJd("");
     setScoreTarget(0);
     setScoreDelta(null);
     setExitingIds(new Set());
@@ -286,8 +294,11 @@ export const JdTailorPanel = () => {
         throw new Error("AI returned an unexpected response. Please try again.");
       }
 
+      const initialScore = computeFitScore(resume, jdText).score;
       setResult(parsed);
-      setScoreTarget(parsed.fitScore);
+      setAnalyzedJd(jdText);
+      setScoreTarget(initialScore);
+      setView("analysis");
       setResultVersion((v) => v + 1);
 
       // Keep the shared AI usage counter in sync with useAIPanel
@@ -304,20 +315,32 @@ export const JdTailorPanel = () => {
       }
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed");
+      setView("input");
     } finally {
       setIsAnalyzing(false);
     }
-  }, [jdText, buildStrategistPrompt]);
+  }, [jdText, resume, buildStrategistPrompt]);
 
-  const handleClear = useCallback(() => {
-    setJdText("");
+  const resetResults = useCallback(() => {
     setResult(null);
     setError(null);
+    setAnalyzedJd("");
     setScoreTarget(0);
     setScoreDelta(null);
     setExitingIds(new Set());
     exitingRef.current.clear();
   }, []);
+
+  const handleClear = useCallback(() => {
+    setJdText("");
+    resetResults();
+    setView("input");
+  }, [resetResults]);
+
+  const handleEditJd = useCallback(() => {
+    resetResults();
+    setView("input");
+  }, [resetResults]);
 
   const handleEditAfter = useCallback((id: string, text: string) => {
     setResult((prev) =>
@@ -385,10 +408,15 @@ export const JdTailorPanel = () => {
       // Apply locally to the resume — no API call needed.
       applyChange(change);
 
-      // Optimistically bump the score with a count-up + delta animation.
-      const delta = change.scoreImpact || 0;
+      // Deterministic score after this change (same formula as reruns).
+      const basisJd = analyzedJd || jdText;
+      const nextResume = applyChangeToResume(resume, change);
+      const newScore = computeFitScore(nextResume, basisJd).score;
+      const currentScore = computeFitScore(resume, basisJd).score;
+      const delta = newScore - currentScore;
+
+      setScoreTarget(newScore);
       if (delta > 0) {
-        setScoreTarget((prev) => Math.min(100, prev + delta));
         const key = Date.now();
         setScoreDelta({ amount: delta, key });
         window.setTimeout(() => {
@@ -411,7 +439,7 @@ export const JdTailorPanel = () => {
         exitingRef.current.delete(id);
       }, 320);
     },
-    [result, applyChange]
+    [result, applyChange, resume, analyzedJd, jdText]
   );
 
   const handleRejectChange = useCallback((id: string) => {
@@ -444,6 +472,8 @@ export const JdTailorPanel = () => {
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
+      {view === "input" && (
+        <>
       {/* Pre-flight alert */}
       {!resumeUpdatedAck && (
         <div
@@ -576,8 +606,10 @@ export const JdTailorPanel = () => {
           </p>
         )}
       </section>
+        </>
+      )}
 
-      {/* Skeleton / strategist report / suggested changes */}
+      {/* Skeleton / analysis / review */}
       <div
         ref={reportRef}
         className="flex scroll-mt-32 flex-col gap-3 md:scroll-mt-20"
@@ -596,24 +628,64 @@ export const JdTailorPanel = () => {
           </section>
         )}
 
-        {!isAnalyzing && result && (
+        {!isAnalyzing && result && view === "analysis" && (
+          <section
+            className="builder-card rounded-[12px] border p-4"
+            style={{
+              backgroundColor: "var(--surface)",
+              borderColor: "var(--border)",
+            }}
+          >
+            <StrategistReport
+              result={result}
+              score={animatedScore}
+              verdict={verdictForScore(animatedScore)}
+              scoreDelta={scoreDelta?.amount ?? null}
+              scoreDeltaKey={scoreDelta?.key}
+            />
+            <div
+              className="mt-4 flex gap-3 border-t pt-3"
+              style={{ borderColor: "var(--border)" }}
+            >
+              <button
+                type="button"
+                onClick={() => setView("review")}
+                disabled={result.changes.length === 0}
+                className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+              >
+                {result.changes.length > 0
+                  ? `Review suggested changes (${result.changes.length})`
+                  : "No suggested changes"}
+              </button>
+              <button
+                type="button"
+                onClick={handleEditJd}
+                className="cta-secondary rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+              >
+                Edit JD
+              </button>
+            </div>
+          </section>
+        )}
+
+        {!isAnalyzing && result && view === "review" && (
           <>
             <section
-              className="builder-card rounded-[12px] border p-4"
+              className="builder-card sticky top-[7rem] z-20 rounded-[12px] border p-4 md:top-0"
               style={{
                 backgroundColor: "var(--surface)",
                 borderColor: "var(--border)",
               }}
             >
-              <StrategistReport
-                result={result}
-                displayScore={animatedScore}
+              <ScoreHeader
+                score={animatedScore}
+                verdict={verdictForScore(animatedScore)}
                 scoreDelta={scoreDelta?.amount ?? null}
                 scoreDeltaKey={scoreDelta?.key}
               />
             </section>
 
-            {result.changes.length > 0 && (
+            {result.changes.length > 0 ? (
               <section
                 className="builder-card rounded-[12px] border p-4"
                 style={{
@@ -627,7 +699,10 @@ export const JdTailorPanel = () => {
                 >
                   Suggested changes
                 </h3>
-                <p className="mb-4 text-xs" style={{ color: "var(--muted-subtle)" }}>
+                <p
+                  className="mb-4 text-xs"
+                  style={{ color: "var(--muted-subtle)" }}
+                >
                   Accept a change to apply it instantly and boost your match
                   score.
                 </p>
@@ -668,17 +743,37 @@ export const JdTailorPanel = () => {
                 </div>
 
                 <div
-                  className="border-t pt-3"
+                  className="flex gap-3 border-t pt-3"
                   style={{ borderColor: "var(--border)" }}
                 >
                   <button
                     type="button"
                     onClick={handleDismissAll}
-                    className="cta-secondary w-full rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
                   >
                     Dismiss all
                   </button>
+                  <button
+                    type="button"
+                    onClick={handleEditJd}
+                    className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                  >
+                    New analysis
+                  </button>
                 </div>
+              </section>
+            ) : (
+              <section
+                className="builder-card rounded-[12px] border p-4"
+                style={{
+                  backgroundColor: "var(--surface)",
+                  borderColor: "var(--border)",
+                }}
+              >
+                <p className="text-sm" style={{ color: "var(--body)" }}>
+                  All suggested changes reviewed. Your resume and match score
+                  are updated.
+                </p>
               </section>
             )}
           </>
