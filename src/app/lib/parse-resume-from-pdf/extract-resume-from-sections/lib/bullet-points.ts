@@ -25,6 +25,30 @@ export const BULLET_POINTS = [
   "⬤",
   "⚬",
   "○",
+  "▪",
+  "▫",
+  "◾",
+  "◽",
+  "■",
+  "□",
+  "‣",
+  "⁃",
+  "➢",
+  "➤",
+  "→",
+  "✓",
+  "✔",
+  "✦",
+  "★",
+  "›",
+  "▸",
+  "▹",
+  "►",
+  "▶",
+  "◦",
+  "◆",
+  "◇",
+  "❖",
 ];
 
 /**
@@ -38,17 +62,25 @@ export const normalizeTextSpacing = (text: string): string =>
     .replace(/([A-Za-z0-9])“/g, "$1 “")
     .replace(/”([A-Za-z0-9])/g, "” $1")
     .replace(/([A-Za-z0-9])‘/g, "$1 ‘")
-    .replace(/’([A-Za-z0-9])/g, "’ $1")
+    .replace(/’\s+([A-Za-z])/g, "’$1")
+    .replace(/’([A-Z])/g, "’ $1")
     .replace(/[ \t]{2,}/g, " ")
+    .replace(/\(\s+/g, "(")
+    .replace(/\s+([)\].,;:!?])/g, "$1")
+    .replace(/\.{2,}/g, ".")
     .trim();
 
 const startsWithBullet = (text: string): boolean => {
   const trimmed = text.trimStart();
+  if (/^[-*]\s+/.test(trimmed)) return true;
+  if (/^[^\w\s]\s+/.test(trimmed)) return true;
   return BULLET_POINTS.some((bullet) => trimmed.startsWith(bullet));
 };
 
 const stripLeadingBullet = (text: string): string => {
   let result = text.trim();
+  if (/^[-*]\s+/.test(result)) return result.replace(/^[-*]\s+/, "");
+  if (/^[^\w\s]\s+/.test(result)) return result.replace(/^[^\w\s]\s+/, "");
   for (const bullet of BULLET_POINTS) {
     if (result.startsWith(bullet)) {
       result = result.slice(bullet.length).trimStart();
@@ -91,6 +123,11 @@ const shouldMergeContinuation = (prev: string, next: string): boolean => {
   return false;
 };
 
+const PAGE_FOOTER_RE = /\bPage\s+\d+\s+of\s+\d+\b/i;
+
+export const isPageFooterText = (text: string): boolean =>
+  PAGE_FOOTER_RE.test(text);
+
 const linesToTexts = (lines: Lines): string[] =>
   lines
     .map((line) =>
@@ -100,7 +137,7 @@ const linesToTexts = (lines: Lines): string[] =>
         .trim()
     )
     .map((text) => normalizeTextSpacing(text))
-    .filter(Boolean);
+    .filter((text) => Boolean(text) && !isPageFooterText(text));
 
 /**
  * Convert bullet point lines into a string array aka descriptions.
@@ -116,8 +153,19 @@ export const getBulletPointsFromLines = (lines: Lines): string[] => {
     let current = "";
     for (const line of lineTexts) {
       if (startsWithBullet(line)) {
+        const nextBullet = stripLeadingBullet(line);
+        const currentWords = current.trim().split(/\s+/).filter(Boolean);
+        const isUnfinishedCompound =
+          current.trim() !== "" &&
+          currentWords.length <= 2 &&
+          /[A-Za-z]-[A-Za-z]+$/.test(current.trim()) &&
+          /^[A-Z0-9]/.test(nextBullet);
+        if (isUnfinishedCompound) {
+          current = joinWrappedText(current, nextBullet);
+          continue;
+        }
         if (current.trim()) bullets.push(current.trim());
-        current = stripLeadingBullet(line);
+        current = nextBullet;
       } else if (current) {
         current = joinWrappedText(current, line);
       }

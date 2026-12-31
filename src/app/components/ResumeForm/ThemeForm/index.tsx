@@ -123,10 +123,8 @@ export const ThemeForm = () => {
         {!collapsed && (
           <div className="faq-panel-enter flex flex-col gap-5 px-3 pb-3">
             <div>
-              <p className="text-sm font-medium mb-2" style={{ color: "var(--muted)" }}>
-                Theme Color
-              </p>
-              <div className="flex items-center gap-3">
+              <InputGroupWrapper label="Theme Color" />
+              <div className="mt-2 flex items-center gap-3">
                 {THEME_COLORS.map((color, idx) => (
                   <div
                     key={idx}
@@ -135,6 +133,7 @@ export const ThemeForm = () => {
                       width: 36,
                       height: 36,
                       backgroundColor: color,
+                      border: "1px solid rgba(255,255,255,0.22)",
                       outline: settings.themeColor === color ? `2px solid ${color}` : "none",
                       outlineOffset: 2,
                       boxShadow:
@@ -185,9 +184,7 @@ export const ThemeForm = () => {
               />
             </div>
             <div>
-              <p className="text-sm font-medium mb-2" style={{ color: "var(--muted)" }}>
-                Font Size
-              </p>
+              <InputGroupWrapper label="Font Size" />
               <FontSizeSelections
                 fontFamily={fontFamily as FontFamily}
                 themeColor={themeColor}

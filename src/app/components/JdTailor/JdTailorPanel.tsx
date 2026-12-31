@@ -159,6 +159,7 @@ export const JdTailorPanel = () => {
   } | null>(null);
   const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
   const exitingRef = useRef<Set<string>>(new Set());
+  const scoreTargetRef = useRef(0);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   // Load persisted JD text + resume-updated acknowledgement on mount
@@ -263,6 +264,7 @@ export const JdTailorPanel = () => {
     setError(null);
     setResult(null);
     setAnalyzedJd("");
+    scoreTargetRef.current = 0;
     setScoreTarget(0);
     setScoreDelta(null);
     setExitingIds(new Set());
@@ -297,6 +299,7 @@ export const JdTailorPanel = () => {
       const initialScore = computeFitScore(resume, jdText).score;
       setResult(parsed);
       setAnalyzedJd(jdText);
+      scoreTargetRef.current = initialScore;
       setScoreTarget(initialScore);
       setView("analysis");
       setResultVersion((v) => v + 1);
@@ -325,6 +328,7 @@ export const JdTailorPanel = () => {
     setResult(null);
     setError(null);
     setAnalyzedJd("");
+    scoreTargetRef.current = 0;
     setScoreTarget(0);
     setScoreDelta(null);
     setExitingIds(new Set());
@@ -412,9 +416,10 @@ export const JdTailorPanel = () => {
       const basisJd = analyzedJd || jdText;
       const nextResume = applyChangeToResume(resume, change);
       const newScore = computeFitScore(nextResume, basisJd).score;
-      const currentScore = computeFitScore(resume, basisJd).score;
+      const currentScore = scoreTargetRef.current;
       const delta = newScore - currentScore;
 
+      scoreTargetRef.current = newScore;
       setScoreTarget(newScore);
       if (delta > 0) {
         const key = Date.now();

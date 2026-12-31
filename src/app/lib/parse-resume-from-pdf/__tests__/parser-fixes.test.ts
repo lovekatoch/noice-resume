@@ -6,6 +6,7 @@ import {
 import { extractWorkExperience } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-work-experience";
 import { extractEducation } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-education";
 import { matchCityAndState } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile";
+import { groupTextItemsIntoLines } from "lib/parse-resume-from-pdf/group-text-items-into-lines";
 
 const makeItem = (
   text: string,
@@ -144,4 +145,94 @@ describe("education GPA extraction fixes", () => {
     const { educations } = extractEducation(sections);
     expect(educations[0].gpa).toBe("8.5");
   });
+});
+
+describe("second-pass QA regressions", () => {
+  test("splits two education entries and keeps bare GPA", () => {
+    const sections: ResumeSectionToLines = {
+      EDUCATION: [
+        makeLine("Symbiosis Centre for Distance Learning - Pune", 100, { bold: true }),
+        makeLine("PGDBA - Project Management", 92),
+        makeLine("August 2024", 84),
+        makeLine("CGPA 7.7", 76),
+        makeLine("Himachal Pradesh University - Shimla", 68, { bold: true }),
+        makeLine("B.Sc - Physics", 60),
+        makeLine("May 2016", 52),
+      ],
+    };
+    const { educations } = extractEducation(sections);
+    expect(educations).toHaveLength(2);
+    expect(educations[0].school).toContain("Symbiosis Centre for Distance Learning");
+    expect(educations[0].degree).toContain("PGDBA");
+    expect(educations[0].gpa).toBe("7.7");
+    expect(educations[1].school).toContain("Himachal Pradesh University");
+    expect(educations[1].degree).toContain("B.Sc");
+  });
+
+  test("nested role-only subsections inherit previous company; colon titles parsed", () => {
+    const sections: ResumeSectionToLines = {
+      "WORK EXPERIENCE": [
+        makeLine("GetMega: Real Money Gaming", 200, { bold: true }),
+        makeLine("Senior Manager: Product & QA", 190),
+        makeLine("07/2023 - 11/2024", 185),
+        makeLine("• Revamped the withdrawal process", 180),
+        makeLine("Product Manager", 150),
+        makeLine("10/2022 - 07/2023", 145),
+        makeLine("• Increased multi-table gameplay", 140),
+        makeLine("Allsec Technologies", 100, { bold: true }),
+        makeLine("Telesales executive", 90),
+        makeLine("07/2016 - 07/2017", 85),
+        makeLine("• Managed sales of OLX ads", 80),
+      ],
+    };
+    const { workExperiences } = extractWorkExperience(sections);
+    expect(workExperiences).toHaveLength(3);
+    expect(workExperiences[0].company).toBe("GetMega: Real Money Gaming");
+    expect(workExperiences[0].jobTitle).toBe("Senior Manager: Product & QA");
+    expect(workExperiences[1].company).toBe("GetMega: Real Money Gaming");
+    expect(workExperiences[1].jobTitle).toBe("Product Manager");
+    expect(workExperiences[2].company).toBe("Allsec Technologies");
+    expect(workExperiences[2].jobTitle).toBe("Telesales executive");
+  });
+
+  test("normalizeTextSpacing fixes smart apostrophe and parentheses spacing", () => {
+    expect(normalizeTextSpacing("Incubyte’ s")).toBe("Incubyte’s");
+    expect(normalizeTextSpacing("( ₹1.8 Cr)with")).toBe("(₹1.8 Cr)with");
+    expect(normalizeTextSpacing("by2 secondsby")).toBe("by2 secondsby");
+  });
+
+  test("drops page footer lines from bullet extraction", () => {
+    const lines = [
+      makeLine("• Implemented retention features lifting day-7 retention by 8%.", 0),
+      makeLine("Love Katoch | Page 2 of 2", -10),
+    ];
+    expect(getBulletPointsFromLines(lines)).toEqual([
+      "Implemented retention features lifting day-7 retention by 8%.",
+    ]);
+  });
+});
+
+
+test("groupTextItemsIntoLines restores spaces between adjacent words/items", () => {
+  const mk = (text: string, x: number, hasEOL: boolean): TextItem => ({
+    text,
+    x,
+    y: 100,
+    width: text.length * 5,
+    height: 10,
+    fontName: "Helvetica",
+    hasEOL,
+  });
+  const lines = groupTextItemsIntoLines([
+    mk("₹1.1 crore", 0, false),
+    mk("in", 52, false),
+    mk("net", 64, true),
+  ]);
+  expect(lines[0].map((i) => i.text).join("")).toBe("₹1.1 crore in net");
+
+  const lines2 = groupTextItemsIntoLines([
+    mk("₹1.8 Cr)", 0, false),
+    mk("with", 42, true),
+  ]);
+  expect(lines2[0].map((i) => i.text).join("")).toBe("₹1.8 Cr) with");
 });

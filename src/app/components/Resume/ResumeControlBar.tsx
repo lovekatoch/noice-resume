@@ -1,9 +1,6 @@
 "use client";
 import { useEffect, useRef } from "react";
-import {
-  MagnifyingGlassPlusIcon,
-  MinusIcon,
-} from "@heroicons/react/24/outline";
+import { MinusIcon, PlusIcon } from "@heroicons/react/24/outline";
 import { usePDF } from "@react-pdf/renderer";
 import dynamic from "next/dynamic";
 import { ExportButton } from "components/Resume/ExportButton";
@@ -79,7 +76,14 @@ const ResumeControlBar = ({
           style={{ backgroundColor: "rgba(255,255,255,0.12)", accentColor: "var(--accent)" }}
           aria-label="Zoom level"
         />
-        <MagnifyingGlassPlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
+        <button
+          type="button"
+          onClick={() => onZoomChange(Math.min(150, zoomLevel + 10))}
+          className="builder-icon-btn flex h-9 w-9 items-center justify-center rounded-[6px] transition-colors hover:bg-white/[0.06]"
+          aria-label="Zoom in"
+        >
+          <PlusIcon className="h-4 w-4" style={{ color: "var(--muted)" }} />
+        </button>
         <span className="min-w-[2.5rem] text-center text-sm font-medium tabular-nums" style={{ color: "var(--fg)" }}>
           {zoomLevel}%
         </span>

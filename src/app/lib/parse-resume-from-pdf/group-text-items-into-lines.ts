@@ -1,5 +1,6 @@
 import {
   BULLET_POINTS,
+  isPageFooterText,
   normalizeTextSpacing,
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/bullet-points";
 import type { TextItems, Line, Lines } from "lib/parse-resume-from-pdf/types";
@@ -45,7 +46,14 @@ export const groupTextItemsIntoLines = (textItems: TextItems): Lines => {
       const leftItemXEnd = leftItem.x + leftItem.width;
       const distance = currentItem.x - leftItemXEnd;
       if (distance <= typicalCharWidth) {
-        if (shouldAddSpaceBetweenText(leftItem.text, currentItem.text)) {
+        if (
+          shouldAddSpaceBetweenText(
+            leftItem.text,
+            currentItem.text,
+            distance,
+            typicalCharWidth
+          )
+        ) {
           leftItem.text += " ";
         }
         leftItem.text += currentItem.text;
@@ -64,25 +72,44 @@ export const groupTextItemsIntoLines = (textItems: TextItems): Lines => {
     }
   }
 
-  return lines;
+  // Drop repeated-page footer lines ("Love Katoch | Page 2 of 2").
+  return lines.filter(
+    (line) => !isPageFooterText(line.map((item) => item.text).join(" "))
+  );
 };
 
 // Sometimes a space is lost while merging adjacent text items. This accounts for some of those cases
-const shouldAddSpaceBetweenText = (leftText: string, rightText: string) => {
+const shouldAddSpaceBetweenText = (
+  leftText: string,
+  rightText: string,
+  distance = 0,
+  typicalCharWidth = 0
+) => {
   const leftTextEnd = leftText[leftText.length - 1];
   const rightTextStart = rightText[0];
+  const boundaryPunctuation = [":", ",", ";", "|", ".", "%", ")", "]", ...BULLET_POINTS];
   const conditions = [
-    [":", ",", "|", ".", ...BULLET_POINTS].includes(leftTextEnd) &&
-      rightTextStart !== " ",
+    boundaryPunctuation.includes(leftTextEnd) && rightTextStart !== " ",
+    ["+", "×"].includes(leftTextEnd) &&
+      /[A-Za-z0-9]/.test(rightTextStart || ""),
     leftTextEnd !== " " && ["|", ...BULLET_POINTS].includes(rightTextStart),
     // Missing space before currency symbols: "generating₹1.1"
     leftTextEnd !== " " && ["₹", "$", "€", "£"].includes(rightTextStart),
     // Opening smart quotes after a word: "the“Requirement"
     leftTextEnd !== " " && ["“", "‘"].includes(rightTextStart),
-    // Closing smart quotes followed by a word: "Architect”skill"
-    ["”", "’"].includes(leftTextEnd) && rightTextStart !== " ",
+    // Closing double quote followed by a word: "Architect”skill"
+    leftTextEnd === "”" && rightTextStart !== " ",
+    // Closing single quote followed by a capitalised word (not an apostrophe)
+    leftTextEnd === "’" &&
+      rightTextStart !== " " &&
+      /[A-Z0-9]/.test(rightTextStart || ""),
     // Parenthetical after word: "Growth (PLG)"
     leftTextEnd !== " " && rightTextStart === "(",
+    // Two alphanumeric boundary chars separated by a visible gap are
+    // separate words (PDF sometimes omits the space glyph).
+    /[A-Za-z0-9]/.test(leftTextEnd || "") &&
+      /[A-Za-z0-9]/.test(rightTextStart || "") &&
+      distance > typicalCharWidth * 0.15,
   ];
 
   return conditions.some((condition) => condition);

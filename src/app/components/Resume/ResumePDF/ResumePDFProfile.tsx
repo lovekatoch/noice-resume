@@ -163,6 +163,7 @@ export const ResumePDFProfile = ({
                 <Text style={{ color: themeColor }}>{phone}</Text>
               </ResumePDFLink>
             )}
+            {location && <Text style={{ color: themeColor }}>{location}</Text>}
             {url && (
               <ResumePDFLink
                 src={url.startsWith("http") ? url : `https://${url}`}

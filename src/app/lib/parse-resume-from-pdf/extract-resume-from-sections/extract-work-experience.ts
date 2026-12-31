@@ -22,7 +22,7 @@ import {
 // prettier-ignore
 const WORK_EXPERIENCE_KEYWORDS_LOWERCASE = ['work', 'experience', 'employment', 'history', 'job'];
 // prettier-ignore
-const JOB_TITLES = ['Accountant', 'Administrator', 'Advisor', 'Agent', 'Analyst', 'Apprentice', 'Architect', 'Assistant', 'Associate', 'Auditor', 'Bartender', 'Biologist', 'Bookkeeper', 'Buyer', 'Carpenter', 'Cashier', 'CEO', 'Clerk', 'Co-op', 'Co-Founder', 'Consultant', 'Coordinator', 'CTO', 'Developer', 'Designer', 'Director', 'Driver', 'Editor', 'Electrician', 'Engineer', 'Extern', 'Founder', 'Freelancer', 'Head', 'Intern', 'Janitor', 'Journalist', 'Laborer', 'Lawyer', 'Lead', 'Manager', 'Mechanic', 'Member', 'Nurse', 'Officer', 'Operator', 'Operation', 'Owner', 'Partner', 'Photographer', 'Planner', 'President', 'Principal', 'Producer', 'Programmer', 'Recruiter', 'Representative', 'Researcher', 'Sales', 'Scientist', 'Server', 'Specialist', 'Staff', 'Strategist', 'Supervisor', 'Teacher', 'Technician', 'Trader', 'Trainee', 'Treasurer', 'Tutor', 'Vice', 'VP', 'Volunteer', 'Webmaster', 'Worker'];
+const JOB_TITLES = ['Accountant', 'Administrator', 'Advisor', 'Agent', 'Analyst', 'Apprentice', 'Architect', 'Assistant', 'Associate', 'Auditor', 'Bartender', 'Biologist', 'Bookkeeper', 'Buyer', 'Carpenter', 'Cashier', 'CEO', 'Clerk', 'Co-op', 'Co-Founder', 'Consultant', 'Coordinator', 'CTO', 'Developer', 'Designer', 'Director', 'Driver', 'Editor', 'Electrician', 'Engineer', 'Extern', 'Founder', 'Freelancer', 'Head', 'Intern', 'Janitor', 'Journalist', 'Laborer', 'Lawyer', 'Lead', 'Manager', 'Mechanic', 'Member', 'Nurse', 'Officer', 'Operator', 'Operation', 'Owner', 'Partner', 'Photographer', 'Planner', 'President', 'Principal', 'Producer', 'Programmer', 'Recruiter', 'Representative', 'Researcher', 'Sales', 'Scientist', 'Server', 'Specialist', 'Staff', 'Strategist', 'Supervisor', 'Teacher', 'Technician', 'Trader', 'Trainee', 'Treasurer', 'Tutor', 'Vice', 'VP', 'Volunteer', 'Webmaster', 'Worker', 'Executive'];
 
 const cleanField = (text: string): string => {
   if (!text) return "";
@@ -31,15 +31,18 @@ const cleanField = (text: string): string => {
     .trim();
 };
 
-const hasJobTitle = (item: TextItem) =>
-  JOB_TITLES.some((jobTitle) =>
-    item.text.split(/\s/).some((word) => word === jobTitle)
-  );
+const cleanWord = (word: string): string =>
+  word.replace(/^[^A-Za-z]+/, "").replace(/[^A-Za-z]+$/, "");
+
+const JOB_TITLES_LOWER = new Set(JOB_TITLES.map((t) => t.toLowerCase()));
 
 const hasJobTitleText = (text: string) =>
-  JOB_TITLES.some((jobTitle) =>
-    text.split(/\s+/).some((word) => word === jobTitle)
-  );
+  text
+    .split(/\s+/)
+    .map((word) => cleanWord(word).toLowerCase())
+    .some((word) => JOB_TITLES_LOWER.has(word));
+
+const hasJobTitle = (item: TextItem) => hasJobTitleText(item.text);
 
 const hasMoreThan5Words = (item: TextItem) => item.text.split(/\s/).length > 5;
 const JOB_TITLE_FEATURE_SET: FeatureSet[] = [
@@ -73,7 +76,7 @@ const extractTrailingRole = (
   const words = text.split(/\s+/).filter(Boolean);
   let titleIdx = -1;
   for (let i = words.length - 1; i >= 0; i--) {
-    if (JOB_TITLES.includes(words[i])) {
+    if (JOB_TITLES_LOWER.has(cleanWord(words[i]).toLowerCase())) {
       titleIdx = i;
       break;
     }
@@ -85,7 +88,7 @@ const extractTrailingRole = (
   while (
     start > 0 &&
     titleIdx - start < 2 &&
-    ROLE_MODIFIERS.has(words[start - 1].toLowerCase())
+    ROLE_MODIFIERS.has(cleanWord(words[start - 1]).toLowerCase())
   ) {
     start--;
   }
@@ -101,13 +104,22 @@ const splitCompanyAndTitle = (
   const t = cleanField(text);
   if (!t) return { company: "", jobTitle: "" };
 
+  const looksLikeCompany = (text: string) =>
+    /\b(?:ltd|limited|inc|llc|corp|corporation|technologies|technology|solutions|group|pvt|company|co)\.?\b/i.test(
+      text
+    );
+
   // "Company: Role"
   const colon = t.match(/^(.+?):\s*(.+)$/);
   if (colon) {
     const left = colon[1].trim();
     const right = colon[2].trim();
     if (hasJobTitleText(right)) return { company: left, jobTitle: right };
-    if (hasJobTitleText(left)) return { jobTitle: left, company: right };
+    if (hasJobTitleText(left)) {
+      if (looksLikeCompany(right)) return { jobTitle: left, company: right };
+      // Role titles often contain colons, e.g. "Senior Manager: Product & QA".
+      return { company: "", jobTitle: t };
+    }
   }
 
   // "Company at Role" / "Role at Company" / "Company - Role"
@@ -116,7 +128,10 @@ const splitCompanyAndTitle = (
     const left = sep[1].trim();
     const right = sep[2].trim();
     if (hasJobTitleText(right)) return { company: left, jobTitle: right };
-    if (hasJobTitleText(left)) return { jobTitle: left, company: right };
+    if (hasJobTitleText(left)) {
+      if (looksLikeCompany(right)) return { jobTitle: left, company: right };
+      return { company: "", jobTitle: t };
+    }
   }
 
   // Trailing role phrase: "GetMega Real Money Gaming Product Manager"
@@ -185,7 +200,20 @@ export const extractWorkExperience = (sections: ResumeSectionToLines) => {
         jobTitle = split.jobTitle;
       } else if (split.jobTitle) {
         jobTitle = split.jobTitle;
-        company = split.company || company;
+        company = split.company;
+        if (!company) {
+          // Role-only subsection (a promotion under the previous company):
+          // inherit the company above instead of duplicating the title.
+          const prevCompany =
+            workExperiences[workExperiences.length - 1]?.company || "";
+          if (
+            prevCompany &&
+            prevCompany.toLowerCase() !== jobTitle.toLowerCase() &&
+            !isFragment(prevCompany)
+          ) {
+            company = prevCompany;
+          }
+        }
       } else if (company === jobTitle) {
         if (hasJobTitleText(company)) {
           jobTitle = company;
@@ -201,7 +229,11 @@ export const extractWorkExperience = (sections: ResumeSectionToLines) => {
       const split = splitCompanyAndTitle(company);
       if (split.jobTitle && split.jobTitle !== company) {
         if (!jobTitle) jobTitle = split.jobTitle;
-        if (split.company) company = split.company;
+        if (split.company) {
+          company = split.company;
+        } else if (company === split.jobTitle) {
+          company = "";
+        }
       }
     }
 

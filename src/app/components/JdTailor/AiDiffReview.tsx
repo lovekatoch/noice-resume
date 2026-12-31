@@ -1,7 +1,9 @@
 "use client";
 
+import { CheckIcon, XMarkIcon } from "@heroicons/react/24/outline";
 import { diffBullets, diffWordSegments } from "lib/jd-tailor/diff";
 import type { BulletDiffRow } from "lib/jd-tailor/diff";
+import { useAutosizeTextareaHeight } from "lib/hooks/useAutosizeTextareaHeight";
 
 interface AiDiffReviewProps {
   id: string;
@@ -69,6 +71,56 @@ const BeforeBlock = ({
     }}
   >
     <DiffBeforeText before={before} after={after} />
+  </div>
+);
+
+const AutoResizeTextarea = ({
+  value,
+  onChange,
+  disabled,
+  ariaLabel,
+}: {
+  value: string;
+  onChange: (value: string) => void;
+  disabled?: boolean;
+  ariaLabel: string;
+}) => {
+  const ref = useAutosizeTextareaHeight({ value });
+  return (
+    <textarea
+      ref={ref}
+      className="form-input w-full resize-none overflow-hidden p-2 text-sm outline-none"
+      aria-label={ariaLabel}
+      rows={2}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+      disabled={disabled}
+    />
+  );
+};
+
+const RemovedBlock = ({ text }: { text: string }) => (
+  <div
+    className="rounded-[8px] border p-2"
+    style={{
+      backgroundColor: "var(--surface-2)",
+      borderColor: "var(--border)",
+    }}
+  >
+    {text.split("\n").map((line, i) => (
+      <p
+        key={i}
+        className="whitespace-pre-wrap text-sm leading-relaxed"
+        style={{
+          color: "var(--muted)",
+          textDecorationLine: "line-through",
+          textDecorationColor: "var(--error)",
+          textDecorationThickness: "1.5px",
+        }}
+      >
+        {line}
+      </p>
+    ))}
   </div>
 );
 
@@ -173,7 +225,7 @@ export const AiDiffReview = ({
                       Removed
                     </span>
                   </div>
-                  <BeforeBlock before={removedText} after="" />
+                  <RemovedBlock text={removedText} />
                 </div>
               );
             }
@@ -203,13 +255,11 @@ export const AiDiffReview = ({
                       Added
                     </span>
                   </div>
-                  <textarea
-                    className="form-input w-full resize-none p-2 text-sm outline-none"
-                    aria-label="New bullet"
-                    rows={4}
+                  <AutoResizeTextarea
+                    ariaLabel="New bullet"
                     value={row.after ?? ""}
-                    onChange={(e) =>
-                      updateBullet(row.afterIndex ?? 0, e.target.value)
+                    onChange={(value) =>
+                      updateBullet(row.afterIndex ?? 0, value)
                     }
                     disabled={disabled}
                   />
@@ -233,14 +283,10 @@ export const AiDiffReview = ({
                     after={row.after ?? ""}
                   />
                 </div>
-                <textarea
-                  className="form-input w-full resize-none p-2 text-sm outline-none"
-                  aria-label="Rewritten bullet"
-                  rows={4}
+                <AutoResizeTextarea
+                  ariaLabel="Rewritten bullet"
                   value={row.after ?? ""}
-                  onChange={(e) =>
-                    updateBullet(row.afterIndex ?? 0, e.target.value)
-                  }
+                  onChange={(value) => updateBullet(row.afterIndex ?? 0, value)}
                   disabled={disabled}
                 />
               </div>
@@ -271,12 +317,11 @@ export const AiDiffReview = ({
             >
               After (editable)
             </label>
-            <textarea
-              className="form-input w-full resize-none p-2 text-sm outline-none"
+            <AutoResizeTextarea
+              ariaLabel="Edited section text"
               value={after}
-              onChange={(e) => onEditAfter(e.target.value)}
+              onChange={onEditAfter}
               disabled={disabled}
-              rows={6}
             />
           </div>
         </>
@@ -287,18 +332,20 @@ export const AiDiffReview = ({
           type="button"
           onClick={onAccept}
           disabled={disabled || !after}
-          className="cta-primary flex-1 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="cta-primary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
         >
-          ✓ Accept
+          <CheckIcon className="h-4 w-4" aria-hidden="true" />
+          Accept
         </button>
         <button
           type="button"
           onClick={onReject}
           disabled={disabled}
-          className="cta-secondary flex-1 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+          className="cta-secondary inline-flex flex-1 items-center justify-center gap-1.5 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           style={{ color: "var(--error)" }}
         >
-          ✕ Reject
+          <XMarkIcon className="h-4 w-4" aria-hidden="true" />
+          Reject
         </button>
       </div>
     </section>

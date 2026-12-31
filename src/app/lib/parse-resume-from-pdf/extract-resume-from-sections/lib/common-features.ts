@@ -7,7 +7,7 @@ export const hasLetter = (item: TextItem) => /[a-zA-Z]/.test(item.text);
 export const hasNumber = (item: TextItem) => /[0-9]/.test(item.text);
 export const hasComma = (item: TextItem) => item.text.includes(",");
 export const getHasText = (text: string) => (item: TextItem) =>
-  item.text.includes(text);
+  Boolean(text) && item.text.includes(text);
 export const hasOnlyLettersSpacesAmpersands = (item: TextItem) =>
   /^[A-Za-z\s&]+$/.test(item.text);
 export const hasLetterAndIsAllUpperCase = (item: TextItem) =>
@@ -20,7 +20,9 @@ const MONTHS = ['January', 'February', 'March', 'April', 'May', 'June', 'July', 
 const hasMonth = (item: TextItem) =>
   MONTHS.some(
     (month) =>
-      item.text.includes(month) || item.text.includes(month.slice(0, 4))
+      item.text.includes(month) ||
+      item.text.includes(month.slice(0, 3)) ||
+      item.text.includes(month.slice(0, 4))
   );
 const SEASONS = ["Summer", "Fall", "Spring", "Winter"];
 const hasSeason = (item: TextItem) =>
