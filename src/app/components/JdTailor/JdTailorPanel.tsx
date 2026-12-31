@@ -284,11 +284,12 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
       custom: resume.custom,
     };
 
+    const currentScore = computeFitScore(resume, jdText).score;
     return `JOB DESCRIPTION:\n${jdText}\n\nCANDIDATE RESUME (JSON):\n${JSON.stringify(
       resumeData,
       null,
       2
-    )}\n\nAnalyze this candidate against the job description and return the strategist JSON schema described in your instructions.`;
+    )}\n\nCURRENT DETERMINISTIC FIT SCORE: ${currentScore}%\n\nAnalyze this candidate against the job description and return the strategist JSON schema described in your instructions.`;
   }, [jdText, resume]);
 
   const handleAnalyze = useCallback(async () => {
@@ -350,7 +351,11 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
       if (abortRef.current !== controller) return;
 
       const initialScore = computeFitScore(resume, jdText).score;
-      setResult(parsed);
+      const finalResult =
+        initialScore >= 80
+          ? { ...parsed, changes: parsed.changes.slice(0, 2) }
+          : parsed;
+      setResult(finalResult);
       setAnalyzedJd(jdText);
       scoreTargetRef.current = initialScore;
       setScoreTarget(initialScore);

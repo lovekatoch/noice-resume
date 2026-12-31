@@ -23,6 +23,18 @@ function CreateContent() {
   const [panelTab, setPanelTab] = useState<"form" | "preview" | "jobmatch">("form");
   const [isMobile, setIsMobile] = useState(false);
   const didInitTabRef = useRef(false);
+
+  const updatePanelTab = useCallback(
+    (tab: "form" | "preview" | "jobmatch") => {
+      setPanelTab(tab);
+      try {
+        sessionStorage.setItem("noiceresume_builder_tab", tab);
+      } catch {
+        // ignore storage errors
+      }
+    },
+    []
+  );
   const [showOnboarding, setShowOnboarding] = useState(false);
   const [showClearConfirm, setShowClearConfirm] = useState(false);
   const [showCelebration, setShowCelebration] = useState(false);
@@ -40,7 +52,21 @@ function CreateContent() {
     check();
     if (!didInitTabRef.current) {
       didInitTabRef.current = true;
-      setPanelTab(window.innerWidth < 768 ? "preview" : "form");
+      let savedTab: string | null = null;
+      try {
+        savedTab = sessionStorage.getItem("noiceresume_builder_tab");
+      } catch {
+        // ignore storage errors
+      }
+      if (
+        savedTab === "form" ||
+        savedTab === "preview" ||
+        savedTab === "jobmatch"
+      ) {
+        setPanelTab(savedTab);
+      } else {
+        setPanelTab(window.innerWidth < 768 ? "preview" : "form");
+      }
     }
     window.addEventListener("resize", check);
     return () => window.removeEventListener("resize", check);
@@ -144,7 +170,7 @@ function CreateContent() {
       <div className="sticky top-16 z-30 px-4 pt-2 md:static md:px-5 md:pt-3">
         <div className="glass-nav grid grid-cols-3 gap-1 p-1 md:mx-auto md:max-w-md">
           <button
-            onClick={() => setPanelTab("form")}
+            onClick={() => updatePanelTab("form")}
             aria-pressed={panelTab === "form"}
             aria-controls="builder-form-panel"
             className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
@@ -157,7 +183,7 @@ function CreateContent() {
             Edit details
           </button>
           <button
-            onClick={() => setPanelTab("preview")}
+            onClick={() => updatePanelTab("preview")}
             aria-pressed={panelTab === "preview"}
             aria-controls="builder-preview-panel"
             className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
@@ -170,7 +196,7 @@ function CreateContent() {
             Preview
           </button>
           <button
-            onClick={() => setPanelTab("jobmatch")}
+            onClick={() => updatePanelTab("jobmatch")}
             aria-pressed={panelTab === "jobmatch"}
             aria-controls="builder-jobmatch-panel"
             className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
@@ -253,7 +279,7 @@ function CreateContent() {
         >
           <div className="w-full bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent">
             <section className="flex w-full flex-col gap-3 p-4 md:p-5">
-              <JdTailorPanel onOpenPreview={() => setPanelTab("preview")} />
+              <JdTailorPanel onOpenPreview={() => updatePanelTab("preview")} />
             </section>
           </div>
         </div>
