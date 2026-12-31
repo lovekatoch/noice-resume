@@ -236,3 +236,66 @@ test("groupTextItemsIntoLines restores spaces between adjacent words/items", () 
   ]);
   expect(lines2[0].map((i) => i.text).join("")).toBe("₹1.8 Cr) with");
 });
+
+describe("round 4 QA regressions", () => {
+  test("footer stripping preserves the bullet text on the same line", () => {
+    const lines = [
+      makeLine("• Reduced app loading failure rate by 40% and", 0),
+      makeLine(
+        "implementing skeleton loading, lifting day-7 retention by 8%. Love Katoch | Page 2 of 2",
+        -10
+      ),
+    ];
+    expect(getBulletPointsFromLines(lines)).toEqual([
+      "Reduced app loading failure rate by 40% and implementing skeleton loading, lifting day-7 retention by 8%.",
+    ]);
+  });
+
+  test("merges long hard-wrapped lines without bullet glyphs", () => {
+    const lines = [
+      makeLine(
+        "Built internal tooling alongside automated quality checks and",
+        0
+      ),
+      makeLine(
+        "Atlassian MCP workflows to improve delivery velocity across teams",
+        -10
+      ),
+      makeLine(
+        "Prioritized roadmap using usage telemetry to isolate workflows driving",
+        -20
+      ),
+      makeLine("80% of customer activity for high-impact investment", -30),
+    ];
+    expect(getBulletPointsFromLines(lines)).toEqual([
+      "Built internal tooling alongside automated quality checks and Atlassian MCP workflows to improve delivery velocity across teams",
+      "Prioritized roadmap using usage telemetry to isolate workflows driving 80% of customer activity for high-impact investment",
+    ]);
+  });
+
+  test("merges bulleted Product-Led + Growth (PLG) split lines", () => {
+    const lines = [
+      makeLine("• Product-Led", 0),
+      makeLine("• Growth (PLG), Agile & Scrum", -10),
+    ];
+    expect(getBulletPointsFromLines(lines)).toEqual([
+      "Product-Led Growth (PLG), Agile & Scrum",
+    ]);
+  });
+
+  test("extracts a letter grade for Symbiosis", () => {
+    const sections: ResumeSectionToLines = {
+      EDUCATION: [
+        makeLine("Symbiosis Centre for Distance Learning (SCDL)", 100, {
+          bold: true,
+        }),
+        makeLine("PGDBA - Project Management • A", 90),
+        makeLine("August 2024", 80),
+      ],
+    };
+    const { educations } = extractEducation(sections);
+    expect(educations).toHaveLength(1);
+    expect(educations[0].school).toContain("Symbiosis");
+    expect(educations[0].gpa).toBe("A");
+  });
+});

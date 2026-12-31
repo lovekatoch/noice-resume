@@ -120,13 +120,35 @@ const shouldMergeContinuation = (prev: string, next: string): boolean => {
   }
   // If previous line already ends a sentence, start a new item.
   if (/[.!?]$/.test(a)) return false;
+  // Long line reaching the right margin: the next visual line is almost
+  // certainly a hard-wrapped continuation, unless it starts a new action bullet.
+  if (
+    a.length >= 48 &&
+    !/^(?:Led|Built|Drove|Improved|Launched|Managed|Designed|Developed|Increased|Reduced|Delivered|Owned|Created|Optimized|Streamlined|Spearheaded|Architected|Implemented|Analyzed|Negotiated|Coordinated|Partnered|Shipped|Scaled|Transformed|Established|Initiated|Executed|Grew|Generated|Accelerated|Automated|Migrated|Redesigned|Introduced|Achieved|Exceeded|Directed|Supervised|Mentored|Prioritized)\b/i.test(
+      b
+    )
+  ) {
+    return true;
+  }
   return false;
 };
 
-const PAGE_FOOTER_RE = /\bPage\s+\d+\s+of\s+\d+\b/i;
+const FOOTER_WITH_NAME_RE =
+  /(?:^|(?<=[.!?]\s))[A-Z][A-Za-z'’-]+(?:\s+[A-Z][A-Za-z'’-]+){1,4}\s*\|\s*Page\s+\d+\s+of\s+\d+\s*$/i;
+const FOOTER_PAGE_RE = /\s*\|?\s*Page\s+\d+\s+of\s+\d+\s*$/i;
+
+/**
+ * Remove a page footer ("… | Page 2 of 2") while preserving any real content
+ * that shares the same extracted line.
+ */
+export const stripPageFooter = (text: string): string => {
+  const withoutNamed = text.replace(FOOTER_WITH_NAME_RE, "");
+  if (withoutNamed !== text) return withoutNamed.trim();
+  return text.replace(FOOTER_PAGE_RE, "").trim();
+};
 
 export const isPageFooterText = (text: string): boolean =>
-  PAGE_FOOTER_RE.test(text);
+  /Page\s+\d+\s+of\s+\d+/i.test(text) && stripPageFooter(text) === "";
 
 const linesToTexts = (lines: Lines): string[] =>
   lines
@@ -136,8 +158,8 @@ const linesToTexts = (lines: Lines): string[] =>
         .join(" ")
         .trim()
     )
-    .map((text) => normalizeTextSpacing(text))
-    .filter((text) => Boolean(text) && !isPageFooterText(text));
+    .map((text) => stripPageFooter(normalizeTextSpacing(text)))
+    .filter(Boolean);
 
 /**
  * Convert bullet point lines into a string array aka descriptions.
@@ -233,11 +255,8 @@ const getMostCommonBulletPoint = (str: string): string => {
 
 const getFirstBulletPointLineIdx = (lines: Lines): number | undefined => {
   for (let i = 0; i < lines.length; i++) {
-    for (let item of lines[i]) {
-      if (BULLET_POINTS.some((bullet) => item.text.includes(bullet))) {
-        return i;
-      }
-    }
+    const lineText = lines[i].map((item) => item.text).join(" ").trim();
+    if (startsWithBullet(lineText)) return i;
   }
   return undefined;
 };

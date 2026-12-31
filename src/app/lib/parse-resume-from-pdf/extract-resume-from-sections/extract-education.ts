@@ -11,7 +11,6 @@ import { divideSectionIntoSubsections } from "lib/parse-resume-from-pdf/extract-
 import {
   DATE_FEATURE_SETS,
   hasComma,
-  hasLetter,
   hasNumber,
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/common-features";
 import { getTextWithHighestFeatureScore } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/feature-scoring-system";
@@ -61,6 +60,24 @@ const matchGPA = (item: TextItem) => {
   }
   return null;
 };
+const matchLetterGrade = (item: TextItem) => {
+  const text = item.text.trim();
+  const labeled = text.match(
+    /\b(?:Grade|GPA|CGPA)\s*[:\-–•]?\s*([OAB][+-]{0,2})\b/i
+  );
+  if (labeled) {
+    return [labeled[1].toUpperCase()] as unknown as RegExpMatchArray;
+  }
+  const afterSeparator = text.match(/(?:[•·|–—-])\s*([OAB][+-]{0,2})\s*$/);
+  if (afterSeparator) {
+    return [afterSeparator[1].toUpperCase()] as unknown as RegExpMatchArray;
+  }
+  const standalone = text.match(/^([OAB][+-]{0,2})$/);
+  if (standalone) {
+    return [standalone[1].toUpperCase()] as unknown as RegExpMatchArray;
+  }
+  return null;
+};
 const matchGrade = (item: TextItem) => {
   // Only trust a numeric grade when it is explicitly labeled GPA/CGPA.
   if (!/\b(?:GPA|CGPA)\b/i.test(item.text)) return null;
@@ -89,9 +106,9 @@ const DEGREE_FEATURE_SETS: FeatureSet[] = [
 
 const GPA_FEATURE_SETS: FeatureSet[] = [
   [matchGPA, 4, true],
+  [matchLetterGrade, 4, true],
   [matchGrade, 3, true],
   [hasComma, -3],
-  [hasLetter, -4],
 ];
 
 const isBulletLine = (text: string): boolean => {

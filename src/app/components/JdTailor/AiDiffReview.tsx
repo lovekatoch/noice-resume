@@ -21,7 +21,7 @@ interface AiDiffReviewProps {
 const cleanBullet = (line: string) =>
   line.replace(/^[•\-*]\s*/, "").trim();
 
-/** Read-only "before" text with changed words highlighted with a red underline. */
+/** Read-only "before" text with changed words highlighted with a red strikethrough. */
 const DiffBeforeText = ({
   before,
   after,
@@ -40,10 +40,9 @@ const DiffBeforeText = ({
           <span
             key={index}
             style={{
-              textDecorationLine: "underline",
+              textDecorationLine: "line-through",
               textDecorationColor: "var(--error)",
               textDecorationThickness: "1.5px",
-              textUnderlineOffset: "3px",
             }}
           >
             {segment.text}

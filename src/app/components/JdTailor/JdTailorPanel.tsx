@@ -473,7 +473,7 @@ export const JdTailorPanel = () => {
     setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
   }, []);
 
-  const animatedScore = useAnimatedNumber(scoreTarget, 650);
+  const animatedScore = useAnimatedNumber(scoreTarget, 400);
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">

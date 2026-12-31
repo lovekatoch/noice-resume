@@ -1,7 +1,7 @@
 import {
   BULLET_POINTS,
-  isPageFooterText,
   normalizeTextSpacing,
+  stripPageFooter,
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/bullet-points";
 import type { TextItems, Line, Lines } from "lib/parse-resume-from-pdf/types";
 
@@ -65,17 +65,17 @@ export const groupTextItemsIntoLines = (textItems: TextItems): Lines => {
     }
   }
 
-  // Normalize spacing artifacts (currency symbols, smart quotes) per item.
+  // Normalize spacing artifacts (currency symbols, smart quotes) and strip
+  // page footers while preserving any real content on the same line.
   for (const line of lines) {
     for (const item of line) {
-      item.text = normalizeTextSpacing(item.text);
+      item.text = stripPageFooter(normalizeTextSpacing(item.text));
     }
   }
 
-  // Drop repeated-page footer lines ("Love Katoch | Page 2 of 2").
-  return lines.filter(
-    (line) => !isPageFooterText(line.map((item) => item.text).join(" "))
-  );
+  return lines
+    .map((line) => line.filter((item) => item.text.trim() !== ""))
+    .filter((line) => line.length > 0);
 };
 
 // Sometimes a space is lost while merging adjacent text items. This accounts for some of those cases
