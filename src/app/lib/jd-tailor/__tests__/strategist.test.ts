@@ -17,8 +17,8 @@ const VALID = {
       section: "summary",
       label: "Professional summary",
       rationale: "Sharper positioning",
-      before: "Old summary",
-      after: "New summary",
+      before: "Led roadmap and delivery for enterprise healthcare products.",
+      after: "Product leader with 8+ years driving SaaS roadmap, delivery and measurable growth.",
     },
     {
       id: "we-0",
@@ -26,8 +26,8 @@ const VALID = {
       idx: 0,
       label: "Work experience #1",
       rationale: "Add outcome",
-      before: "Did work",
-      after: "Did work that grew usage 20%",
+      before: "Did work\nBuilt features",
+      after: "Did work that grew usage 20%\nBuilt features",
     },
     {
       id: "skills",
@@ -35,7 +35,7 @@ const VALID = {
       label: "Skills",
       rationale: "Reorder",
       before: "React, SQL",
-      after: "SQL, React",
+      after: "SQL, Product Analytics, React",
     },
   ],
 };
@@ -74,7 +74,11 @@ test("coerces loose fields and drops invalid changes", () => {
     gaps: [{ gap: "Domain fit", advice: "Mention industry work", priority: "urgent" }],
     positioning: "- Lead with impact\n- Trim older roles",
     changes: [
-      { section: "summary", after: "Rewritten", before: "Old" },
+      {
+        section: "summary",
+        before: "Old summary text here",
+        after: "Rewritten summary focused on measurable business impact",
+      },
       { section: "workExperiences", idx: "abc", after: "Bad idx", before: "Old" },
       { section: "workExperiences", idx: 1, after: "Old", before: "Old" },
       { section: "unknown", after: "X", before: "Y" },
@@ -91,13 +95,33 @@ test("coerces loose fields and drops invalid changes", () => {
   expect(result!.changes[0].section).toBe("summary");
 });
 
-test("returns null for empty or invalid content", () => {
-  expect(parseStrategistResponse("")).toBeNull();
-  expect(parseStrategistResponse("not json at all")).toBeNull();
-  expect(parseStrategistResponse(JSON.stringify({ fitScore: 50 }))).toBeNull();
+test("skips one-word cosmetic changes", () => {
+  const content = JSON.stringify({
+    fitScore: 70,
+    summary: "Verdict",
+    changes: [
+      {
+        section: "summary",
+        before: "Led growth for SaaS product teams",
+        after: "Drove growth for SaaS product teams",
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result).not.toBeNull();
+  expect(result.changes).toHaveLength(0);
 });
 
 test("caps verbose arrays and sorts gaps by priority", () => {
+  const bulkChanges = [
+    { section: "summary", before: "Before summary text", after: "After summary with much more substance and impact framing" },
+    { section: "skills", before: "React, SQL", after: "SQL, Product Analytics, React, Growth Strategy" },
+    { section: "workExperiences", idx: 0, before: "Did work", after: "Led product roadmap and shipped measurable growth" },
+    { section: "workExperiences", idx: 1, before: "Did work", after: "Owned monetization and improved activation funnel" },
+    { section: "workExperiences", idx: 2, before: "Did work", after: "Partnered with engineering and design on launches" },
+    { section: "projects", idx: 0, before: "Built app", after: "Built analytics dashboard adopted by 50 users" },
+    { section: "projects", idx: 1, before: "Built app", after: "Built onboarding flow reducing setup time" },
+  ];
   const content = JSON.stringify({
     fitScore: 70,
     summary: "Short verdict",
@@ -116,11 +140,7 @@ test("caps verbose arrays and sorts gaps by priority", () => {
       { title: "Low 3", detail: "d", priority: "low", howToAddress: "h" },
     ],
     positioning: ["1", "2", "3", "4"],
-    changes: Array.from({ length: 8 }).map((_, i) => ({
-      section: "summary",
-      before: "before",
-      after: `after ${i}`,
-    })),
+    changes: bulkChanges,
   });
   const result = parseStrategistResponse(content)!;
   expect(result.strengths).toHaveLength(3);
@@ -129,4 +149,10 @@ test("caps verbose arrays and sorts gaps by priority", () => {
   expect(result.gaps[3].priority).toBe("low");
   expect(result.positioning).toHaveLength(3);
   expect(result.changes).toHaveLength(5);
+});
+
+test("returns null for empty or invalid content", () => {
+  expect(parseStrategistResponse("")).toBeNull();
+  expect(parseStrategistResponse("not json at all")).toBeNull();
+  expect(parseStrategistResponse(JSON.stringify({ fitScore: 50 }))).toBeNull();
 });

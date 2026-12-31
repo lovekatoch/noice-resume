@@ -1,3 +1,5 @@
+import { isTrivialChange } from "lib/jd-tailor/diff";
+
 /**
  * JobMatch AI — "resume strategist" response types and parser.
  * The heavy lifting is done by the AI worker; this module validates and
@@ -210,6 +212,7 @@ export function parseStrategistResponse(
   // changes
   const changes: StrategistChange[] = [];
   const seenIds = new Set<string>();
+  const seenTargets = new Set<string>();
   if (Array.isArray(obj.changes)) {
     obj.changes.forEach((item, index) => {
       const rec = asRecord(item);
@@ -227,6 +230,12 @@ export function parseStrategistResponse(
       const before = str(rec.before);
       const after = firstString(rec.after, rec.rewritten, rec.suggestion);
       if (!after || after === before) return;
+      // Skip cosmetic one-word swaps / no-op tweaks
+      if (isTrivialChange(before, after)) return;
+      // Only one change per resume item (avoids conflicting apply order)
+      const targetKey = `${section}-${idx ?? 0}`;
+      if (seenTargets.has(targetKey)) return;
+      seenTargets.add(targetKey);
 
       const label =
         str(rec.label) ||

@@ -1,5 +1,7 @@
 "use client";
 
+import { diffBullets, diffWordSegments } from "lib/jd-tailor/diff";
+
 interface AiDiffReviewProps {
   id: string;
   section: string;
@@ -16,6 +18,59 @@ interface AiDiffReviewProps {
 
 const cleanBullet = (line: string) =>
   line.replace(/^[•\-*]\s*/, "").trim();
+
+/** Read-only "before" text with changed words highlighted with a red underline. */
+const DiffBeforeText = ({
+  before,
+  after,
+}: {
+  before: string;
+  after: string;
+}) => {
+  const segments = diffWordSegments(before, after);
+  return (
+    <p
+      className="whitespace-pre-wrap text-sm leading-relaxed"
+      style={{ color: "var(--muted)" }}
+    >
+      {segments.map((segment, index) =>
+        segment.changed ? (
+          <span
+            key={index}
+            style={{
+              textDecorationLine: "underline",
+              textDecorationColor: "var(--error)",
+              textDecorationThickness: "1.5px",
+              textUnderlineOffset: "3px",
+            }}
+          >
+            {segment.text}
+          </span>
+        ) : (
+          <span key={index}>{segment.text}</span>
+        )
+      )}
+    </p>
+  );
+};
+
+const BeforeBlock = ({
+  before,
+  after,
+}: {
+  before: string;
+  after: string;
+}) => (
+  <div
+    className="rounded-[8px] border p-2"
+    style={{
+      backgroundColor: "var(--surface-2)",
+      borderColor: "var(--border)",
+    }}
+  >
+    <DiffBeforeText before={before} after={after} />
+  </div>
+);
 
 export const AiDiffReview = ({
   section,
@@ -44,13 +99,15 @@ export const AiDiffReview = ({
     .map(cleanBullet)
     .filter(Boolean);
   const afterBullets = after.split("\n").map(cleanBullet);
-  const maxBullets = Math.max(beforeBullets.length, afterBullets.length);
-  let unchangedCount = 0;
+  const rows = isBulletSection
+    ? diffBullets(beforeBullets, afterBullets)
+    : [];
+  const unchangedCount = rows.filter((r) => r.type === "unchanged").length;
 
-  const updateBullet = (index: number, value: string) => {
+  const updateBullet = (afterIndex: number, value: string) => {
     const lines = after.split("\n").map(cleanBullet);
-    while (lines.length <= index) lines.push("");
-    lines[index] = value;
+    while (lines.length <= afterIndex) lines.push("");
+    lines[afterIndex] = value;
     onEditAfter(lines.join("\n"));
   };
 
@@ -90,33 +147,22 @@ export const AiDiffReview = ({
 
       {isBulletSection ? (
         <div className="mb-3 flex flex-col gap-2.5">
-          {Array.from({ length: maxBullets }).map((_, index) => {
-            const beforeBullet = beforeBullets[index];
-            const afterBullet = afterBullets[index];
+          {rows.map((row) => {
+            if (row.type === "unchanged") return null;
 
-            if (
-              beforeBullet &&
-              afterBullet !== undefined &&
-              beforeBullet === afterBullet
-            ) {
-              unchangedCount += 1;
-              return null;
-            }
-
-            // Removed bullet (no replacement line)
-            if (beforeBullet && afterBullet === undefined) {
+            if (row.type === "removed") {
               return (
                 <div
-                  key={index}
+                  key={`removed-${row.beforeIndex}`}
                   className="rounded-[10px] border p-2.5"
                   style={{
                     borderColor: "rgba(235, 87, 87, 0.25)",
                     backgroundColor: "var(--surface-2)",
                   }}
                 >
-                  <div className="flex items-start gap-2">
+                  <div className="mb-1.5 flex items-center gap-2">
                     <span
-                      className="mt-0.5 shrink-0 rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                      className="inline-block rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
                       style={{
                         color: "var(--error)",
                         backgroundColor: "rgba(235, 87, 87, 0.12)",
@@ -125,54 +171,73 @@ export const AiDiffReview = ({
                     >
                       Removed
                     </span>
-                    <p
-                      className="text-xs leading-snug line-through"
-                      style={{ color: "var(--muted-subtle)" }}
-                    >
-                      {beforeBullet}
-                    </p>
                   </div>
+                  <BeforeBlock before={row.before ?? ""} after="" />
                 </div>
               );
             }
 
-            // Unchanged empty row — skip
-            if (!beforeBullet && !afterBullet) return null;
+            if (row.type === "added") {
+              if (!row.after) return null;
+              return (
+                <div
+                  key={`added-${row.afterIndex}`}
+                  className="rounded-[10px] border p-2.5"
+                  style={{
+                    borderColor: "rgba(104, 204, 88, 0.25)",
+                    backgroundColor: "var(--surface-2)",
+                  }}
+                >
+                  <div className="mb-1.5 flex items-center gap-2">
+                    <span
+                      className="inline-block rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
+                      style={{
+                        color: "var(--success)",
+                        backgroundColor: "rgba(104, 204, 88, 0.12)",
+                        border: "1px solid rgba(104, 204, 88, 0.35)",
+                      }}
+                    >
+                      Added
+                    </span>
+                  </div>
+                  <textarea
+                    className="form-input w-full resize-none p-2 text-sm outline-none"
+                    aria-label="New bullet"
+                    rows={2}
+                    value={row.after ?? ""}
+                    onChange={(e) =>
+                      updateBullet(row.afterIndex ?? 0, e.target.value)
+                    }
+                    disabled={rejected}
+                  />
+                </div>
+              );
+            }
 
+            // "changed" — existing bullet rewritten
             return (
               <div
-                key={index}
+                key={`changed-${row.beforeIndex}`}
                 className="rounded-[10px] border p-2.5"
                 style={{
                   borderColor: "var(--border)",
                   backgroundColor: "var(--surface-2)",
                 }}
               >
-                {beforeBullet ? (
-                  <p
-                    className="mb-1.5 text-xs leading-snug line-through"
-                    style={{ color: "var(--muted-subtle)" }}
-                  >
-                    {beforeBullet}
-                  </p>
-                ) : (
-                  <span
-                    className="mb-1.5 inline-block rounded-full px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide"
-                    style={{
-                      color: "var(--success)",
-                      backgroundColor: "rgba(104, 204, 88, 0.12)",
-                      border: "1px solid rgba(104, 204, 88, 0.35)",
-                    }}
-                  >
-                    Added
-                  </span>
-                )}
+                <div className="mb-1.5">
+                  <BeforeBlock
+                    before={row.before ?? ""}
+                    after={row.after ?? ""}
+                  />
+                </div>
                 <textarea
                   className="form-input w-full resize-none p-2 text-sm outline-none"
-                  aria-label={`Bullet ${index + 1} rewrite`}
+                  aria-label="Rewritten bullet"
                   rows={2}
-                  value={afterBullet ?? ""}
-                  onChange={(e) => updateBullet(index, e.target.value)}
+                  value={row.after ?? ""}
+                  onChange={(e) =>
+                    updateBullet(row.afterIndex ?? 0, e.target.value)
+                  }
                   disabled={rejected}
                 />
               </div>
@@ -193,13 +258,7 @@ export const AiDiffReview = ({
             >
               Before
             </label>
-            <textarea
-              className="form-input w-full resize-none p-2 text-sm outline-none"
-              value={before}
-              readOnly
-              disabled
-              rows={3}
-            />
+            <BeforeBlock before={before} after={after} />
           </div>
 
           <div className="mb-3">

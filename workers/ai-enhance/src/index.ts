@@ -111,10 +111,10 @@ Rules:
 - Strengths: exactly 2-3 items, each tied to real resume evidence described briefly in detail.
 - Gaps: 2-4 items, prioritized. howToAddress must be truthful and actionable. If a gap cannot be closed with existing facts, say so instead of inventing experience.
 - Positioning: 2-3 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
-- Changes: 2-5 concrete edits max, highest-impact only. Cover the professional summary and 1-3 specific work experience items, optionally projects or skills ordering. For workExperiences/projects, set idx to the zero-based index in the resume array and rewrite ONLY that item's descriptions — one bullet per line — keeping the same number of bullets and the same order so each before line pairs one-to-one with an after line. Do not include unchanged bullets in changes.
-- NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, or re-order existing facts. Do not invent numbers.
-- Do not add keywords blindly; use JD language only where it truthfully matches the candidate's actual experience.
-- "before" must be the exact existing text being replaced. "after" must be the complete replacement text.
+- Changes: 2-5 concrete edits max, highest-impact only. Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak or redundant content, or a meaningful addition grounded in existing facts). Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording — if the only possible edit is a small tweak, omit it and mention the point in positioning or gaps instead.
+- For summary/skills: "before" is the exact current text and "after" is the full replacement text.
+- For workExperiences/projects: use at most ONE change per resume item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. You may rewrite a bullet, remove a weak or redundant bullet by omitting its line from "after", or add a new grounded bullet by adding a line to "after". Never add keywords blindly.
+- NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, re-order, remove, or truthfully add content supported by existing facts. Do not invent numbers.
 - Return ONLY the JSON, no markdown fences, no commentary.`;
 
 // ─────────────────────────────────────────────
