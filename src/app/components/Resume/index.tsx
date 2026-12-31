@@ -79,6 +79,7 @@ export const Resume = ({ onMilestone }: { onMilestone?: () => void }) => {
         <section className="builder-stage relative flex-1 overflow-y-auto px-2 pb-5 pt-2 scroll-mt-16 sm:px-3 md:px-5 md:pb-5 md:pt-4">
           <div className="flex justify-center">
             <ResumeIframeCSR
+              key={`${settings.documentSize}-${settings.template}`}
               documentSize={settings.documentSize}
               scale={effectiveScale}
               enablePDFViewer={DEBUG_RESUME_PDF_FLAG}

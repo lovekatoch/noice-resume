@@ -57,7 +57,7 @@ const ResumeControlBar = ({
 
   return (
     <div
-      className="glass-panel relative z-30 mx-2 mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[12px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
+      className="glass-panel relative z-30 mx-2 mt-2 flex min-w-0 max-w-full flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-[12px] px-2.5 py-1.5 md:mx-4 md:mt-3 md:px-4 md:py-2"
       style={{ color: "var(--fg)" }}
     >
       {/* Zoom Slider */}
@@ -75,7 +75,7 @@ const ResumeControlBar = ({
           max="150"
           value={zoomLevel}
           onChange={handleZoomSliderChange}
-          className="h-1 w-16 cursor-pointer appearance-none rounded-full sm:w-24"
+          className="h-1 w-14 cursor-pointer appearance-none rounded-full sm:w-16 lg:w-20"
           style={{ backgroundColor: "rgba(255,255,255,0.12)", accentColor: "var(--accent)" }}
           aria-label="Zoom level"
         />
@@ -86,7 +86,7 @@ const ResumeControlBar = ({
       </div>
 
       {/* Quiet status note */}
-      <span className="hidden items-center gap-1.5 lg:inline-flex" aria-hidden="true">
+      <span className="hidden items-center gap-1.5 xl:inline-flex" aria-hidden="true">
         <span
           className="builder-live-dot h-1.5 w-1.5 rounded-full"
           style={{ backgroundColor: "var(--fun-lime)" }}
@@ -97,7 +97,7 @@ const ResumeControlBar = ({
       </span>
 
       {/* Template Dropdown + Export Button — same row on mobile */}
-      <div className="flex w-full min-w-0 items-center gap-2 sm:flex-none justify-end">
+      <div className="flex w-full min-w-0 items-center justify-end gap-2 sm:w-auto sm:flex-none">
         <select
           value={template}
           onChange={(e) => {

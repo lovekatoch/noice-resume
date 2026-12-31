@@ -133,8 +133,8 @@ function TemplateCard({
               style={{ backgroundColor: accent }}
             />
             <span
-              className={`truncate font-[510] text-[var(--fg)] ${
-                compact ? "text-[12px] leading-[18px]" : "text-[13px] leading-[18px]"
+              className={`min-w-0 break-words font-[510] text-[var(--fg)] ${
+                compact ? "text-[12px] leading-[15px]" : "text-[13px] leading-[16px]"
               }`}
             >
               {template.name}

@@ -29,9 +29,15 @@ export const matchPhone = (item: TextItem) =>
 const hasParenthesis = (item: TextItem) => /\([0-9]+\)/.test(item.text);
 
 // Location
-// Simple location regex that matches "<City>, <ST>"
-export const matchCityAndState = (item: TextItem) =>
-  item.text.match(/[A-Z][a-zA-Z\s]+, [A-Z]{2}/);
+// Matches "<City>, <ST>" and "<City>, <State/Country>" (e.g. "Una, Himachal Pradesh")
+export const matchCityAndState = (item: TextItem) => {
+  const text = item.text.trim();
+  return (
+    text.match(
+      /^[A-Z][a-zA-Z.'-]+(?:\s+[A-Z][a-zA-Z.'-]+)*,\s*[A-Za-z][a-zA-Z.'-]*(?:\s+[A-Za-z][a-zA-Z.'-]*)*$/
+    ) || text.match(/[A-Z][a-zA-Z\s]+, [A-Z]{2}\b/)
+  );
+};
 
 // Url
 // Simple url regex that matches "xxx.xxx/xxx" (xxx = anything not space)

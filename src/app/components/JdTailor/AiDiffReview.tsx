@@ -1,6 +1,7 @@
 "use client";
 
 import { diffBullets, diffWordSegments } from "lib/jd-tailor/diff";
+import type { BulletDiffRow } from "lib/jd-tailor/diff";
 
 interface AiDiffReviewProps {
   id: string;
@@ -96,6 +97,22 @@ export const AiDiffReview = ({
     : [];
   const unchangedCount = rows.filter((r) => r.type === "unchanged").length;
 
+  // Group consecutive removed fragments into one removed block per bullet.
+  const rowGroups: Array<{
+    type: BulletDiffRow["type"];
+    key: string;
+    items: BulletDiffRow[];
+  }> = [];
+  rows.forEach((row, idx) => {
+    if (row.type === "unchanged") return;
+    const last = rowGroups[rowGroups.length - 1];
+    if (row.type === "removed" && last && last.type === "removed") {
+      last.items.push(row);
+    } else {
+      rowGroups.push({ type: row.type, key: `${row.type}-${idx}`, items: [row] });
+    }
+  });
+
   const updateBullet = (afterIndex: number, value: string) => {
     const lines = after.split("\n").map(cleanBullet);
     while (lines.length <= afterIndex) lines.push("");
@@ -129,13 +146,15 @@ export const AiDiffReview = ({
 
       {isBulletSection ? (
         <div className="mb-3 flex flex-col gap-2.5">
-          {rows.map((row) => {
-            if (row.type === "unchanged") return null;
-
-            if (row.type === "removed") {
+          {rowGroups.map((group) => {
+            if (group.type === "removed") {
+              const removedText = group.items
+                .map((r) => r.before ?? "")
+                .filter(Boolean)
+                .join("\n");
               return (
                 <div
-                  key={`removed-${row.beforeIndex}`}
+                  key={group.key}
                   className="rounded-[10px] border p-2.5"
                   style={{
                     borderColor: "rgba(235, 87, 87, 0.25)",
@@ -154,16 +173,18 @@ export const AiDiffReview = ({
                       Removed
                     </span>
                   </div>
-                  <BeforeBlock before={row.before ?? ""} after="" />
+                  <BeforeBlock before={removedText} after="" />
                 </div>
               );
             }
+
+            const row = group.items[0];
 
             if (row.type === "added") {
               if (!row.after) return null;
               return (
                 <div
-                  key={`added-${row.afterIndex}`}
+                  key={group.key}
                   className="rounded-[10px] border p-2.5"
                   style={{
                     borderColor: "rgba(104, 204, 88, 0.25)",
@@ -199,7 +220,7 @@ export const AiDiffReview = ({
             // "changed" — existing bullet rewritten
             return (
               <div
-                key={`changed-${row.beforeIndex}`}
+                key={group.key}
                 className="rounded-[10px] border p-2.5"
                 style={{
                   borderColor: "var(--border)",

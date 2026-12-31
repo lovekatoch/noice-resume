@@ -4,7 +4,7 @@ import { InputGroupWrapper } from "components/ResumeForm/Form/InputGroup";
 import { THEME_COLORS } from "components/ResumeForm/ThemeForm/constants";
 import {
   DocumentSizeSelections,
-  FontFamilySelectionsCSR,
+  FontFamilySelections,
   FontSizeSelections,
 } from "components/ResumeForm/ThemeForm/Selection";
 import {
@@ -171,14 +171,14 @@ export const ThemeForm = () => {
                   className="ml-1 w-20 border-b bg-transparent text-sm font-medium outline-none"
                   style={{
                     borderColor: "var(--border)",
-                    color: themeColor,
+                    color: "var(--fg)",
                   }}
                 />
               </div>
             </div>
             <div>
               <InputGroupWrapper label="Font Family" />
-              <FontFamilySelectionsCSR
+              <FontFamilySelections
                 selectedFontFamily={fontFamily}
                 themeColor={themeColor}
                 handleSettingsChange={handleSettingsChange}

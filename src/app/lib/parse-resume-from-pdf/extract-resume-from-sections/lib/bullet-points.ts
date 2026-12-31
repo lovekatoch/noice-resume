@@ -11,8 +11,8 @@ import type { Lines, TextItem } from "lib/parse-resume-from-pdf/types";
  * U+26AB   MEDIUM BLACK CIRCLE (⚫︎)
  * U+25CF   BLACK CIRCLE (●)
  * U+2B24   BLACK LARGE CIRCLE (⬤)
- * U+26AC   MEDIUM SMALL WHITE CIRCLE ⚬
- * U+25CB   WHITE CIRCLE ○
+ * U+26AC   MEDIUM SMALL WHITE CIRCLE ⚬
+ * U+25CB   WHITE CIRCLE ○
  */
 export const BULLET_POINTS = [
   "⋅",
@@ -28,42 +28,137 @@ export const BULLET_POINTS = [
 ];
 
 /**
+ * Fix common PDF spacing corruptions: missing spaces around currency symbols
+ * and smart quotes, e.g. "generating₹1.1 Cr" -> "generating ₹1.1 Cr" and
+ * "the“Requirement Architect”skill" -> "the “Requirement Architect” skill".
+ */
+export const normalizeTextSpacing = (text: string): string =>
+  text
+    .replace(/([A-Za-z0-9])([₹$€£])/g, "$1 $2")
+    .replace(/([A-Za-z0-9])“/g, "$1 “")
+    .replace(/”([A-Za-z0-9])/g, "” $1")
+    .replace(/([A-Za-z0-9])‘/g, "$1 ‘")
+    .replace(/’([A-Za-z0-9])/g, "’ $1")
+    .replace(/[ \t]{2,}/g, " ")
+    .trim();
+
+const startsWithBullet = (text: string): boolean => {
+  const trimmed = text.trimStart();
+  return BULLET_POINTS.some((bullet) => trimmed.startsWith(bullet));
+};
+
+const stripLeadingBullet = (text: string): string => {
+  let result = text.trim();
+  for (const bullet of BULLET_POINTS) {
+    if (result.startsWith(bullet)) {
+      result = result.slice(bullet.length).trimStart();
+      break;
+    }
+  }
+  return result;
+};
+
+const joinWrappedText = (prev: string, next: string): string => {
+  const a = prev.trimEnd();
+  const b = next.trimStart();
+  if (!a) return b;
+  if (!b) return a;
+  // Rejoin hyphenated words split across lines: "role-" + "based" -> "role-based"
+  if (/[-–—]$/.test(a)) return a + b;
+  return `${a} ${b}`;
+};
+
+const shouldMergeContinuation = (prev: string, next: string): boolean => {
+  const a = prev.trimEnd();
+  const b = next.trimStart();
+  if (!a || !b) return false;
+  if (/[-–—]$/.test(a)) return true;
+  // Next line starts lowercase / parenthesis -> wrapped continuation.
+  if (/^[a-z(]/.test(b)) return true;
+  // Prev ends with a comma -> clause continues.
+  if (/,$/.test(a)) return true;
+  // Previous line ends with a compound hyphenated word and the next line
+  // starts with a capital letter, e.g. "Product-Led" + "Growth (PLG)".
+  if (
+    /\b[A-Za-z]+-[A-Za-z]+\s*$/.test(a) &&
+    /^[A-Z0-9]/.test(b) &&
+    a.split(/\s+/).length <= 4
+  ) {
+    return true;
+  }
+  // If previous line already ends a sentence, start a new item.
+  if (/[.!?]$/.test(a)) return false;
+  return false;
+};
+
+const linesToTexts = (lines: Lines): string[] =>
+  lines
+    .map((line) =>
+      line
+        .map((item) => item.text)
+        .join(" ")
+        .trim()
+    )
+    .map((text) => normalizeTextSpacing(text))
+    .filter(Boolean);
+
+/**
  * Convert bullet point lines into a string array aka descriptions.
  */
 export const getBulletPointsFromLines = (lines: Lines): string[] => {
-  // Simply return all lines with text item joined together if there is no bullet point
-  const firstBulletPointLineIndex = getFirstBulletPointLineIdx(lines);
-  if (firstBulletPointLineIndex === undefined) {
-    return lines.map((line) => line.map((item) => item.text).join(" "));
-  }
+  const lineTexts = linesToTexts(lines);
+  if (lineTexts.length === 0) return [];
 
-  // Otherwise, process and remove bullet points
-
-  // Combine all lines into a single string
-  let lineStr = "";
-  for (let item of lines.flat()) {
-    const text = item.text;
-    // Make sure a space is added between 2 words
-    if (!lineStr.endsWith(" ") && !text.startsWith(" ")) {
-      lineStr += " ";
+  // Primary: each bullet starts on its own line (optionally wrapped onto
+  // following lines without a bullet marker).
+  if (lineTexts.some(startsWithBullet)) {
+    const bullets: string[] = [];
+    let current = "";
+    for (const line of lineTexts) {
+      if (startsWithBullet(line)) {
+        if (current.trim()) bullets.push(current.trim());
+        current = stripLeadingBullet(line);
+      } else if (current) {
+        current = joinWrappedText(current, line);
+      }
     }
-    lineStr += text;
+    if (current.trim()) bullets.push(current.trim());
+    return bullets.filter(Boolean);
   }
 
-  // Get the most common bullet point
-  const commonBulletPoint = getMostCommonBulletPoint(lineStr);
-
-  // Start line string from the beginning of the first bullet point
-  const firstBulletPointIndex = lineStr.indexOf(commonBulletPoint);
-  if (firstBulletPointIndex !== -1) {
-    lineStr = lineStr.slice(firstBulletPointIndex);
+  // Secondary: bullet characters are embedded in a single text blob.
+  const joined = lineTexts.join(" ");
+  const commonBulletPoint = getMostCommonBulletPoint(joined);
+  if (joined.includes(commonBulletPoint)) {
+    const firstBulletPointIndex = joined.indexOf(commonBulletPoint);
+    const bulletStr =
+      firstBulletPointIndex !== -1
+        ? joined.slice(firstBulletPointIndex)
+        : joined;
+    return bulletStr
+      .split(commonBulletPoint)
+      .map((text) => normalizeTextSpacing(text))
+      .filter((text) => !!text);
   }
 
-  // Divide the single string using bullet point as divider
-  return lineStr
-    .split(commonBulletPoint)
-    .map((text) => text.trim())
-    .filter((text) => !!text);
+  // Fallback: no bullet characters. Merge hard-wrapped continuation lines
+  // instead of treating every visual line as a separate bullet.
+  const descriptions: string[] = [];
+  let current = "";
+  for (const line of lineTexts) {
+    if (!current) {
+      current = line;
+      continue;
+    }
+    if (shouldMergeContinuation(current, line)) {
+      current = joinWrappedText(current, line);
+    } else {
+      descriptions.push(current.trim());
+      current = line;
+    }
+  }
+  if (current.trim()) descriptions.push(current.trim());
+  return descriptions;
 };
 
 const getMostCommonBulletPoint = (str: string): string => {
@@ -81,6 +176,7 @@ const getMostCommonBulletPoint = (str: string): string => {
       bulletToCount[char]++;
       if (bulletToCount[char] > bulletMaxCount) {
         bulletWithMostCount = char;
+        bulletMaxCount = bulletToCount[char];
       }
     }
   }

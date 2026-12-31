@@ -2,6 +2,7 @@
 
 import { useState, useEffect, type CSSProperties, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
+import { ArrowUpTrayIcon } from "@heroicons/react/24/outline";
 import Link from "next/link";
 import { ImportButton } from "components/ImportButton";
 import { BrandLogo } from "components/Brand";
@@ -191,7 +192,13 @@ function LandingHeader() {
 
         <div className="flex shrink-0 items-center gap-2">
           <div className="hidden sm:block">
-            <ImportButton compact />
+            <Link
+              href="/resume-import"
+              className="cta-secondary inline-flex h-8 items-center gap-2 whitespace-nowrap rounded-full px-3 text-[13px] font-[510] transition-colors"
+            >
+              <ArrowUpTrayIcon className="h-4 w-4" aria-hidden="true" />
+              <span>Import PDF</span>
+            </Link>
           </div>
           <Link
             href="/resume-builder"

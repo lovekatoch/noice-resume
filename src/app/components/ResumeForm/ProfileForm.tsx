@@ -154,7 +154,7 @@ Write a compelling professional summary / sales pitch for this candidate based o
           label="Location"
           labelClassName="col-span-full"
           name="location"
-          placeholder="NYC, NY"
+          placeholder="City, State"
           value={location}
           onChange={handleProfileChange}
         />

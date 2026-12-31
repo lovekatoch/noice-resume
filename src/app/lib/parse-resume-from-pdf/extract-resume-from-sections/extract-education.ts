@@ -34,11 +34,30 @@ const DEGREES = ["Associate", "Bachelor", "Master", "PhD", "Ph."];
 const hasDegree = (item: TextItem) =>
   DEGREES.some((degree) => item.text.includes(degree)) ||
   /[ABM][A-Z\.]/.test(item.text); // Match AA, B.S., MBA, etc.
-const matchGPA = (item: TextItem) => item.text.match(/[0-4]\.\d{1,2}/);
+const matchGPA = (item: TextItem) => {
+  const text = item.text;
+  // Explicit GPA/CGPA label
+  const labeled = text.match(
+    /\b(?:GPA|CGPA)\s*[:\-–]?\s*(\d{1,2}(?:\.\d{1,2})?(?:\s*\/\s*\d{1,2})?)/i
+  );
+  if (labeled) return labeled;
+  // Bare decimal GPA like "8.5" or "3.8/4.0" — require a decimal point,
+  // never match a lone integer fragment such as "4".
+  const decimal = text.match(
+    /(?:^|\s)(\d{1,2}\.\d{1,2})(?:\s*\/\s*\d{1,2}(?:\.\d{1,2})?)?(?:\s|$)/
+  );
+  return decimal;
+};
 const matchGrade = (item: TextItem) => {
-  const grade = parseFloat(item.text);
-  if (Number.isFinite(grade) && grade <= 110) {
-    return [String(grade)] as RegExpMatchArray;
+  // Only trust a numeric grade when it is explicitly labeled GPA/CGPA.
+  if (!/\b(?:GPA|CGPA)\b/i.test(item.text)) return null;
+  const match = item.text.match(
+    /(\d{1,2}(?:\.\d{1,2})?)(?:\s*\/\s*\d{1,2}(?:\.\d{1,2})?)?/
+  );
+  if (!match) return null;
+  const grade = parseFloat(match[1]);
+  if (Number.isFinite(grade) && grade <= 100) {
+    return [match[0]] as RegExpMatchArray;
   }
   return null;
 };

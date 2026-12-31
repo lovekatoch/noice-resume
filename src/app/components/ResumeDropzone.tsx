@@ -2,10 +2,7 @@ import { useState, useEffect } from "react";
 import { ArrowUpTrayIcon, LockClosedIcon } from "@heroicons/react/24/outline";
 import { XMarkIcon } from "@heroicons/react/24/outline";
 import { parseResumeFromPdf } from "lib/parse-resume-from-pdf";
-import {
-  getHasUsedAppBefore,
-  saveStateToLocalStorage,
-} from "lib/redux/local-storage";
+import { saveStateToLocalStorage } from "lib/redux/local-storage";
 import { type ShowForm, initialSettings, setSettings } from "lib/redux/settingsSlice";
 import { setResume } from "lib/redux/resumeSlice";
 import { useRouter } from "next/navigation";
@@ -105,19 +102,19 @@ export const ResumeDropzone = ({
       const { resume } = result;
       const settings = deepClone(initialSettings);
 
-      // Set formToShow settings based on uploaded resume if users have used the app before
-      if (getHasUsedAppBefore()) {
-        const sections = Object.keys(settings.formToShow) as ShowForm[];
-        const sectionToFormToShow: Record<ShowForm, boolean> = {
-          workExperiences: resume.workExperiences.length > 0,
-          educations: resume.educations.length > 0,
-          projects: resume.projects.length > 0,
-          skills: resume.skills.descriptions.length > 0,
-          custom: resume.custom.descriptions.length > 0,
-        };
-        for (const section of sections) {
-          settings.formToShow[section] = sectionToFormToShow[section];
-        }
+      // Always derive which sections are visible from the parsed resume,
+      // including on a first-time import (otherwise body sections stay hidden
+      // in the live preview until the user toggles an accordion).
+      const sections = Object.keys(settings.formToShow) as ShowForm[];
+      const sectionToFormToShow: Record<ShowForm, boolean> = {
+        workExperiences: resume.workExperiences.length > 0,
+        educations: resume.educations.length > 0,
+        projects: resume.projects.length > 0,
+        skills: resume.skills.descriptions.length > 0,
+        custom: resume.custom.descriptions.length > 0,
+      };
+      for (const section of sections) {
+        settings.formToShow[section] = sectionToFormToShow[section];
       }
 
       saveStateToLocalStorage({ resume, settings, user: { isPremium: false, checkoutSessionId: null, customerId: null, checkoutError: null } });

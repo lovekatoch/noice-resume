@@ -212,6 +212,8 @@ export const ResumePDF = ({
             <View
               style={{
                 width: spacing["full"],
+                minWidth: spacing["full"],
+                alignSelf: "stretch",
                 height: spacing[3.5],
                 backgroundColor: themeColor,
               }}

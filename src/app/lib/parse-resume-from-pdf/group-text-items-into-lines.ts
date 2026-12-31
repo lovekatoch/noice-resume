@@ -1,4 +1,7 @@
-import { BULLET_POINTS } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/bullet-points";
+import {
+  BULLET_POINTS,
+  normalizeTextSpacing,
+} from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/bullet-points";
 import type { TextItems, Line, Lines } from "lib/parse-resume-from-pdf/types";
 
 /**
@@ -54,6 +57,13 @@ export const groupTextItemsIntoLines = (textItems: TextItems): Lines => {
     }
   }
 
+  // Normalize spacing artifacts (currency symbols, smart quotes) per item.
+  for (const line of lines) {
+    for (const item of line) {
+      item.text = normalizeTextSpacing(item.text);
+    }
+  }
+
   return lines;
 };
 
@@ -65,6 +75,14 @@ const shouldAddSpaceBetweenText = (leftText: string, rightText: string) => {
     [":", ",", "|", ".", ...BULLET_POINTS].includes(leftTextEnd) &&
       rightTextStart !== " ",
     leftTextEnd !== " " && ["|", ...BULLET_POINTS].includes(rightTextStart),
+    // Missing space before currency symbols: "generating₹1.1"
+    leftTextEnd !== " " && ["₹", "$", "€", "£"].includes(rightTextStart),
+    // Opening smart quotes after a word: "the“Requirement"
+    leftTextEnd !== " " && ["“", "‘"].includes(rightTextStart),
+    // Closing smart quotes followed by a word: "Architect”skill"
+    ["”", "’"].includes(leftTextEnd) && rightTextStart !== " ",
+    // Parenthetical after word: "Growth (PLG)"
+    leftTextEnd !== " " && rightTextStart === "(",
   ];
 
   return conditions.some((condition) => condition);

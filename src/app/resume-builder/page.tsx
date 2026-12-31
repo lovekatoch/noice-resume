@@ -147,7 +147,7 @@ function CreateContent() {
             onClick={() => setPanelTab("form")}
             aria-pressed={panelTab === "form"}
             aria-controls="builder-form-panel"
-            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
               panelTab === "form"
                 ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                 : "text-[var(--muted)] hover:text-[var(--fg)]"
@@ -160,7 +160,7 @@ function CreateContent() {
             onClick={() => setPanelTab("preview")}
             aria-pressed={panelTab === "preview"}
             aria-controls="builder-preview-panel"
-            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
               panelTab === "preview"
                 ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                 : "text-[var(--muted)] hover:text-[var(--fg)]"
@@ -173,7 +173,7 @@ function CreateContent() {
             onClick={() => setPanelTab("jobmatch")}
             aria-pressed={panelTab === "jobmatch"}
             aria-controls="builder-jobmatch-panel"
-            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] transition-colors ${
+            className={`flex items-center justify-center gap-1.5 rounded-[6px] py-2 text-center text-sm font-[510] ${
               panelTab === "jobmatch"
                 ? "bg-[var(--invert-bg)] text-[var(--invert-fg)]"
                 : "text-[var(--muted)] hover:text-[var(--fg)]"

@@ -1,6 +1,7 @@
 import type { GeneralSetting } from "lib/redux/settingsSlice";
 import { PX_PER_PT } from "lib/constants";
 import {
+  ENGLISH_FONT_FAMILIES,
   FONT_FAMILY_TO_STANDARD_SIZE_IN_PT,
   FONT_FAMILY_TO_DISPLAY_NAME,
   type FontFamily,
@@ -45,7 +46,7 @@ const SelectionsWrapper = ({ children }: { children: React.ReactNode }) => {
   return <div className="mt-2 flex flex-wrap gap-3">{children}</div>;
 };
 
-const FontFamilySelections = ({
+export const FontFamilySelections = ({
   selectedFontFamily,
   themeColor,
   handleSettingsChange,
@@ -54,7 +55,10 @@ const FontFamilySelections = ({
   themeColor: string;
   handleSettingsChange: (field: GeneralSetting, value: string) => void;
 }) => {
-  const allFontFamilies = getAllFontFamiliesToLoad();
+  const allFontFamilies =
+    typeof navigator === "undefined"
+      ? ENGLISH_FONT_FAMILIES
+      : getAllFontFamiliesToLoad();
   return (
     <SelectionsWrapper>
       {allFontFamilies.map((fontFamily, idx) => {
