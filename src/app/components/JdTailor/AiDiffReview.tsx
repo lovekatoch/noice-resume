@@ -3,6 +3,8 @@
 interface AiDiffReviewProps {
   id: string;
   section: string;
+  label?: string;
+  rationale?: string;
   before: string;
   after: string;
   onEditAfter: (text: string) => void;
@@ -14,6 +16,8 @@ interface AiDiffReviewProps {
 
 export const AiDiffReview = ({
   section,
+  label,
+  rationale,
   before,
   after,
   onEditAfter,
@@ -37,10 +41,10 @@ export const AiDiffReview = ({
       }}
     >
       <h3
-        className="mb-2 text-sm font-semibold flex items-center gap-2"
+        className="mb-1 text-sm font-semibold flex items-center gap-2"
         style={{ color: "var(--fg)" }}
       >
-        {section}
+        {label || section}
         {accepted && (
           <span className="text-xs font-medium" style={{ color: "var(--success)" }}>
             Accepted
@@ -52,6 +56,15 @@ export const AiDiffReview = ({
           </span>
         )}
       </h3>
+
+      {rationale && (
+        <p
+          className="mb-3 text-xs leading-relaxed"
+          style={{ color: "var(--muted)" }}
+        >
+          {rationale}
+        </p>
+      )}
 
       <div className="mb-3">
         <label

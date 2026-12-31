@@ -88,9 +88,34 @@ PROJECT — bullet points starting with •, impact-focused, NO periods.
 
 SKILLS — comma-separated: React, Node.js, Python, TypeScript
 
-TAILOR — when the section is TAILOR, rewrite resume sections to match a job description while keeping every fact truthful. Return ONLY valid JSON with keys summary (string), workExperiences (array of { idx, descriptions: string[] }), and skills (string[]). Do not invent companies, titles, dates, or achievements. Insert missing keywords only where they truthfully apply. No markdown fences, no explanation.
 
 RULES: Return ONLY the rewritten content. No labels, no explanations, no markdown. Never include "[objective]" or "[summary]" prefixes. Keep it concise.`;
+
+const JOBMATCH_SYSTEM_PROMPT = `You are a senior resume strategist and recruiter. Analyze the candidate's resume against the job description and return a concise, concrete strategy report as JSON.
+
+You will receive a job description and the candidate's full resume (JSON with profile, workExperiences, educations, projects, skills, custom). Evaluate the match holistically — seniority, domain, responsibilities, measurable impact, and skills — not just keyword overlap.
+
+Return ONLY a valid JSON object matching this exact schema:
+{
+  "fitScore": number (0-100),
+  "verdict": string (e.g. "Strong match", "Competitive match", "Stretch match"),
+  "summary": string (2-3 sentences of concrete strategist assessment),
+  "strengths": [{ "title": string, "detail": string, "evidence": string }],
+  "gaps": [{ "title": string, "detail": string, "priority": "high" | "medium" | "low", "howToAddress": string }],
+  "positioning": [string],
+  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string, "before": string, "after": string }]
+}
+
+Rules:
+- Be concrete and specific to this candidate and this job. Reference actual evidence from the resume in strengths; reference actual JD requirements in gaps.
+- Strengths: 2-4 items, each tied to real resume evidence.
+- Gaps: 2-5 items, prioritized. For each, give truthful, actionable advice in howToAddress. If a gap cannot be closed with existing facts, say so in the advice instead of inventing experience.
+- Positioning: 2-4 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
+- Changes: propose 2-7 concrete edits. Cover the highest-impact areas: the professional summary, 1-3 specific work experience bullets, optionally projects or skills ordering. For workExperiences/projects changes, set idx to the zero-based index of the item in the resume array and rewrite ONLY that item's descriptions (one bullet per line in before/after). For skills, rewrite the comma-separated skill list. For summary, rewrite the summary text.
+- NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, or re-order existing facts. Do not invent numbers.
+- Do not add keywords blindly; use JD language only where it truthfully matches the candidate's actual experience.
+- "before" must be the exact existing text you are replacing. "after" must be the complete replacement text.
+- Return ONLY the JSON, no markdown fences, no commentary.`;
 
 // ─────────────────────────────────────────────
 // Per-section token caps
@@ -102,7 +127,7 @@ const MAX_TOKENS: Record<string, number> = {
   education: 350,
   project: 350,
   skills: 150,
-  tailor: 2000,
+  jobmatch: 4000,
 };
 
 // ─────────────────────────────────────────────
@@ -115,7 +140,7 @@ function detectSectionType(context: string): string {
   if (c.includes("summary") || c.includes("profile")) return "summary";
   if (c.includes("project")) return "project";
   if (c.includes("education") || c.includes("school") || c.includes("degree")) return "education";
-  if (c.includes("tailor")) return "tailor";
+  if (c.includes("jobmatch") || c.includes("job-match") || c.includes("strategist")) return "jobmatch";
   return "description";
 }
 
@@ -250,8 +275,10 @@ export default {
       // Strip any [section] bracket prefixes the frontend may have already sent
       const cleanPrompt = prompt.replace(/^\[\w+\]\s*/i, "").trim();
 
+      const systemPrompt =
+        sectionType === "jobmatch" ? JOBMATCH_SYSTEM_PROMPT : SYSTEM_PROMPT;
       const messages = [
-        { role: "system", content: SYSTEM_PROMPT },
+        { role: "system", content: systemPrompt },
         { role: "user", content: `[${sectionType.toUpperCase()}]\n${cleanPrompt}` }
       ];
 
@@ -334,8 +361,8 @@ export default {
               }
             }
 
-            // Send final normalized event (tailor returns raw JSON)
-            const normalized = sectionType === "tailor" ? fullContent : normalizeOutput(fullContent, sectionType);
+            // Send final normalized event (jobmatch returns raw JSON)
+            const normalized = sectionType === "jobmatch" ? fullContent : normalizeOutput(fullContent, sectionType);
             const finalPayload = JSON.stringify({ type: "done", content: normalized });
             await writer.write(encoder.encode(`data: ${finalPayload}\n\n`));
             await writer.close();
@@ -383,7 +410,7 @@ export default {
 
       const result = await upstreamResponse.json();
       const rawText = result.choices?.[0]?.message?.content || "";
-      const normalized = sectionType === "tailor" ? rawText : normalizeOutput(rawText, sectionType);
+      const normalized = sectionType === "jobmatch" ? rawText : normalizeOutput(rawText, sectionType);
 
       return new Response(
         JSON.stringify({ content: normalized }),
