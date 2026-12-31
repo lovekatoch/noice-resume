@@ -189,23 +189,41 @@ RULES:
     (content: string): AiSuggestion[] | null => {
       try {
         let jsonStr = content.trim();
-        if (jsonStr.startsWith("```")) {
-          jsonStr = jsonStr.replace(/^```[a-z]*\n/, "").replace(/\n```$/, "");
+        // Strip markdown code fences if present
+        jsonStr = jsonStr
+          .replace(/^```(?:json)?\s*/i, "")
+          .replace(/\s*```\s*$/i, "")
+          .trim();
+
+        let parsed: {
+          summary?: unknown;
+          workExperiences?: unknown;
+          skills?: unknown;
+        };
+        try {
+          parsed = JSON.parse(jsonStr);
+        } catch {
+          // Fall back to the first {...} block (some models add prose around JSON)
+          const first = jsonStr.indexOf("{");
+          const last = jsonStr.lastIndexOf("}");
+          if (first === -1 || last <= first) return null;
+          parsed = JSON.parse(jsonStr.slice(first, last + 1));
         }
-        const parsed = JSON.parse(jsonStr);
 
         const suggestions: AiSuggestion[] = [];
 
-        if (
-          parsed.summary &&
-          typeof parsed.summary === "string" &&
-          resume.profile.summary
-        ) {
-          suggestions.push({
-            section: "summary",
-            before: resume.profile.summary,
-            after: parsed.summary.trim(),
-          });
+        if (parsed.summary && typeof parsed.summary === "string") {
+          const rewrittenSummary = parsed.summary.trim();
+          if (
+            rewrittenSummary &&
+            rewrittenSummary !== (resume.profile.summary || "").trim()
+          ) {
+            suggestions.push({
+              section: "summary",
+              before: resume.profile.summary,
+              after: rewrittenSummary,
+            });
+          }
         }
 
         if (Array.isArray(parsed.workExperiences)) {
@@ -215,12 +233,15 @@ RULES:
               if (
                 Number.isInteger(idx) &&
                 idx >= 0 &&
-                idx < resume.workExperiences.length &&
-                Array.isArray(we.descriptions)
+                idx < resume.workExperiences.length
               ) {
                 const original = resume.workExperiences[idx].descriptions.join("\n");
-                const rewritten = (we.descriptions as string[]).join("\n");
-                if (original && rewritten && original.trim() !== rewritten.trim()) {
+                const rewritten = Array.isArray(we.descriptions)
+                  ? (we.descriptions as string[]).join("\n")
+                  : typeof we.descriptions === "string"
+                  ? we.descriptions
+                  : "";
+                if (original.trim() !== rewritten.trim() && rewritten.trim()) {
                   suggestions.push({
                     section: "workExperiences",
                     idx,
@@ -233,9 +254,15 @@ RULES:
           );
         }
 
-        if (Array.isArray(parsed.skills) && resume.skills.descriptions.length > 0) {
+        let parsedSkills: string[] = [];
+        if (Array.isArray(parsed.skills)) {
+          parsedSkills = (parsed.skills as unknown[]).map(String);
+        } else if (typeof parsed.skills === "string") {
+          parsedSkills = parsed.skills.split(",").map((s) => s.trim()).filter(Boolean);
+        }
+        if (parsedSkills.length > 0) {
           const original = resume.skills.descriptions.join(", ");
-          const rewritten = (parsed.skills as string[]).join(", ");
+          const rewritten = parsedSkills.join(", ");
           if (original.trim() !== rewritten.trim()) {
             suggestions.push({
               section: "skills",

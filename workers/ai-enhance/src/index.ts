@@ -102,7 +102,7 @@ const MAX_TOKENS: Record<string, number> = {
   education: 350,
   project: 350,
   skills: 150,
-  tailor: 400,
+  tailor: 2000,
 };
 
 // ─────────────────────────────────────────────
