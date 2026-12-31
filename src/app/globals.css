@@ -1260,3 +1260,27 @@ textarea::placeholder {
     transform: none !important;
   }
 }
+
+/* ─── JobMatch score animations ─── */
+@keyframes jobmatch-score-bump {
+  0% { transform: scale(1); }
+  35% { transform: scale(1.16); }
+  100% { transform: scale(1); }
+}
+.jobmatch-score-bump {
+  display: inline-block;
+  animation: jobmatch-score-bump 450ms ease-out;
+}
+
+@keyframes jobmatch-score-delta {
+  0% { opacity: 0; transform: translateY(5px) scale(0.9); }
+  25% { opacity: 1; transform: translateY(0) scale(1.05); }
+  100% { opacity: 0; transform: translateY(-16px) scale(1); }
+}
+.jobmatch-score-delta {
+  position: absolute;
+  right: 0;
+  top: -0.85rem;
+  pointer-events: none;
+  animation: jobmatch-score-delta 850ms ease-out forwards;
+}

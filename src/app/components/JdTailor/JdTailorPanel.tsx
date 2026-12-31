@@ -12,6 +12,7 @@ import {
 import {
   parseStrategistResponse,
   type StrategistResult,
+  type StrategistChange,
 } from "lib/jd-tailor/strategist";
 import { StrategistReport } from "components/JdTailor/StrategistReport";
 import { AiDiffReview } from "components/JdTailor/AiDiffReview";
@@ -104,6 +105,37 @@ const StrategistSkeleton = ({ stage }: { stage: string }) => (
   </div>
 );
 
+function useAnimatedNumber(target: number, duration = 650): number {
+  const [value, setValue] = useState(target);
+  const valueRef = useRef(target);
+  const rafRef = useRef<number | null>(null);
+
+  useEffect(() => {
+    const from = valueRef.current;
+    if (from === target) return;
+    const start = performance.now();
+    const step = (now: number) => {
+      const t = Math.min(1, (now - start) / duration);
+      const eased = 1 - Math.pow(1 - t, 3);
+      const next = from + (target - from) * eased;
+      valueRef.current = next;
+      if (t < 1) {
+        setValue(next);
+        rafRef.current = requestAnimationFrame(step);
+      } else {
+        valueRef.current = target;
+        setValue(target);
+      }
+    };
+    rafRef.current = requestAnimationFrame(step);
+    return () => {
+      if (rafRef.current) cancelAnimationFrame(rafRef.current);
+    };
+  }, [target, duration]);
+
+  return Math.round(value);
+}
+
 export const JdTailorPanel = () => {
   const resume = useAppSelector(selectResume);
   const dispatch = useAppDispatch();
@@ -114,7 +146,13 @@ export const JdTailorPanel = () => {
   const [resumeUpdatedAck, setResumeUpdatedAck] = useState(false);
   const [loadingStage, setLoadingStage] = useState(0);
   const [resultVersion, setResultVersion] = useState(0);
-  const [appliedNote, setAppliedNote] = useState<string | null>(null);
+  const [scoreTarget, setScoreTarget] = useState(0);
+  const [scoreDelta, setScoreDelta] = useState<{
+    amount: number;
+    key: number;
+  } | null>(null);
+  const [exitingIds, setExitingIds] = useState<Set<string>>(new Set());
+  const exitingRef = useRef<Set<string>>(new Set());
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   // Load persisted JD text + resume-updated acknowledgement on mount
@@ -217,7 +255,10 @@ export const JdTailorPanel = () => {
     setIsAnalyzing(true);
     setError(null);
     setResult(null);
-    setAppliedNote(null);
+    setScoreTarget(0);
+    setScoreDelta(null);
+    setExitingIds(new Set());
+    exitingRef.current.clear();
 
     try {
       const response = await fetch(WORKER_URL, {
@@ -246,6 +287,7 @@ export const JdTailorPanel = () => {
       }
 
       setResult(parsed);
+      setScoreTarget(parsed.fitScore);
       setResultVersion((v) => v + 1);
 
       // Keep the shared AI usage counter in sync with useAIPanel
@@ -271,7 +313,10 @@ export const JdTailorPanel = () => {
     setJdText("");
     setResult(null);
     setError(null);
-    setAppliedNote(null);
+    setScoreTarget(0);
+    setScoreDelta(null);
+    setExitingIds(new Set());
+    exitingRef.current.clear();
   }, []);
 
   const handleEditAfter = useCallback((id: string, text: string) => {
@@ -287,36 +332,8 @@ export const JdTailorPanel = () => {
     );
   }, []);
 
-  const handleAcceptChange = useCallback((id: string) => {
-    setResult((prev) =>
-      prev
-        ? {
-            ...prev,
-            changes: prev.changes.map((c) =>
-              c.id === id ? { ...c, accepted: true } : c
-            ),
-          }
-        : prev
-    );
-  }, []);
-
-  const handleRejectChange = useCallback((id: string) => {
-    setResult((prev) =>
-      prev
-        ? {
-            ...prev,
-            changes: prev.changes.map((c) =>
-              c.id === id ? { ...c, rejected: true } : c
-            ),
-          }
-        : prev
-    );
-  }, []);
-
-  const handleApplyAccepted = useCallback(() => {
-    const accepted =
-      result?.changes.filter((c) => c.accepted && !c.rejected) ?? [];
-    accepted.forEach((c) => {
+  const applyChange = useCallback(
+    (c: StrategistChange) => {
       if (c.section === "summary") {
         dispatch(changeProfile({ field: "summary", value: c.after }));
       } else if (c.section === "workExperiences") {
@@ -352,24 +369,78 @@ export const JdTailorPanel = () => {
           })
         );
       }
-    });
+    },
+    [resume, dispatch]
+  );
 
-    if (accepted.length > 0) {
-      setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
-      setAppliedNote(
-        `Applied ${accepted.length} change${
-          accepted.length === 1 ? "" : "s"
-        } to your resume.`
+  const handleAcceptChange = useCallback(
+    (id: string) => {
+      if (exitingRef.current.has(id)) return;
+      const change = result?.changes.find((c) => c.id === id);
+      if (!change) return;
+
+      exitingRef.current.add(id);
+      setExitingIds((prev) => new Set(prev).add(id));
+
+      // Apply locally to the resume — no API call needed.
+      applyChange(change);
+
+      // Optimistically bump the score with a count-up + delta animation.
+      const delta = change.scoreImpact || 0;
+      if (delta > 0) {
+        setScoreTarget((prev) => Math.min(100, prev + delta));
+        const key = Date.now();
+        setScoreDelta({ amount: delta, key });
+        window.setTimeout(() => {
+          setScoreDelta((prev) => (prev && prev.key === key ? null : prev));
+        }, 900);
+      }
+
+      // Remove the suggestion card after its exit animation finishes.
+      window.setTimeout(() => {
+        setResult((prev) =>
+          prev
+            ? { ...prev, changes: prev.changes.filter((c) => c.id !== id) }
+            : prev
+        );
+        setExitingIds((prev) => {
+          const next = new Set(prev);
+          next.delete(id);
+          return next;
+        });
+        exitingRef.current.delete(id);
+      }, 320);
+    },
+    [result, applyChange]
+  );
+
+  const handleRejectChange = useCallback((id: string) => {
+    if (exitingRef.current.has(id)) return;
+    exitingRef.current.add(id);
+    setExitingIds((prev) => new Set(prev).add(id));
+
+    window.setTimeout(() => {
+      setResult((prev) =>
+        prev
+          ? { ...prev, changes: prev.changes.filter((c) => c.id !== id) }
+          : prev
       );
-    }
-  }, [result, resume, dispatch]);
+      setExitingIds((prev) => {
+        const next = new Set(prev);
+        next.delete(id);
+        return next;
+      });
+      exitingRef.current.delete(id);
+    }, 320);
+  }, []);
 
-  const handleDiscardAll = useCallback(() => {
+  const handleDismissAll = useCallback(() => {
+    exitingRef.current.clear();
+    setExitingIds(new Set());
     setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
   }, []);
 
-  const acceptedCount =
-    result?.changes.filter((c) => c.accepted && !c.rejected).length ?? 0;
+  const animatedScore = useAnimatedNumber(scoreTarget, 650);
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
@@ -534,7 +605,12 @@ export const JdTailorPanel = () => {
                 borderColor: "var(--border)",
               }}
             >
-              <StrategistReport result={result} />
+              <StrategistReport
+                result={result}
+                displayScore={animatedScore}
+                scoreDelta={scoreDelta?.amount ?? null}
+                scoreDeltaKey={scoreDelta?.key}
+              />
             </section>
 
             {result.changes.length > 0 && (
@@ -552,60 +628,58 @@ export const JdTailorPanel = () => {
                   Suggested changes
                 </h3>
                 <p className="mb-4 text-xs" style={{ color: "var(--muted-subtle)" }}>
-                  Concrete rewrites from your strategist review — only accepted
-                  changes are applied.
+                  Accept a change to apply it instantly and boost your match
+                  score.
                 </p>
 
-                <div className="mb-4 space-y-3">
-                  {result.changes.map((change) => (
-                    <AiDiffReview
-                      key={change.id}
-                      id={change.id}
-                      section={change.section}
-                      label={change.label}
-                      rationale={change.rationale}
-                      before={change.before}
-                      after={change.after}
-                      onEditAfter={(text) => handleEditAfter(change.id, text)}
-                      onAccept={() => handleAcceptChange(change.id)}
-                      onReject={() => handleRejectChange(change.id)}
-                      accepted={change.accepted ?? false}
-                      rejected={change.rejected ?? false}
-                    />
-                  ))}
+                <div className="mb-4 flex flex-col gap-3">
+                  {result.changes.map((change) => {
+                    const exiting = exitingIds.has(change.id);
+                    return (
+                      <div
+                        key={change.id}
+                        style={{
+                          display: "grid",
+                          gridTemplateRows: exiting ? "0fr" : "1fr",
+                          opacity: exiting ? 0 : 1,
+                          transition:
+                            "grid-template-rows 300ms ease, opacity 220ms ease",
+                        }}
+                      >
+                        <div className="min-h-0 overflow-hidden">
+                          <AiDiffReview
+                            id={change.id}
+                            section={change.section}
+                            label={change.label}
+                            rationale={change.rationale}
+                            before={change.before}
+                            after={change.after}
+                            onEditAfter={(text) =>
+                              handleEditAfter(change.id, text)
+                            }
+                            onAccept={() => handleAcceptChange(change.id)}
+                            onReject={() => handleRejectChange(change.id)}
+                            disabled={exiting}
+                          />
+                        </div>
+                      </div>
+                    );
+                  })}
                 </div>
 
                 <div
-                  className="flex gap-3 border-t pt-3"
+                  className="border-t pt-3"
                   style={{ borderColor: "var(--border)" }}
                 >
                   <button
                     type="button"
-                    onClick={handleApplyAccepted}
-                    disabled={acceptedCount === 0}
-                    className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    onClick={handleDismissAll}
+                    className="cta-secondary w-full rounded-full px-4 py-2 text-sm font-[510] transition-colors"
                   >
-                    Apply accepted ({acceptedCount})
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleDiscardAll}
-                    className="cta-secondary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
-                  >
-                    Discard all
+                    Dismiss all
                   </button>
                 </div>
               </section>
-            )}
-
-            {appliedNote && (
-              <p
-                className="text-sm font-medium"
-                style={{ color: "var(--success)" }}
-                role="status"
-              >
-                {appliedNote}
-              </p>
             )}
           </>
         )}

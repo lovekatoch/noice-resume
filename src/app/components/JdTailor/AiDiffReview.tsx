@@ -12,8 +12,7 @@ interface AiDiffReviewProps {
   onEditAfter: (text: string) => void;
   onAccept: () => void;
   onReject: () => void;
-  accepted: boolean;
-  rejected: boolean;
+  disabled?: boolean;
 }
 
 const cleanBullet = (line: string) =>
@@ -81,17 +80,10 @@ export const AiDiffReview = ({
   onEditAfter,
   onAccept,
   onReject,
-  accepted,
-  rejected,
+  disabled = false,
 }: AiDiffReviewProps) => {
   const isBulletSection =
     section === "workExperiences" || section === "projects";
-
-  const borderColor = accepted
-    ? "var(--success)"
-    : rejected
-    ? "var(--error)"
-    : "var(--border)";
 
   // ── Bullet-level diff for work experience / project descriptions ──
   const beforeBullets = before
@@ -116,7 +108,7 @@ export const AiDiffReview = ({
       className="rounded-[12px] p-4 transition-colors"
       style={{
         backgroundColor: "var(--surface)",
-        border: `1px solid ${borderColor}`,
+        border: "1px solid var(--border)",
       }}
     >
       <h3
@@ -124,16 +116,6 @@ export const AiDiffReview = ({
         style={{ color: "var(--fg)" }}
       >
         {label || section}
-        {accepted && (
-          <span className="text-xs font-medium" style={{ color: "var(--success)" }}>
-            Accepted
-          </span>
-        )}
-        {rejected && (
-          <span className="text-xs font-medium" style={{ color: "var(--error)" }}>
-            Rejected
-          </span>
-        )}
       </h3>
 
       {rationale && (
@@ -203,12 +185,12 @@ export const AiDiffReview = ({
                   <textarea
                     className="form-input w-full resize-none p-2 text-sm outline-none"
                     aria-label="New bullet"
-                    rows={2}
+                    rows={4}
                     value={row.after ?? ""}
                     onChange={(e) =>
                       updateBullet(row.afterIndex ?? 0, e.target.value)
                     }
-                    disabled={rejected}
+                    disabled={disabled}
                   />
                 </div>
               );
@@ -233,12 +215,12 @@ export const AiDiffReview = ({
                 <textarea
                   className="form-input w-full resize-none p-2 text-sm outline-none"
                   aria-label="Rewritten bullet"
-                  rows={2}
+                  rows={4}
                   value={row.after ?? ""}
                   onChange={(e) =>
                     updateBullet(row.afterIndex ?? 0, e.target.value)
                   }
-                  disabled={rejected}
+                  disabled={disabled}
                 />
               </div>
             );
@@ -272,8 +254,8 @@ export const AiDiffReview = ({
               className="form-input w-full resize-none p-2 text-sm outline-none"
               value={after}
               onChange={(e) => onEditAfter(e.target.value)}
-              disabled={rejected}
-              rows={3}
+              disabled={disabled}
+              rows={6}
             />
           </div>
         </>
@@ -283,7 +265,7 @@ export const AiDiffReview = ({
         <button
           type="button"
           onClick={onAccept}
-          disabled={accepted || rejected || !after}
+          disabled={disabled || !after}
           className="cta-primary flex-1 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
         >
           ✓ Accept
@@ -291,7 +273,7 @@ export const AiDiffReview = ({
         <button
           type="button"
           onClick={onReject}
-          disabled={accepted || rejected}
+          disabled={disabled}
           className="cta-secondary flex-1 rounded-full px-3 py-1.5 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           style={{ color: "var(--error)" }}
         >

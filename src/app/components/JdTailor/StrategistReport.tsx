@@ -9,6 +9,9 @@ import type { GapPriority, StrategistResult } from "lib/jd-tailor/strategist";
 
 interface StrategistReportProps {
   result: StrategistResult;
+  displayScore?: number;
+  scoreDelta?: number | null;
+  scoreDeltaKey?: number;
 }
 
 const PRIORITY_STYLES: Record<
@@ -35,7 +38,13 @@ const PRIORITY_STYLES: Record<
   },
 };
 
-export const StrategistReport = ({ result }: StrategistReportProps) => {
+export const StrategistReport = ({
+  result,
+  displayScore,
+  scoreDelta,
+  scoreDeltaKey,
+}: StrategistReportProps) => {
+  const score = displayScore ?? result.fitScore;
   return (
     <div className="flex flex-col gap-4" data-testid="strategist-report">
       {/* Score + verdict */}
@@ -56,11 +65,25 @@ export const StrategistReport = ({ result }: StrategistReportProps) => {
               {result.verdict}
             </span>
           </div>
-          <span
-            className="text-2xl font-semibold tabular-nums leading-none"
-            style={{ color: "var(--fg)" }}
-          >
-            {result.fitScore}%
+          <span className="relative inline-flex items-baseline">
+            <span
+              key={scoreDeltaKey ?? "score"}
+              className={`text-2xl font-semibold tabular-nums leading-none ${
+                scoreDelta ? "jobmatch-score-bump" : ""
+              }`}
+              style={{ color: "var(--fg)" }}
+            >
+              {score}%
+            </span>
+            {scoreDelta != null && scoreDelta > 0 && (
+              <span
+                key={`delta-${scoreDeltaKey}`}
+                className="jobmatch-score-delta text-xs font-semibold"
+                style={{ color: "var(--success)" }}
+              >
+                +{scoreDelta}
+              </span>
+            )}
           </span>
         </div>
         <div
@@ -70,11 +93,11 @@ export const StrategistReport = ({ result }: StrategistReportProps) => {
           <div
             className="h-full rounded-full transition-all duration-500"
             style={{
-              width: `${result.fitScore}%`,
+              width: `${score}%`,
               backgroundColor: "var(--accent)",
             }}
             role="progressbar"
-            aria-valuenow={result.fitScore}
+            aria-valuenow={score}
             aria-valuemin={0}
             aria-valuemax={100}
           />

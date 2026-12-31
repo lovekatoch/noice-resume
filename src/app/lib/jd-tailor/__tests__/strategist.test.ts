@@ -156,3 +156,37 @@ test("returns null for empty or invalid content", () => {
   expect(parseStrategistResponse("not json at all")).toBeNull();
   expect(parseStrategistResponse(JSON.stringify({ fitScore: 50 }))).toBeNull();
 });
+
+test("parses and clamps scoreImpact with section fallbacks", () => {
+  const content = JSON.stringify({
+    fitScore: 70,
+    summary: "Verdict",
+    changes: [
+      {
+        section: "summary",
+        before: "Old summary text here",
+        after: "Rewritten summary focused on business impact",
+        scoreImpact: 8,
+      },
+      {
+        section: "skills",
+        before: "React, SQL",
+        after: "React, SQL, Product Analytics, Growth Strategy",
+      },
+      {
+        section: "workExperiences",
+        idx: 0,
+        before: "Did work",
+        after: "Owned roadmap and shipped growth",
+        scoreImpact: 99,
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  const summary = result.changes.find((c) => c.section === "summary");
+  const skills = result.changes.find((c) => c.section === "skills");
+  const we = result.changes.find((c) => c.section === "workExperiences");
+  expect(summary?.scoreImpact).toBe(8);
+  expect(skills?.scoreImpact).toBe(2);
+  expect(we?.scoreImpact).toBe(10);
+});

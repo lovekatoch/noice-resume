@@ -103,7 +103,7 @@ Return ONLY a valid JSON object matching this exact schema:
   "strengths": [{ "title": string (max 6 words), "detail": string (max 15 words) }],
   "gaps": [{ "title": string (max 6 words), "detail": string (max 12 words), "priority": "high" | "medium" | "low", "howToAddress": string (max 18 words) }],
   "positioning": [string (max 12 words)],
-  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string (max 18 words), "before": string, "after": string }]
+  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string (max 18 words), "scoreImpact": number (estimated fit score points gained, 1-10), "before": string, "after": string }]
 }
 
 Rules:
@@ -112,6 +112,7 @@ Rules:
 - Gaps: 2-4 items, prioritized. howToAddress must be truthful and actionable. If a gap cannot be closed with existing facts, say so instead of inventing experience.
 - Positioning: 2-3 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
 - Changes: 2-5 concrete edits max, highest-impact only. Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak or redundant content, or a meaningful addition grounded in existing facts). Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording — if the only possible edit is a small tweak, omit it and mention the point in positioning or gaps instead.
+- scoreImpact: a realistic estimate (1-10) of how many fit-score points this single change adds. Be calibrated: major strategic improvements 5-8, meaningful bullet additions/rewrites 3-6, minor cleanup 1-2. Do not inflate.
 - For summary/skills: "before" is the exact current text and "after" is the full replacement text.
 - For workExperiences/projects: use at most ONE change per resume item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. You may rewrite a bullet, remove a weak or redundant bullet by omitting its line from "after", or add a new grounded bullet by adding a line to "after". Never add keywords blindly.
 - NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, re-order, remove, or truthfully add content supported by existing facts. Do not invent numbers.

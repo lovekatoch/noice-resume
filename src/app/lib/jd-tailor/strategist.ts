@@ -35,6 +35,8 @@ export interface StrategistChange {
   rationale: string;
   before: string;
   after: string;
+  /** Estimated fit-score points gained by applying this change (1-10). */
+  scoreImpact: number;
   accepted?: boolean;
   rejected?: boolean;
 }
@@ -251,6 +253,22 @@ export function parseStrategistResponse(
       while (seenIds.has(id)) id = `${id}-${index}`;
       seenIds.add(id);
 
+      const rawImpact = rec.scoreImpact ?? rec.score_impact ?? rec.impact;
+      const impactNum =
+        typeof rawImpact === "number" ? rawImpact : Number(rawImpact);
+      const fallbackImpact =
+        section === "summary"
+          ? 4
+          : section === "skills"
+          ? 2
+          : section === "projects"
+          ? 3
+          : 5;
+      const scoreImpact =
+        Number.isFinite(impactNum) && impactNum > 0
+          ? Math.max(1, Math.min(10, Math.round(impactNum)))
+          : fallbackImpact;
+
       changes.push({
         id,
         section,
@@ -259,6 +277,7 @@ export function parseStrategistResponse(
         rationale: firstString(rec.rationale, rec.why, rec.reason),
         before,
         after,
+        scoreImpact,
       });
     });
   }
