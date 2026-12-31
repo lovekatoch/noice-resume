@@ -425,7 +425,7 @@ RULES:
         </h2>
 
         <textarea
-          className="form-input w-full resize-y p-2 text-sm outline-none placeholder:text-[var(--muted-subtle)]"
+          className="form-input h-[45vh] max-h-[560px] min-h-[200px] w-full resize-y p-2 text-sm outline-none placeholder:text-[var(--muted-subtle)] md:h-[240px] md:max-h-[240px] md:min-h-[240px]"
           rows={5}
           placeholder="Paste the job description…"
           value={jdText}

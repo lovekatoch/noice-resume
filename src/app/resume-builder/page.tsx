@@ -272,7 +272,9 @@ function CreateContent() {
           <Resume onMilestone={handleMilestone} />
         </div>
       </div>
-      <FloatingDownloadButton onMilestone={handleMilestone} />
+      {panelTab === "preview" && (
+        <FloatingDownloadButton onMilestone={handleMilestone} />
+      )}
       {showClearConfirm && (
         <ClearResumeDialog
           onCancel={() => setShowClearConfirm(false)}
