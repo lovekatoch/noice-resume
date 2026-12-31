@@ -12,6 +12,53 @@ interface Env {
   MODEL: string;
 }
 
+// ───── Rate limiting state ─────
+const rateLimitMap = new Map<string, { count: number; resetAt: number }>();
+
+// Allow up to 30 requests per IP per 60-second window
+const RATE_LIMIT_MAX = 30;
+const RATE_LIMIT_WINDOW_MS = 60_000;
+
+// Allowed origins (no trailing slash)
+const ALLOWED_ORIGINS = [
+  "https://noiceresume.pages.dev",
+  "https://v2.noiceresume.pages.dev",
+  "http://localhost:3000",
+];
+
+function isOriginAllowed(request: Request, env: Env): boolean {
+  const origin = request.headers.get("Origin") || "";
+  const referer = request.headers.get("Referer") || "";
+
+  if (origin && ALLOWED_ORIGINS.some((a) => origin.startsWith(a))) return true;
+  if (referer && ALLOWED_ORIGINS.some((a) => referer.startsWith(a))) return true;
+
+  // Admin bypass for CLI/testing
+  const auth = request.headers.get("Authorization");
+  const isAdmin = request.headers.get("X-Admin") === "true";
+  if (auth === `Bearer ${env.AI_SECRET}` && isAdmin) return true;
+
+  return false;
+}
+
+function checkRateLimit(request: Request): { allowed: boolean; retryAfter?: number } {
+  const ip = request.headers.get("CF-Connecting-IP") ||
+             request.headers.get("X-Forwarded-For") ||
+             "unknown";
+  const now = Date.now();
+
+  let record = rateLimitMap.get(ip);
+  if (!record || now > record.resetAt) {
+    record = { count: 0, resetAt: now + RATE_LIMIT_WINDOW_MS };
+    rateLimitMap.set(ip, record);
+  }
+  record.count++;
+  if (record.count > RATE_LIMIT_MAX) {
+    return { allowed: false, retryAfter: Math.ceil((record.resetAt - now) / 1000) };
+  }
+  return { allowed: true };
+}
+
 // ─────────────────────────────────────────────
 // System prompt — tight directive with templates
 // ─────────────────────────────────────────────
@@ -41,6 +88,8 @@ PROJECT — bullet points starting with •, impact-focused, NO periods.
 
 SKILLS — comma-separated: React, Node.js, Python, TypeScript
 
+TAILOR — when the section is TAILOR, rewrite resume sections to match a job description while keeping every fact truthful. Return ONLY valid JSON with keys summary (string), workExperiences (array of { idx, descriptions: string[] }), and skills (string[]). Do not invent companies, titles, dates, or achievements. Insert missing keywords only where they truthfully apply. No markdown fences, no explanation.
+
 RULES: Return ONLY the rewritten content. No labels, no explanations, no markdown. Never include "[objective]" or "[summary]" prefixes. Keep it concise.`;
 
 // ─────────────────────────────────────────────
@@ -53,6 +102,7 @@ const MAX_TOKENS: Record<string, number> = {
   education: 350,
   project: 350,
   skills: 150,
+  tailor: 400,
 };
 
 // ─────────────────────────────────────────────
@@ -65,6 +115,7 @@ function detectSectionType(context: string): string {
   if (c.includes("summary") || c.includes("profile")) return "summary";
   if (c.includes("project")) return "project";
   if (c.includes("education") || c.includes("school") || c.includes("degree")) return "education";
+  if (c.includes("tailor")) return "tailor";
   return "description";
 }
 
@@ -149,15 +200,19 @@ export default {
   async fetch(request: Request, env: Env): Promise<Response> {
     const method = request.method;
 
-    // CORS preflight
+    const origin = request.headers.get("Origin") || "";
+    const responseOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : "https://noiceresume.pages.dev";
+
+    // ─── CORS preflight ───
     if (method === "OPTIONS") {
       return new Response(null, {
         status: 204,
         headers: {
-          "Access-Control-Allow-Origin": "*",
+          "Access-Control-Allow-Origin": responseOrigin,
           "Access-Control-Allow-Methods": "POST, OPTIONS",
-          "Access-Control-Allow-Headers": "Content-Type, Authorization",
+          "Access-Control-Allow-Headers": "Content-Type",
           "Access-Control-Max-Age": "86400",
+          "Vary": "Origin",
         },
       });
     }
@@ -166,20 +221,30 @@ export default {
       return new Response("Method not allowed", { status: 405 });
     }
 
-    const authHeader = request.headers.get("Authorization");
-    if (authHeader !== `Bearer ${env.AI_SECRET}`) {
-      return new Response("Unauthorized", { status: 401 });
+    // ─── Origin validation ───
+    if (!isOriginAllowed(request, env)) {
+      return new Response("Forbidden: origin not allowed", { status: 403 });
+    }
+
+    // ─── Rate limiting ───
+    const rateCheck = checkRateLimit(request);
+    if (!rateCheck.allowed) {
+      return new Response(
+        JSON.stringify({ error: `Rate limit exceeded. Try again in ${rateCheck.retryAfter}s.` }),
+        { status: 429, headers: { "Content-Type": "application/json", "Access-Control-Allow-Origin": responseOrigin } }
+      );
     }
 
     try {
       const body = await request.json();
-      const { prompt, context } = body;
+      const { prompt, context, section } = body;
 
       if (!prompt) {
         return new Response("Missing prompt", { status: 400 });
       }
 
-      const sectionType = detectSectionType(context || prompt);
+      const requestedSection = typeof section === "string" && section in MAX_TOKENS ? section : "";
+      const sectionType = requestedSection || detectSectionType(context || prompt);
       const maxTokens = MAX_TOKENS[sectionType] ?? 200;
 
       // Strip any [section] bracket prefixes the frontend may have already sent
@@ -269,8 +334,8 @@ export default {
               }
             }
 
-            // Send final normalized event
-            const normalized = normalizeOutput(fullContent, sectionType);
+            // Send final normalized event (tailor returns raw JSON)
+            const normalized = sectionType === "tailor" ? fullContent : normalizeOutput(fullContent, sectionType);
             const finalPayload = JSON.stringify({ type: "done", content: normalized });
             await writer.write(encoder.encode(`data: ${finalPayload}\n\n`));
             await writer.close();
@@ -318,7 +383,7 @@ export default {
 
       const result = await upstreamResponse.json();
       const rawText = result.choices?.[0]?.message?.content || "";
-      const normalized = normalizeOutput(rawText, sectionType);
+      const normalized = sectionType === "tailor" ? rawText : normalizeOutput(rawText, sectionType);
 
       return new Response(
         JSON.stringify({ content: normalized }),
