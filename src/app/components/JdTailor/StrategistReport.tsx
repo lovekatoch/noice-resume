@@ -113,10 +113,9 @@ export const StrategistReport = ({
   scoreDelta,
   scoreDeltaKey,
 }: StrategistReportProps) => {
-  return (
-    <div className="flex flex-col gap-4" data-testid="strategist-report">
-      {/* Minimum requirements not met — do not suggest rewrites */}
-      {!result.meetsMinimum && (
+  if (!result.meetsMinimum) {
+    return (
+      <div className="flex flex-col gap-4" data-testid="strategist-report">
         <div
           className="rounded-[10px] border p-3"
           style={{
@@ -147,8 +146,12 @@ export const StrategistReport = ({
             qualifications.
           </p>
         </div>
-      )}
+      </div>
+    );
+  }
 
+  return (
+    <div className="flex flex-col gap-4" data-testid="strategist-report">
       {/* Score + verdict */}
       <div>
         <ScoreHeader
