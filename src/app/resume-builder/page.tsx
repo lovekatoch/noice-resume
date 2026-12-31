@@ -278,7 +278,7 @@ function CreateContent() {
           }}
         >
           <div
-            className="w-full touch-pan-y overflow-x-hidden overscroll-y-contain bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent"
+            className="w-full bg-transparent md:h-full md:touch-pan-y md:overflow-x-hidden md:overflow-y-auto md:overscroll-y-contain md:scrollbar-thin md:scrollbar-track-transparent"
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <section className="flex w-full flex-col gap-3 p-4 md:p-5">
