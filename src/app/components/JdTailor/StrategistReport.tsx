@@ -4,6 +4,7 @@ import {
   CheckCircleIcon,
   ExclamationTriangleIcon,
   LightBulbIcon,
+  XMarkIcon,
 } from "@heroicons/react/24/outline";
 import type { GapPriority, StrategistResult } from "lib/jd-tailor/strategist";
 
@@ -114,6 +115,40 @@ export const StrategistReport = ({
 }: StrategistReportProps) => {
   return (
     <div className="flex flex-col gap-4" data-testid="strategist-report">
+      {/* Minimum requirements not met — do not suggest rewrites */}
+      {!result.meetsMinimum && (
+        <div
+          className="rounded-[10px] border p-3"
+          style={{
+            borderColor: "rgba(235, 87, 87, 0.35)",
+            backgroundColor: "rgba(235, 87, 87, 0.08)",
+          }}
+          role="alert"
+        >
+          <p
+            className="text-sm font-semibold"
+            style={{ color: "var(--error)" }}
+          >
+            This role isn&rsquo;t a match for your current profile
+          </p>
+          <p
+            className="mt-1 text-xs leading-relaxed"
+            style={{ color: "var(--body)" }}
+          >
+            {result.disqualificationReason ||
+              "Your resume doesn't meet the minimum requirements stated in this job description."}
+          </p>
+          <p
+            className="mt-1.5 text-xs leading-relaxed"
+            style={{ color: "var(--muted)" }}
+          >
+            We&rsquo;ve skipped resume suggestions for this role. Consider
+            applying to jobs that match your experience, education and
+            qualifications.
+          </p>
+        </div>
+      )}
+
       {/* Score + verdict */}
       <div>
         <ScoreHeader
@@ -131,6 +166,55 @@ export const StrategistReport = ({
           </p>
         )}
       </div>
+
+      {/* Minimum requirements checklist */}
+      {result.minimumRequirements.length > 0 && (
+        <div>
+          <p
+            className="mb-1.5 text-[11px] font-semibold uppercase tracking-wide"
+            style={{ color: "var(--muted)" }}
+          >
+            Minimum requirements
+          </p>
+          <ul className="flex flex-col gap-1.5">
+            {result.minimumRequirements.map((req, i) => (
+              <li key={`${req.requirement}-${i}`} className="flex items-start gap-2">
+                {req.met ? (
+                  <CheckCircleIcon
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: "var(--success)" }}
+                    aria-hidden="true"
+                  />
+                ) : (
+                  <XMarkIcon
+                    className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                    style={{ color: "var(--error)" }}
+                    aria-hidden="true"
+                  />
+                )}
+                <div className="min-w-0">
+                  <p
+                    className="text-xs font-medium leading-snug"
+                    style={{
+                      color: req.met ? "var(--body)" : "var(--error)",
+                    }}
+                  >
+                    {req.requirement}
+                  </p>
+                  {req.evidence && (
+                    <p
+                      className="mt-0.5 text-[11px] leading-snug"
+                      style={{ color: "var(--muted)" }}
+                    >
+                      {req.evidence}
+                    </p>
+                  )}
+                </div>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
 
       {/* Strengths */}
       {result.strengths.length > 0 && (

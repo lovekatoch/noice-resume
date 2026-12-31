@@ -43,7 +43,16 @@ export interface StrategistChange {
   after: string;
 }
 
+export interface MinimumRequirement {
+  requirement: string;
+  met: boolean;
+  evidence?: string;
+}
+
 export interface StrategistResult {
+  meetsMinimum: boolean;
+  disqualificationReason: string;
+  minimumRequirements: MinimumRequirement[];
   summary: string;
   strengths: StrategistStrength[];
   gaps: StrategistGap[];
@@ -111,6 +120,58 @@ export function parseStrategistResponse(
   if (!obj) return null;
 
   const summary = firstString(obj.summary, obj.assessment);
+
+  // Minimum requirement eligibility check
+  const minimumRequirements: MinimumRequirement[] = [];
+  const rawMinimum =
+    obj.minimumRequirements ?? obj.minimum_requirements ?? obj.hardRequirements;
+  if (Array.isArray(rawMinimum)) {
+    for (const item of rawMinimum.slice(0, 6)) {
+      if (typeof item === "string") {
+        const requirement = item.trim();
+        if (requirement) {
+          minimumRequirements.push({
+            requirement,
+            met: false,
+            evidence: "Not evidenced in resume",
+          });
+        }
+        continue;
+      }
+      const rec = asRecord(item);
+      if (!rec) continue;
+      const requirement = firstString(
+        rec.requirement,
+        rec.title,
+        rec.criterion,
+        rec.name
+      );
+      if (!requirement) continue;
+      const rawMet = rec.met ?? rec.satisfied ?? rec.passed;
+      const met = rawMet === true || rawMet === "true";
+      const evidence = firstString(rec.evidence, rec.reason, rec.note);
+      minimumRequirements.push({
+        requirement,
+        met,
+        ...(evidence ? { evidence } : {}),
+      });
+    }
+  }
+  const explicitMeets =
+    obj.meetsMinimum ?? obj.meets_minimum ?? obj.eligible;
+  let meetsMinimum = explicitMeets === false ? false : true;
+  if (minimumRequirements.some((r) => !r.met)) meetsMinimum = false;
+  const disqualificationReason = meetsMinimum
+    ? ""
+    : firstString(
+        obj.disqualificationReason,
+        obj.disqualification_reason,
+        obj.reason
+      ) ||
+      `Minimum requirement not met: ${
+        minimumRequirements.find((r) => !r.met)?.requirement ||
+        "your background does not match the role's required criteria"
+      }.`;
 
   // strengths
   const strengths: StrategistStrength[] = [];
@@ -262,16 +323,21 @@ export function parseStrategistResponse(
     .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
     .slice(0, 4);
   const cappedPositioning = positioning.slice(0, 3);
-  const cappedChanges = changes.slice(0, 5);
+  const cappedChanges = meetsMinimum ? changes.slice(0, 5) : [];
 
   const hasAnything =
     summary ||
+    !meetsMinimum ||
+    minimumRequirements.length > 0 ||
     cappedStrengths.length > 0 ||
     cappedGaps.length > 0 ||
     cappedChanges.length > 0;
   if (!hasAnything) return null;
 
   return {
+    meetsMinimum,
+    disqualificationReason,
+    minimumRequirements,
     summary,
     strengths: cappedStrengths,
     gaps: cappedGaps,

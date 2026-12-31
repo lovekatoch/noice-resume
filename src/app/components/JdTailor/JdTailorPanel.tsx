@@ -166,9 +166,24 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
           score?: number;
         };
         if (parsed.result && parsed.analyzedJd) {
-          setResult(parsed.result);
+          const restored = parsed.result as StrategistResult;
+          if (typeof restored.meetsMinimum !== "boolean") {
+            restored.meetsMinimum = true;
+          }
+          if (!Array.isArray(restored.minimumRequirements)) {
+            restored.minimumRequirements = [];
+          }
+          if (typeof restored.disqualificationReason !== "string") {
+            restored.disqualificationReason = "";
+          }
+          if (!restored.meetsMinimum) restored.changes = [];
+          setResult(restored);
           setAnalyzedJd(parsed.analyzedJd);
-          setView(parsed.view === "review" ? "review" : "analysis");
+          setView(
+            restored.meetsMinimum && parsed.view === "review"
+              ? "review"
+              : "analysis"
+          );
           if (typeof parsed.score === "number") {
             scoreTargetRef.current = parsed.score;
             setScoreTarget(parsed.score);
@@ -872,28 +887,40 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
               className="mt-4 flex gap-3 border-t pt-3"
               style={{ borderColor: "var(--border)" }}
             >
-              <button
-                type="button"
-                onClick={() => setView("review")}
-                disabled={result.changes.length === 0}
-                className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-              >
-                {result.changes.length > 0
-                  ? `Review suggested changes (${result.changes.length})`
-                  : "No suggested changes"}
-              </button>
-              <button
-                type="button"
-                onClick={handleEditJd}
-                className="cta-secondary rounded-full px-4 py-2 text-sm font-[510] transition-colors"
-              >
-                Edit JD
-              </button>
+              {result.meetsMinimum ? (
+                <>
+                  <button
+                    type="button"
+                    onClick={() => setView("review")}
+                    disabled={result.changes.length === 0}
+                    className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                  >
+                    {result.changes.length > 0
+                      ? `Review suggested changes (${result.changes.length})`
+                      : "No suggested changes"}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={handleEditJd}
+                    className="cta-secondary rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                  >
+                    Edit JD
+                  </button>
+                </>
+              ) : (
+                <button
+                  type="button"
+                  onClick={handleEditJd}
+                  className="cta-primary w-full rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                >
+                  Try another job description
+                </button>
+              )}
             </div>
           </section>
         )}
 
-        {!isAnalyzing && result && view === "review" && (
+        {!isAnalyzing && result && result.meetsMinimum && view === "review" && (
           <>
             <section
               className="builder-card rounded-[12px] border p-4 md:sticky md:top-0 md:z-20"

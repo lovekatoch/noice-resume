@@ -207,3 +207,58 @@ test("caps JobMatch work experience suggestion to 4 bullets preserving metrics",
   expect(afterLines[2]).toContain("3 weeks");
   expect(afterLines[3]).toContain("8%");
 });
+
+test("clears suggestions when explicit minimum requirements are unmet", () => {
+  const content = JSON.stringify({
+    meetsMinimum: false,
+    disqualificationReason:
+      "The role requires 8+ years of product experience and an MD degree, which are not evidenced in the resume.",
+    minimumRequirements: [
+      { requirement: "8+ years of product management experience", met: false, evidence: "Not evidenced in resume" },
+      { requirement: "MD degree", met: false, evidence: "Not evidenced in resume" },
+    ],
+    summary: "Not eligible for this role.",
+    strengths: [{ title: "Product management", detail: "Relevant product experience" }],
+    gaps: [{ title: "Experience", detail: "Role requires 8+ years", priority: "high", howToAddress: "Look for roles matching your level" }],
+    positioning: ["Target senior PM roles that match your background"],
+    changes: [
+      {
+        section: "summary",
+        before: "Old summary text here",
+        after: "Rewritten summary focused on measurable business impact",
+      },
+      {
+        section: "skills",
+        before: "React, SQL",
+        after: "SQL, Product Analytics, React",
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result.meetsMinimum).toBe(false);
+  expect(result.minimumRequirements).toHaveLength(2);
+  expect(result.minimumRequirements[0].met).toBe(false);
+  expect(result.disqualificationReason).toContain("8+ years");
+  expect(result.changes).toHaveLength(0);
+});
+
+test("unmet requirement overrides an incorrect meetsMinimum true", () => {
+  const content = JSON.stringify({
+    meetsMinimum: true,
+    summary: "Verdict",
+    minimumRequirements: [
+      { requirement: "Bachelor's degree", met: false, evidence: "Not evidenced in resume" },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result.meetsMinimum).toBe(false);
+  expect(result.disqualificationReason).toContain("Bachelor's degree");
+  expect(result.changes).toHaveLength(0);
+});
+
+test("defaults to eligible when the JD has no explicit minimum requirements", () => {
+  const result = parseStrategistResponse(JSON.stringify(VALID))!;
+  expect(result.meetsMinimum).toBe(true);
+  expect(result.minimumRequirements).toEqual([]);
+  expect(result.disqualificationReason).toBe("");
+});

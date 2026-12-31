@@ -97,6 +97,9 @@ You will receive a job description and the candidate's full resume (JSON with pr
 
 Return ONLY a valid JSON object matching this exact schema:
 {
+  "meetsMinimum": boolean,
+  "disqualificationReason": string (empty when meetsMinimum is true; concise 1-2 sentence reason when false),
+  "minimumRequirements": [{ "requirement": string (explicit mandatory requirement from the JD), "met": boolean, "evidence": string (short evidence from resume, or "Not evidenced in resume") }],
   "summary": string (max 2 sentences, max 35 words),
   "strengths": [{ "title": string (max 6 words), "detail": string (max 15 words) }],
   "gaps": [{ "title": string (max 6 words), "detail": string (max 12 words), "priority": "high" | "medium" | "low", "howToAddress": string (max 18 words) }],
@@ -105,11 +108,14 @@ Return ONLY a valid JSON object matching this exact schema:
 }
 
 Rules:
+- MINIMUM REQUIREMENTS CHECK (do this first): identify ONLY explicit mandatory/minimum criteria stated in the job description — required years of experience (e.g. "5+ years"), required education/degree level, required licenses/certifications, mandatory domain/role experience, and explicit location/work authorization/language requirements. Ignore preferred/nice-to-have items.
+- For each minimum requirement, mark "met": true ONLY when the resume provides clear evidence; otherwise mark "met": false and set evidence to "Not evidenced in resume". Do not invent or assume qualifications.
+- If ANY minimum requirement is not met, set "meetsMinimum": false, write a concise "disqualificationReason" naming the unmet requirement(s), and set "changes": [] (do not suggest any resume edits). In summary/positioning, tell the candidate this role is not a fit and recommend targeting roles that match their actual experience/education. If all minimum requirements are met or the JD has no explicit minimum requirements, set "meetsMinimum": true, "disqualificationReason": "", and continue normally.
 - Be concise and concrete. No filler, no repeating the job description.
 - Strengths: exactly 2-3 items, each tied to real resume evidence described briefly in detail.
 - Gaps: 2-4 items, prioritized. howToAddress must be truthful and actionable. If a gap cannot be closed with existing facts, say so instead of inventing experience.
 - Positioning: 2-3 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
-- Changes: 2-5 concrete edits max, highest-impact only. Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak or redundant content, or a meaningful addition grounded in existing facts). Do NOT re-propose the same rewrite if the current resume already contains it or close variant; respect user-edited wording in the current resume and only suggest changes that add clear new value. Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording — if the only possible edit is a small tweak, omit it and mention the point in positioning or gaps instead.
+- Changes: 2-5 concrete edits max, highest-impact only. If meetsMinimum is false, changes MUST be an empty array []. Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak or redundant content, or a meaningful addition grounded in existing facts). Do NOT re-propose the same rewrite if the current resume already contains it or close variant; respect user-edited wording in the current resume and only suggest changes that add clear new value. Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording — if the only possible edit is a small tweak, omit it and mention the point in positioning or gaps instead.
 - If the CURRENT DETERMINISTIC FIT SCORE in the user prompt is 80% or higher, the resume is already a strong match: return at most 2 optional high-value tweaks (or an empty changes array if nothing substantive remains) and skip minor polish.
 - For summary/skills: "before" is the exact current text and "after" is the full replacement text. For skills: "after" must contain at most 8 comma-separated skills chosen as the top 8 most relevant to the job description (or highest-signal core skills if no clear match); clean list with no "and" before the last item; preserve names like A/B testing, Node.js, C++, Product-Led Growth (PLG).
 - For workExperiences/projects: use at most ONE change per resume item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. You may rewrite a bullet, remove a weak or redundant bullet by omitting its line from "after", or add a new grounded bullet by adding a line to "after". Never add keywords blindly. For workExperiences, "after" must contain AT MOST 4 bullets total: if the role currently has more than 4 bullets, consolidate/prioritize to the top 4 most JD-relevant, high-impact bullets (do not just append). Preserve all numeric metrics exactly (60%, ₹1.1 Cr, 300+).
