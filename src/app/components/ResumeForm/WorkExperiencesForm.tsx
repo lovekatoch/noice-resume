@@ -17,6 +17,10 @@ import { selectThemeColor } from "lib/redux/settingsSlice";
 import { captureFormFieldEdited } from "lib/analytics";
 import type { ResumeWorkExperience } from "lib/redux/types";
 import { useAIPanel } from "lib/hooks/useAIPanel";
+import {
+  MAX_WORK_BULLETS,
+  normalizeBulletList,
+} from "lib/jd-tailor/limits";
 
 export const WorkExperiencesForm = () => {
   const workExperiences = useAppSelector(selectWorkExperiences);
@@ -42,8 +46,7 @@ export const WorkExperiencesForm = () => {
   } = useAIPanel({
     onAccept: (text) => {
       if (aiTargetIdx !== null) {
-        // Split by newlines to preserve bullet structure
-        const bulletItems = text.split("\n").map((line) => line.replace(/^•\s*/, "").trim()).filter(Boolean);
+        const bulletItems = normalizeBulletList(text, MAX_WORK_BULLETS);
         dispatch(changeWorkExperiences({ idx: aiTargetIdx, field: "descriptions", value: bulletItems }));
       }
     },

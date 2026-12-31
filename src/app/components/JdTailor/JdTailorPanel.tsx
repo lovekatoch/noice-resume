@@ -896,7 +896,7 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
         {!isAnalyzing && result && view === "review" && (
           <>
             <section
-              className="builder-card sticky top-[7rem] z-20 rounded-[12px] border p-4 md:top-0"
+              className="builder-card rounded-[12px] border p-4 md:sticky md:top-0 md:z-20"
               style={{
                 backgroundColor: "var(--surface)",
                 borderColor: "var(--border)",

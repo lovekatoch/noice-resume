@@ -277,7 +277,10 @@ function CreateContent() {
             display: panelTab === "jobmatch" ? undefined : "none",
           }}
         >
-          <div className="w-full bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent">
+          <div
+            className="w-full touch-pan-y overflow-x-hidden overscroll-y-contain bg-transparent md:h-full md:overflow-y-auto md:scrollbar-thin md:scrollbar-track-transparent"
+            style={{ WebkitOverflowScrolling: "touch" }}
+          >
             <section className="flex w-full flex-col gap-3 p-4 md:p-5">
               <JdTailorPanel onOpenPreview={() => updatePanelTab("preview")} />
             </section>

@@ -79,14 +79,14 @@ OBJECTIVE — Based on the user's RESUME DATA (profile, work history, education,
 SUMMARY — rewrite into 2-3 fragments, third person, NO first-person, NO periods. Like this:
 "Senior product manager with 8+ years in consumer tech | specialization in growth strategy and data analytics | cross-functional leadership across 3 major product launches"
 
-EXPERIENCE/DESCRIPTION — bullet points starting with •, action verb first, NO periods. Quantify.
+EXPERIENCE/DESCRIPTION — return at most 4 bullet points starting with •, action verb first, NO periods. Quantify and preserve all numeric metrics exactly (60%, ₹1.1 Cr, 300+, 3 weeks). If the existing role has more than 4 bullets, consolidate/prioritize the top 4 most role-relevant, high-impact bullets — never output more than 4 bullets.
 "• Increased revenue 40% by redesigning checkout flow"
 
 EDUCATION — plain list of degrees, schools, years.
 
 PROJECT — bullet points starting with •, impact-focused, NO periods.
 
-SKILLS — comma-separated: React, Node.js, Python, TypeScript
+SKILLS — return at most 8 most relevant skills as a clean comma-separated list (no trailing "and", no bullets). Pick the top 8 highest-signal/relevant skills and preserve names like A/B testing, Node.js, C++, Product-Led Growth (PLG). Example: A/B testing, SQL, Node.js, Figma
 
 
 RULES: Return ONLY the rewritten content. No labels, no explanations, no markdown. Never include "[objective]" or "[summary]" prefixes. Keep it concise.`;
@@ -111,8 +111,8 @@ Rules:
 - Positioning: 2-3 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
 - Changes: 2-5 concrete edits max, highest-impact only. Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak or redundant content, or a meaningful addition grounded in existing facts). Do NOT re-propose the same rewrite if the current resume already contains it or close variant; respect user-edited wording in the current resume and only suggest changes that add clear new value. Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording — if the only possible edit is a small tweak, omit it and mention the point in positioning or gaps instead.
 - If the CURRENT DETERMINISTIC FIT SCORE in the user prompt is 80% or higher, the resume is already a strong match: return at most 2 optional high-value tweaks (or an empty changes array if nothing substantive remains) and skip minor polish.
-- For summary/skills: "before" is the exact current text and "after" is the full replacement text.
-- For workExperiences/projects: use at most ONE change per resume item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. You may rewrite a bullet, remove a weak or redundant bullet by omitting its line from "after", or add a new grounded bullet by adding a line to "after". Never add keywords blindly.
+- For summary/skills: "before" is the exact current text and "after" is the full replacement text. For skills: "after" must contain at most 8 comma-separated skills chosen as the top 8 most relevant to the job description (or highest-signal core skills if no clear match); clean list with no "and" before the last item; preserve names like A/B testing, Node.js, C++, Product-Led Growth (PLG).
+- For workExperiences/projects: use at most ONE change per resume item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. You may rewrite a bullet, remove a weak or redundant bullet by omitting its line from "after", or add a new grounded bullet by adding a line to "after". Never add keywords blindly. For workExperiences, "after" must contain AT MOST 4 bullets total: if the role currently has more than 4 bullets, consolidate/prioritize to the top 4 most JD-relevant, high-impact bullets (do not just append). Preserve all numeric metrics exactly (60%, ₹1.1 Cr, 300+).
 - NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, re-order, remove, or truthfully add content supported by existing facts. Do not invent numbers.
 - Return ONLY the JSON, no markdown fences, no commentary.`;
 
@@ -151,17 +151,30 @@ function normalizeOutput(text: string, sectionType: string): string {
 
   let lines = text.split("\n").map(l => l.trim()).filter(Boolean);
 
-  // Skills → comma-separated, 6-10 items
+  // Skills → at most 8 clean comma-separated items (preserve A/B, Node.js, C++, etc.)
   if (sectionType === "skills") {
-    const skillsText = lines.join(" ")
-      .replace(/[•\-\*\d\.]+/g, " ")
-      .replace(/\s+/g, " ")
-      .trim();
-    const skills = skillsText
-      .split(/[,\/]/)
-      .map(s => s.trim())
-      .filter(s => s.length > 1 && s.length < 30);
-    return skills.slice(0, 10).join(", ");
+    const skills: string[] = [];
+    const seen = new Set<string>();
+    const leadingBullet = /^(?:[-*•·▪●◦‣⁃➢➤→✓✔]|\d+[.)])\s*/;
+    for (const line of lines) {
+      for (const part of line.split(/[,;]+/)) {
+        const skill = part
+          .trim()
+          .replace(leadingBullet, "")
+          .replace(/^skills?\s*:\s*/i, "")
+          .replace(/^(?:and|&)\s+/i, "")
+          .replace(/[.]+$/, "")
+          .trim();
+        if (skill.length < 2 || skill.length > 60) continue;
+        const key = skill.toLowerCase();
+        if (seen.has(key)) continue;
+        seen.add(key);
+        skills.push(skill);
+        if (skills.length >= 8) break;
+      }
+      if (skills.length >= 8) break;
+    }
+    return skills.join(", ");
   }
 
   // Objective → flowing professional summary paragraph, not fragments
@@ -200,14 +213,14 @@ function normalizeOutput(text: string, sectionType: string): string {
 
   // Bullet sections
   const maxLines: Record<string, number> = {
-    description: 6,
+    description: 4,
     education: 5,
     project: 5,
   };
   const cap = maxLines[sectionType] ?? 6;
 
   lines = lines.map(line => {
-    line = line.replace(/^[\-\*\·]\s*/, "").replace(/^\d+[\.\)]\s*/, "");
+    line = line.replace(/^[\-*•·▪●◦‣⁃]\s*/, "").replace(/^\d+[\.\)]\s*/, "");
     line = line.replace(/\*\*([^*]+)\*\*/g, "$1").replace(/\*([^*]+)\*/g, "$1");
     line = line.replace(/^["'](.*)["']\s*$/, "$1");
     line = line.replace(/\.\s*$/, "");

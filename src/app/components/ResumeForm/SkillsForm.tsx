@@ -13,6 +13,7 @@ import { selectThemeColor } from "lib/redux/settingsSlice";
 import { captureFormFieldEdited } from "lib/analytics";
 import { useState } from "react";
 import { useAIPanel } from "lib/hooks/useAIPanel";
+import { normalizeSkillsList } from "lib/jd-tailor/limits";
 
 export const SkillsForm = () => {
   const skills = useAppSelector(selectSkills);
@@ -52,14 +53,11 @@ export const SkillsForm = () => {
     cachedSuggestion,
   } = useAIPanel({
     onAccept: (text) => {
-      const newSkills = text
-        .split(",")
-        .map((s) => s.trim())
-        .filter(Boolean);
+      const newSkills = normalizeSkillsList(text);
       if (aiMode === "replace") {
         dispatch(changeSkills({ field: "descriptions", value: newSkills }));
       } else {
-        const combined = [...descriptions, ...newSkills];
+        const combined = normalizeSkillsList([...descriptions, ...newSkills]);
         dispatch(changeSkills({ field: "descriptions", value: combined }));
       }
     },

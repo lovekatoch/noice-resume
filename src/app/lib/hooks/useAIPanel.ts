@@ -148,6 +148,15 @@ interface UseAIPanelReturn {
   cachedSuggestion: string | null;
 }
 
+const WORKER_SECTION_BY_TYPE: Record<string, string> = {
+  skills: "skills",
+  profile: "objective",
+  work_experience: "description",
+  project: "project",
+  education: "education",
+  custom: "description",
+};
+
 export const useAIPanel = ({
   onAccept,
   onClose,
@@ -251,6 +260,11 @@ export const useAIPanel = ({
             prompt: promptRef.current,
             context: contextRef.current || "Resume enhancement request",
             stream: true,
+            ...(() => {
+              const workerSection =
+                WORKER_SECTION_BY_TYPE[sectionTypeRef.current];
+              return workerSection ? { section: workerSection } : {};
+            })(),
           }),
           signal: controller.signal,
         });

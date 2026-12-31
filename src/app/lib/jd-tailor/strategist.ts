@@ -1,4 +1,10 @@
 import { isTrivialChange } from "lib/jd-tailor/diff";
+import {
+  MAX_SKILLS,
+  MAX_WORK_BULLETS,
+  normalizeBulletList,
+  normalizeSkillsList,
+} from "lib/jd-tailor/limits";
 
 /**
  * JobMatch AI — "resume strategist" response types and parser.
@@ -205,7 +211,12 @@ export function parseStrategistResponse(
       }
 
       const before = str(rec.before);
-      const after = firstString(rec.after, rec.rewritten, rec.suggestion);
+      let after = firstString(rec.after, rec.rewritten, rec.suggestion);
+      if (section === "skills") {
+        after = normalizeSkillsList(after, MAX_SKILLS).join(", ");
+      } else if (section === "workExperiences") {
+        after = normalizeBulletList(after, MAX_WORK_BULLETS).join("\n");
+      }
       if (!after || after === before) return;
       // Skip cosmetic one-word swaps / no-op tweaks
       if (isTrivialChange(before, after)) return;

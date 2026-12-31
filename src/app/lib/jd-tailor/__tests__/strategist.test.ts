@@ -149,3 +149,61 @@ test("returns null for empty or invalid content", () => {
   expect(parseStrategistResponse("not json at all")).toBeNull();
   expect(parseStrategistResponse(JSON.stringify({ strengths: [] }))).toBeNull();
 });
+
+test("caps JobMatch skills suggestion to 8 clean skills preserving A/B testing", () => {
+  const content = JSON.stringify({
+    summary: "Test verdict",
+    changes: [
+      {
+        section: "skills",
+        before: "Old skills list",
+        after:
+          "A/B testing, BigQuery, Amplitude, Lovable, and Figma, SQL, Tableau, Jira, Notion, Miro, Slack",
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result.changes).toHaveLength(1);
+  const after = result.changes[0].after;
+  const items = after.split(", ").map((s) => s.trim());
+  expect(items).toHaveLength(8);
+  expect(items[0]).toBe("A/B testing");
+  expect(after).not.toMatch(/, and /);
+});
+
+test("caps JobMatch work experience suggestion to 4 bullets preserving metrics", () => {
+  const beforeBullets = [
+    "Reduced app loading failure rate by 40%",
+    "Improved sprint velocity by 60%",
+    "Owned roadmap across 300+ enterprise customers",
+    "Shipped features reducing feedback-to-release cycle to 3 weeks",
+    "Led API redesign improving day-7 retention by 8%",
+    "Mentored 5 engineers",
+  ];
+  const afterBullets = [
+    "Reduced app loading failure rate by 40% and improved sprint velocity by 60%",
+    "Owned roadmap across 300+ enterprise customers generating ₹1.1 Cr",
+    "Shipped features reducing feedback-to-release cycle to 3 weeks",
+    "Led API redesign improving day-7 retention by 8%",
+    "Mentored 5 engineers",
+    "Ran weekly reviews",
+  ];
+  const content = JSON.stringify({
+    summary: "Test verdict",
+    changes: [
+      {
+        section: "workExperiences",
+        idx: 0,
+        before: beforeBullets.join("\n"),
+        after: afterBullets.join("\n"),
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  const afterLines = result.changes[0].after.split("\n");
+  expect(afterLines).toHaveLength(4);
+  expect(afterLines[0]).toContain("60%");
+  expect(afterLines[1]).toContain("₹1.1 Cr");
+  expect(afterLines[2]).toContain("3 weeks");
+  expect(afterLines[3]).toContain("8%");
+});
