@@ -254,17 +254,33 @@ export function parseStrategistResponse(
     });
   }
 
+  // Keep the report compact even if the model is verbose.
+  const PRIORITY_ORDER: Record<GapPriority, number> = {
+    high: 0,
+    medium: 1,
+    low: 2,
+  };
+  const cappedStrengths = strengths.slice(0, 3);
+  const cappedGaps = [...gaps]
+    .sort((a, b) => PRIORITY_ORDER[a.priority] - PRIORITY_ORDER[b.priority])
+    .slice(0, 4);
+  const cappedPositioning = positioning.slice(0, 3);
+  const cappedChanges = changes.slice(0, 5);
+
   const hasAnything =
-    summary || strengths.length > 0 || gaps.length > 0 || changes.length > 0;
+    summary ||
+    cappedStrengths.length > 0 ||
+    cappedGaps.length > 0 ||
+    cappedChanges.length > 0;
   if (!hasAnything) return null;
 
   return {
     fitScore,
     verdict,
     summary,
-    strengths,
-    gaps,
-    positioning,
-    changes,
+    strengths: cappedStrengths,
+    gaps: cappedGaps,
+    positioning: cappedPositioning,
+    changes: cappedChanges,
   };
 }

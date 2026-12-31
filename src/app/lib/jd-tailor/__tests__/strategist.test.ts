@@ -96,3 +96,37 @@ test("returns null for empty or invalid content", () => {
   expect(parseStrategistResponse("not json at all")).toBeNull();
   expect(parseStrategistResponse(JSON.stringify({ fitScore: 50 }))).toBeNull();
 });
+
+test("caps verbose arrays and sorts gaps by priority", () => {
+  const content = JSON.stringify({
+    fitScore: 70,
+    summary: "Short verdict",
+    strengths: [
+      { title: "A", detail: "a" },
+      { title: "B", detail: "b" },
+      { title: "C", detail: "c" },
+      { title: "D", detail: "d" },
+    ],
+    gaps: [
+      { title: "Low gap", detail: "d", priority: "low", howToAddress: "h" },
+      { title: "High gap", detail: "d", priority: "high", howToAddress: "h" },
+      { title: "Med gap", detail: "d", priority: "medium", howToAddress: "h" },
+      { title: "Low 2", detail: "d", priority: "low", howToAddress: "h" },
+      { title: "High 2", detail: "d", priority: "high", howToAddress: "h" },
+      { title: "Low 3", detail: "d", priority: "low", howToAddress: "h" },
+    ],
+    positioning: ["1", "2", "3", "4"],
+    changes: Array.from({ length: 8 }).map((_, i) => ({
+      section: "summary",
+      before: "before",
+      after: `after ${i}`,
+    })),
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result.strengths).toHaveLength(3);
+  expect(result.gaps).toHaveLength(4);
+  expect(result.gaps[0].priority).toBe("high");
+  expect(result.gaps[3].priority).toBe("low");
+  expect(result.positioning).toHaveLength(3);
+  expect(result.changes).toHaveLength(5);
+});

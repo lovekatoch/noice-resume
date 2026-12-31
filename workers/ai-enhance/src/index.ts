@@ -99,22 +99,22 @@ Return ONLY a valid JSON object matching this exact schema:
 {
   "fitScore": number (0-100),
   "verdict": string (e.g. "Strong match", "Competitive match", "Stretch match"),
-  "summary": string (2-3 sentences of concrete strategist assessment),
-  "strengths": [{ "title": string, "detail": string, "evidence": string }],
-  "gaps": [{ "title": string, "detail": string, "priority": "high" | "medium" | "low", "howToAddress": string }],
-  "positioning": [string],
-  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string, "before": string, "after": string }]
+  "summary": string (max 2 sentences, max 35 words),
+  "strengths": [{ "title": string (max 6 words), "detail": string (max 15 words) }],
+  "gaps": [{ "title": string (max 6 words), "detail": string (max 12 words), "priority": "high" | "medium" | "low", "howToAddress": string (max 18 words) }],
+  "positioning": [string (max 12 words)],
+  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string (max 18 words), "before": string, "after": string }]
 }
 
 Rules:
-- Be concrete and specific to this candidate and this job. Reference actual evidence from the resume in strengths; reference actual JD requirements in gaps.
-- Strengths: 2-4 items, each tied to real resume evidence.
-- Gaps: 2-5 items, prioritized. For each, give truthful, actionable advice in howToAddress. If a gap cannot be closed with existing facts, say so in the advice instead of inventing experience.
-- Positioning: 2-4 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
-- Changes: propose 2-7 concrete edits. Cover the highest-impact areas: the professional summary, 1-3 specific work experience bullets, optionally projects or skills ordering. For workExperiences/projects changes, set idx to the zero-based index of the item in the resume array and rewrite ONLY that item's descriptions (one bullet per line in before/after). For skills, rewrite the comma-separated skill list. For summary, rewrite the summary text.
+- Be concise and concrete. No filler, no repeating the job description.
+- Strengths: exactly 2-3 items, each tied to real resume evidence described briefly in detail.
+- Gaps: 2-4 items, prioritized. howToAddress must be truthful and actionable. If a gap cannot be closed with existing facts, say so instead of inventing experience.
+- Positioning: 2-3 sharp recommendations on what to lead with, what to de-emphasize, and how to frame the narrative.
+- Changes: 2-5 concrete edits max, highest-impact only. Cover the professional summary and 1-3 specific work experience items, optionally projects or skills ordering. For workExperiences/projects, set idx to the zero-based index in the resume array and rewrite ONLY that item's descriptions — one bullet per line — keeping the same number of bullets and the same order so each before line pairs one-to-one with an after line. Do not include unchanged bullets in changes.
 - NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, or re-order existing facts. Do not invent numbers.
 - Do not add keywords blindly; use JD language only where it truthfully matches the candidate's actual experience.
-- "before" must be the exact existing text you are replacing. "after" must be the complete replacement text.
+- "before" must be the exact existing text being replaced. "after" must be the complete replacement text.
 - Return ONLY the JSON, no markdown fences, no commentary.`;
 
 // ─────────────────────────────────────────────
