@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useCallback, useEffect } from "react";
+import { useState, useCallback, useEffect, useRef } from "react";
 import { useAppDispatch, useAppSelector } from "lib/redux/hooks";
 import {
   selectResume,
@@ -29,6 +29,95 @@ interface AiSuggestion {
   rejected?: boolean;
 }
 
+const MatchResultsSkeleton = () => (
+  <div
+    className="flex animate-pulse flex-col gap-4"
+    data-testid="jobmatch-skeleton"
+    aria-hidden="true"
+  >
+    <div>
+      <div className="mb-1.5 flex items-baseline justify-between">
+        <div
+          className="h-4 w-24 rounded"
+          style={{ backgroundColor: "var(--surface-3)" }}
+        />
+        <div
+          className="h-7 w-14 rounded"
+          style={{ backgroundColor: "var(--surface-3)" }}
+        />
+      </div>
+      <div
+        className="h-2 w-full rounded-full"
+        style={{ backgroundColor: "var(--surface-3)" }}
+      />
+    </div>
+    <div>
+      <div
+        className="mb-1.5 h-3 w-20 rounded"
+        style={{ backgroundColor: "var(--surface-3)" }}
+      />
+      <div className="flex flex-wrap gap-1.5">
+        {[64, 92, 74, 84, 70, 96].map((width, i) => (
+          <div
+            key={i}
+            className="h-6 rounded-full"
+            style={{ width: `${width}px`, backgroundColor: "var(--surface-3)" }}
+          />
+        ))}
+      </div>
+    </div>
+  </div>
+);
+
+const RewriteSkeleton = () => (
+  <section
+    className="builder-card rounded-[12px] border p-4"
+    style={{
+      backgroundColor: "var(--surface)",
+      borderColor: "var(--border)",
+    }}
+    aria-busy="true"
+    aria-label="Rewriting with AI"
+    data-testid="jobmatch-rewrite-skeleton"
+  >
+    <div className="mb-3 flex items-center gap-2">
+      <SparklesIcon
+        className="h-4 w-4 animate-pulse"
+        style={{ color: "var(--accent)" }}
+        aria-hidden="true"
+      />
+      <span className="text-sm font-semibold" style={{ color: "var(--fg)" }}>
+        Rewriting your resume…
+      </span>
+    </div>
+    <div className="space-y-2.5 animate-pulse" aria-hidden="true">
+      {[0, 1].map((i) => (
+        <div
+          key={i}
+          className="rounded-[10px] border p-3"
+          style={{
+            borderColor: "var(--border)",
+            backgroundColor: "var(--surface-2)",
+          }}
+        >
+          <div
+            className="mb-2 h-3 w-24 rounded"
+            style={{ backgroundColor: "var(--surface-3)" }}
+          />
+          <div
+            className="mb-1.5 h-3 w-full rounded"
+            style={{ backgroundColor: "var(--surface-3)" }}
+          />
+          <div
+            className="h-3 w-3/4 rounded"
+            style={{ backgroundColor: "var(--surface-3)" }}
+          />
+        </div>
+      ))}
+    </div>
+  </section>
+);
+
 export const JdTailorPanel = () => {
   const resume = useAppSelector(selectResume);
   const dispatch = useAppDispatch();
@@ -40,6 +129,20 @@ export const JdTailorPanel = () => {
   const [error, setError] = useState<string | null>(null);
   const [addedToSkills, setAddedToSkills] = useState<Set<string>>(new Set());
   const [resumeUpdatedAck, setResumeUpdatedAck] = useState(false);
+  const suggestionsRef = useRef<HTMLDivElement | null>(null);
+
+  // Auto-scroll to the skeleton / suggestions so sections are visible
+  // (important on mobile where the JD box pushes them below the fold).
+  useEffect(() => {
+    if (!isRewriting && !(aiSuggestions && aiSuggestions.length > 0)) return;
+    const timer = window.setTimeout(() => {
+      suggestionsRef.current?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
+    }, 60);
+    return () => window.clearTimeout(timer);
+  }, [isRewriting, aiSuggestions]);
 
   // Load persisted JD text + resume-updated acknowledgement on mount
   useEffect(() => {
@@ -75,19 +178,22 @@ export const JdTailorPanel = () => {
     }
   }, []);
 
-  const handleAnalyze = useCallback(() => {
+  const handleAnalyze = useCallback(async () => {
     if (!jdText.trim()) {
       setError("Please paste a job description first.");
       return;
     }
     setIsAnalyzing(true);
     setError(null);
+    setAnalysis(null);
+    setAiSuggestions(null);
     try {
+      // Small delay so the loading state is visible (analysis is instant).
+      await new Promise((resolve) => window.setTimeout(resolve, 450));
       const keywords = extractKeywords(jdText);
       const result = analyzeJdMatch(resume, keywords);
       setAnalysis(result);
       setAddedToSkills(new Set());
-      setAiSuggestions(null);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Analysis failed");
     } finally {
@@ -288,6 +394,7 @@ RULES:
 
     setIsRewriting(true);
     setError(null);
+    setAiSuggestions(null);
 
     try {
       const response = await fetch(WORKER_URL, {
@@ -464,15 +571,43 @@ RULES:
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={isAnalyzing || !jdText.trim()}
+            disabled={isAnalyzing || isRewriting || !jdText.trim()}
+            aria-busy={isAnalyzing}
             className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
-            {isAnalyzing ? "Analyzing…" : "Analyze match"}
+            {isAnalyzing ? (
+              <span className="inline-flex items-center justify-center gap-2">
+                <svg
+                  className="h-4 w-4 animate-spin"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  aria-hidden="true"
+                >
+                  <circle
+                    className="opacity-25"
+                    cx="12"
+                    cy="12"
+                    r="10"
+                    stroke="currentColor"
+                    strokeWidth="4"
+                  />
+                  <path
+                    className="opacity-75"
+                    fill="currentColor"
+                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                  />
+                </svg>
+                Analyzing…
+              </span>
+            ) : (
+              "Analyze match"
+            )}
           </button>
           <button
             type="button"
             onClick={handleClear}
-            className="cta-secondary rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+            disabled={isAnalyzing || isRewriting}
+            className="cta-secondary rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
             Clear
           </button>
@@ -484,6 +619,21 @@ RULES:
           </p>
         )}
       </section>
+
+      {/* Analysis loading skeleton */}
+      {isAnalyzing && (
+        <section
+          className="builder-card rounded-[12px] border p-4"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+          aria-busy="true"
+          aria-label="Analyzing match"
+        >
+          <MatchResultsSkeleton />
+        </section>
+      )}
 
       {/* Analysis results */}
       {analysis && (
@@ -507,20 +657,51 @@ RULES:
               type="button"
               onClick={handleRewriteWithAI}
               disabled={isRewriting || analysis.missing.length === 0}
+              aria-busy={isRewriting}
               className="cta-primary w-full rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
             >
-              {isRewriting
-                ? "Rewriting…"
-                : analysis.missing.length > 0
-                ? "✦ Rewrite with AI"
-                : "All keywords matched"}
+              {isRewriting ? (
+                <span className="inline-flex items-center justify-center gap-2">
+                  <svg
+                    className="h-4 w-4 animate-spin"
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    aria-hidden="true"
+                  >
+                    <circle
+                      className="opacity-25"
+                      cx="12"
+                      cy="12"
+                      r="10"
+                      stroke="currentColor"
+                      strokeWidth="4"
+                    />
+                    <path
+                      className="opacity-75"
+                      fill="currentColor"
+                      d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4z"
+                    />
+                  </svg>
+                  Rewriting…
+                </span>
+              ) : analysis.missing.length > 0 ? (
+                "✦ Rewrite with AI"
+              ) : (
+                "All keywords matched"
+              )}
             </button>
           </div>
         </section>
       )}
 
-      {/* AI suggestions diff review */}
-      {aiSuggestions && aiSuggestions.length > 0 && (
+      {/* AI rewrite skeleton / suggestions diff review */}
+      <div
+        ref={suggestionsRef}
+        className="scroll-mt-32 md:scroll-mt-20"
+      >
+        {isRewriting && <RewriteSkeleton />}
+
+      {!isRewriting && aiSuggestions && aiSuggestions.length > 0 && (
         <section
           className="builder-card rounded-[12px] border p-4"
           style={{
@@ -576,6 +757,7 @@ RULES:
           </div>
         </section>
       )}
+      </div>
     </div>
   );
 };
