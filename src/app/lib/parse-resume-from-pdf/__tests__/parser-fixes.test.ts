@@ -5,6 +5,7 @@ import {
 } from "lib/parse-resume-from-pdf/extract-resume-from-sections/lib/bullet-points";
 import { extractWorkExperience } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-work-experience";
 import { extractEducation } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-education";
+import { extractSkills } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-skills";
 import { matchCityAndState } from "lib/parse-resume-from-pdf/extract-resume-from-sections/extract-profile";
 import { groupTextItemsIntoLines } from "lib/parse-resume-from-pdf/group-text-items-into-lines";
 
@@ -297,5 +298,23 @@ describe("round 4 QA regressions", () => {
     expect(educations).toHaveLength(1);
     expect(educations[0].school).toContain("Symbiosis");
     expect(educations[0].gpa).toBe("A");
+  });
+});
+
+describe("skills import", () => {
+  test("splits a comma-separated skills blob into individual items", () => {
+    const sections: ResumeSectionToLines = {
+      SKILLS: [
+        makeLine("SQL, Tableau, BigQuery, A/B testing, Node.js", 100),
+      ],
+    };
+    const { skills } = extractSkills(sections);
+    expect(skills.descriptions).toEqual([
+      "SQL",
+      "Tableau",
+      "BigQuery",
+      "A/B testing",
+      "Node.js",
+    ]);
   });
 });

@@ -84,3 +84,11 @@ test("complete resume is ready", () => {
     missing: [],
   });
 });
+
+test("counts comma-separated skills blob as multiple skills", () => {
+  const blobResume = makeResume({
+    ...completeResume,
+    skills: { descriptions: ["SQL, Tableau, BigQuery, Figma"] },
+  });
+  expect(getResumeReadiness(blobResume).ready).toBe(true);
+});

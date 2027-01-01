@@ -27,8 +27,13 @@ export function getResumeReadiness(resume: Resume): ResumeReadiness {
     missing.push("At least one work experience with a title/company and a bullet point");
   }
 
-  const skills = (resume.skills?.descriptions || []).filter(
-    (s) => s.trim().length > 0
+  // Count comma-separated skill blobs defensively (older imports may have kept
+  // the whole list as a single description string).
+  const skills = (resume.skills?.descriptions || []).flatMap((entry) =>
+    entry
+      .split(/[,;]+/)
+      .map((item) => item.trim())
+      .filter(Boolean)
   );
   if (skills.length < 2) missing.push("At least 2 skills");
 
