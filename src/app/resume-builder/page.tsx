@@ -282,7 +282,10 @@ function CreateContent() {
             style={{ WebkitOverflowScrolling: "touch" }}
           >
             <section className="flex w-full flex-col gap-3 p-4 md:p-5">
-              <JdTailorPanel onOpenPreview={() => updatePanelTab("preview")} />
+              <JdTailorPanel
+                onOpenPreview={() => updatePanelTab("preview")}
+                onOpenEditor={() => updatePanelTab("form")}
+              />
             </section>
           </div>
         </div>

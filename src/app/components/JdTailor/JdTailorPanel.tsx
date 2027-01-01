@@ -17,9 +17,11 @@ import {
 } from "lib/jd-tailor/strategist";
 import type { Resume } from "lib/redux/types";
 import { computeFitScore, verdictForScore } from "lib/jd-tailor/score";
+import { getResumeReadiness } from "lib/jd-tailor/readiness";
 import { applyChangeToResume } from "lib/jd-tailor/apply";
 import { ScoreHeader, StrategistReport } from "components/JdTailor/StrategistReport";
 import { AiDiffReview } from "components/JdTailor/AiDiffReview";
+import Link from "next/link";
 import { SparklesIcon } from "@heroicons/react/24/outline";
 
 const STORAGE_KEY_JD = "noiceresume_jd_text";
@@ -121,11 +123,13 @@ interface UndoState {
 
 interface JdTailorPanelProps {
   onOpenPreview?: () => void;
+  onOpenEditor?: () => void;
 }
 
-export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
+export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProps) => {
   const resume = useAppSelector(selectResume);
   const dispatch = useAppDispatch();
+  const resumeReadiness = getResumeReadiness(resume);
   const [jdText, setJdText] = useState("");
   const [result, setResult] = useState<StrategistResult | null>(null);
   const [isAnalyzing, setIsAnalyzing] = useState(false);
@@ -308,6 +312,13 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
   }, [jdText, resume]);
 
   const handleAnalyze = useCallback(async () => {
+    const readiness = getResumeReadiness(resume);
+    if (!readiness.ready) {
+      setError(
+        "Complete your resume first — add the missing sections or import your resume before running JobMatch."
+      );
+      return;
+    }
     const trimmed = jdText.trim();
     if (!trimmed) {
       setError("Please paste a job description first.");
@@ -675,7 +686,66 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
-      {view === "input" && (
+      {view === "input" && !resumeReadiness.ready && (
+        <section
+          className="builder-card rounded-[12px] border p-4"
+          style={{
+            backgroundColor: "var(--surface)",
+            borderColor: "var(--border)",
+          }}
+        >
+          <div className="flex items-start gap-3">
+            <span
+              className="text-base leading-none pt-0.5"
+              style={{ color: "var(--warning)" }}
+              aria-hidden="true"
+            >
+              ⚠
+            </span>
+            <div className="flex-1">
+              <h2
+                className="text-base font-semibold"
+                style={{ color: "var(--fg)" }}
+              >
+                Complete your resume first
+              </h2>
+              <p
+                className="mt-1 text-sm leading-relaxed"
+                style={{ color: "var(--body)" }}
+              >
+                JobMatch needs your summary, experience, skills and education
+                to give useful advice. Fill in the missing pieces or import
+                your existing resume first.
+              </p>
+              <ul
+                className="mt-2 list-disc space-y-1 pl-5 text-sm"
+                style={{ color: "var(--body)" }}
+              >
+                {resumeReadiness.missing.map((item) => (
+                  <li key={item}>{item}</li>
+                ))}
+              </ul>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenEditor?.()}
+                  className="cta-primary inline-flex items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                >
+                  Edit details
+                </button>
+                <Link
+                  href="/resume-import"
+                  className="cta-secondary inline-flex items-center whitespace-nowrap rounded-full px-4 py-2 text-sm font-[510] text-[var(--fg)] transition-colors"
+                >
+                  Import resume
+                </Link>
+              </div>
+            </div>
+          </div>
+        </section>
+      )}
+
+      {view === "input" && resumeReadiness.ready && (
         <>
       {/* Pre-flight alert */}
       {!resumeUpdatedAck && (
