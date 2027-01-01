@@ -262,3 +262,23 @@ test("defaults to eligible when the JD has no explicit minimum requirements", ()
   expect(result.minimumRequirements).toEqual([]);
   expect(result.disqualificationReason).toBe("");
 });
+
+test("parses customize-only response with changes array", () => {
+  const content = JSON.stringify({
+    changes: [
+      {
+        id: "summary",
+        section: "summary",
+        label: "Professional summary",
+        rationale: "Align with role",
+        before: "Old summary text here",
+        after: "Rewritten summary tailored to measurable business impact",
+      },
+    ],
+  });
+  const result = parseStrategistResponse(content)!;
+  expect(result).not.toBeNull();
+  expect(result.meetsMinimum).toBe(true);
+  expect(result.changes).toHaveLength(1);
+  expect(result.changes[0].section).toBe("summary");
+});

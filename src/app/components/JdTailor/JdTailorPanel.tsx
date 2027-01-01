@@ -18,6 +18,7 @@ import {
 import type { Resume } from "lib/redux/types";
 import { computeFitScore, verdictForScore } from "lib/jd-tailor/score";
 import { getResumeReadiness } from "lib/jd-tailor/readiness";
+import { buildLocalStrategistResult } from "lib/jd-tailor/local-analysis";
 import {
   MAX_AI_SESSION_CALLS,
   MAX_JOBMATCH_SESSION_RUNS,
@@ -303,40 +304,46 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
     }
   }, []);
 
-  const buildStrategistPrompt = useCallback(() => {
-    const resumeData = {
-      profile: resume.profile,
-      workExperiences: resume.workExperiences.map((we, idx) => ({
-        idx,
-        jobTitle: we.jobTitle,
-        company: we.company,
-        date: we.date,
-        descriptions: we.descriptions,
-      })),
-      educations: resume.educations.map((e) => ({
-        school: e.school,
-        degree: e.degree,
-        date: e.date,
-        gpa: e.gpa,
-        descriptions: e.descriptions,
-      })),
-      projects: resume.projects.map((p, idx) => ({
-        idx,
-        project: p.project,
-        date: p.date,
-        descriptions: p.descriptions,
-      })),
-      skills: resume.skills,
-      custom: resume.custom,
-    };
+  const buildCustomizePrompt = useCallback(
+    (currentResult: StrategistResult) => {
+      const resumeData = {
+        profile: resume.profile,
+        workExperiences: resume.workExperiences.map((we, idx) => ({
+          idx,
+          jobTitle: we.jobTitle,
+          company: we.company,
+          date: we.date,
+          descriptions: we.descriptions,
+        })),
+        educations: resume.educations.map((e) => ({
+          school: e.school,
+          degree: e.degree,
+          date: e.date,
+          gpa: e.gpa,
+          descriptions: e.descriptions,
+        })),
+        projects: resume.projects.map((p, idx) => ({
+          idx,
+          project: p.project,
+          date: p.date,
+          descriptions: p.descriptions,
+        })),
+        skills: resume.skills,
+        custom: resume.custom,
+      };
 
-    const currentScore = computeFitScore(resume, jdText).score;
-    return `JOB DESCRIPTION:\n${jdText}\n\nCANDIDATE RESUME (JSON):\n${JSON.stringify(
-      resumeData
-    )}\n\nCURRENT DETERMINISTIC FIT SCORE: ${currentScore}%\n\nAnalyze this candidate against the job description and return the strategist JSON schema described in your instructions.`;
-  }, [jdText, resume]);
+      const gapFocus =
+        currentResult.gaps.map((g) => g.title).join(", ") || "none";
+      return `JOB DESCRIPTION:\n${jdText}\n\nCANDIDATE RESUME (JSON):\n${JSON.stringify(
+        resumeData
+      )}\n\nCURRENT DETERMINISTIC FIT SCORE: ${
+        scoreTargetRef.current
+      }%\nFOCUS GAPS: ${gapFocus}\n\nReturn ONLY the JSON {"changes": [...]} schema described in your instructions.`;
+    },
+    [jdText, resume]
+  );
 
-  const handleAnalyze = useCallback(async () => {
+  const handleAnalyze = useCallback(() => {
     const readiness = getResumeReadiness(resume);
     if (!readiness.ready) {
       setError(
@@ -356,6 +363,32 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
       return;
     }
 
+    abortRef.current?.abort();
+    abortRef.current = null;
+    setIsAnalyzing(false);
+    setError(null);
+
+    const localResult = buildLocalStrategistResult(resume, jdText);
+    const initialScore = computeFitScore(resume, jdText).score;
+    setResult(localResult);
+    setAnalyzedJd(jdText);
+    scoreTargetRef.current = initialScore;
+    setScoreTarget(initialScore);
+    setScoreDelta(null);
+    setLastUndo(null);
+    setExitingIds(new Set());
+    exitingRef.current.clear();
+    setView("analysis");
+    setResultVersion((v) => v + 1);
+  }, [jdText, resume]);
+
+  const handleCustomize = useCallback(async () => {
+    if (!result || !result.meetsMinimum) return;
+    if (result.changes.length > 0) {
+      setView("review");
+      return;
+    }
+
     const aiCount = readSessionCount(AI_COUNT_KEY);
     if (aiCount >= MAX_AI_SESSION_CALLS) {
       setError(
@@ -366,10 +399,11 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
     const runs = readSessionCount(JOBMATCH_RUNS_KEY);
     if (runs >= MAX_JOBMATCH_SESSION_RUNS) {
       setError(
-        `JobMatch limit reached for this session (${MAX_JOBMATCH_SESSION_RUNS} runs max). Start a new session to analyze another job.`
+        `AI customization limit reached for this session (${MAX_JOBMATCH_SESSION_RUNS} max). Start a new session to continue.`
       );
       return;
     }
+
     writeSessionCount(AI_COUNT_KEY, aiCount + 1);
     writeSessionCount(JOBMATCH_RUNS_KEY, runs + 1);
     setAiCallCount(aiCount + 1);
@@ -382,23 +416,15 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
     setIsAnalyzing(true);
     setView("loading");
     setError(null);
-    setResult(null);
-    setAnalyzedJd("");
-    setLastUndo(null);
-    scoreTargetRef.current = 0;
-    setScoreTarget(0);
-    setScoreDelta(null);
-    setExitingIds(new Set());
-    exitingRef.current.clear();
 
     try {
       const response = await fetch(WORKER_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          prompt: buildStrategistPrompt(),
-          context: "jobmatch",
-          section: "jobmatch",
+          prompt: buildCustomizePrompt(result),
+          context: "jobmatch-customize",
+          section: "jobmatch-customize",
         }),
         signal: controller.signal,
       });
@@ -414,43 +440,44 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
       if (data.error) throw new Error(data.error);
 
       const parsed = parseStrategistResponse(data.content || "");
-      if (!parsed) {
-        throw new Error("AI returned an unexpected response. Please try again.");
+      if (!parsed || parsed.changes.length === 0) {
+        throw new Error(
+          "No concrete changes were suggested — your resume may already be well aligned with this job."
+        );
       }
 
       if (abortRef.current !== controller) return;
 
-      const initialScore = computeFitScore(resume, jdText).score;
-      const finalResult =
-        initialScore >= 80
-          ? { ...parsed, changes: parsed.changes.slice(0, 2) }
-          : parsed;
-      setResult(finalResult);
-      setAnalyzedJd(jdText);
-      scoreTargetRef.current = initialScore;
-      setScoreTarget(initialScore);
-      setView("analysis");
+      const cappedChanges =
+        scoreTargetRef.current >= 80
+          ? parsed.changes.slice(0, 2)
+          : parsed.changes;
+      setResult((prev) =>
+        prev ? { ...prev, changes: cappedChanges } : prev
+      );
+      setView("review");
       setResultVersion((v) => v + 1);
-
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
-      setError(err instanceof Error ? err.message : "Analysis failed");
-      setView("input");
+      setError(
+        err instanceof Error ? err.message : "AI customization failed"
+      );
+      setView("analysis");
     } finally {
       if (abortRef.current === controller) {
         abortRef.current = null;
         setIsAnalyzing(false);
       }
     }
-  }, [jdText, resume, buildStrategistPrompt]);
+  }, [result, buildCustomizePrompt]);
 
   const handleCancelAnalysis = useCallback(() => {
     abortRef.current?.abort();
     abortRef.current = null;
     setIsAnalyzing(false);
-    setView("input");
+    setView(result ? "analysis" : "input");
     setError(null);
-  }, []);
+  }, [result]);
 
   const resetResults = useCallback(() => {
     abortRef.current?.abort();
@@ -716,9 +743,13 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
     setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
   }, [result]);
 
-  const jobmatchLimitReached =
+  const customizeLimitReached =
     jobmatchRuns >= MAX_JOBMATCH_SESSION_RUNS ||
     aiCallCount >= MAX_AI_SESSION_CALLS;
+  const customizationsLeft = Math.max(
+    0,
+    MAX_JOBMATCH_SESSION_RUNS - jobmatchRuns
+  );
 
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
@@ -891,11 +922,7 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={
-              isAnalyzing ||
-              jdText.trim().length < MIN_JD_CHARS ||
-              jobmatchLimitReached
-            }
+            disabled={jdText.trim().length < MIN_JD_CHARS}
             aria-busy={isAnalyzing}
             className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -938,17 +965,8 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
         </div>
 
         <p className="mt-2 text-xs" style={{ color: "var(--muted-subtle)" }}>
-          {jobmatchLimitReached
-            ? `Session limit reached — ${
-                aiCallCount >= MAX_AI_SESSION_CALLS
-                  ? `${MAX_AI_SESSION_CALLS} total AI calls used`
-                  : `${MAX_JOBMATCH_SESSION_RUNS} JobMatch runs used`
-              }. Start a new session to analyze another job.`
-            : `AI strategist review: fit score, strengths, gaps and concrete edits. (${
-                MAX_JOBMATCH_SESSION_RUNS - jobmatchRuns
-              } JobMatch run${
-                MAX_JOBMATCH_SESSION_RUNS - jobmatchRuns === 1 ? "" : "s"
-              } left this session)`}
+          Free match analysis: fit score, strengths, gaps and minimum
+          requirements.
         </p>
 
         {error && (
@@ -1009,16 +1027,24 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
             >
               {result.meetsMinimum ? (
                 <>
-                  <button
-                    type="button"
-                    onClick={() => setView("review")}
-                    disabled={result.changes.length === 0}
-                    className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    {result.changes.length > 0
-                      ? `Review suggested changes (${result.changes.length})`
-                      : "No suggested changes"}
-                  </button>
+                  {result.changes.length > 0 ? (
+                    <button
+                      type="button"
+                      onClick={() => setView("review")}
+                      className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
+                    >
+                      Review suggested changes ({result.changes.length})
+                    </button>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={handleCustomize}
+                      disabled={customizeLimitReached}
+                      className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
+                    >
+                      Customize your Resume
+                    </button>
+                  )}
                   <button
                     type="button"
                     onClick={handleEditJd}
@@ -1037,6 +1063,29 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
                 </button>
               )}
             </div>
+            {result.meetsMinimum && result.changes.length === 0 && (
+              <p
+                className="mt-2 text-xs"
+                style={{ color: "var(--muted-subtle)" }}
+              >
+                {customizeLimitReached
+                  ? `AI customization limit reached for this session${
+                      aiCallCount >= MAX_AI_SESSION_CALLS
+                        ? ` (${MAX_AI_SESSION_CALLS} AI calls used)`
+                        : ` (${MAX_JOBMATCH_SESSION_RUNS} customizations used)`
+                    }. Start a new session to continue.`
+                  : `Free analysis complete. AI customization uses 1 session credit (${customizationsLeft} left).`}
+              </p>
+            )}
+            {error && (
+              <p
+                className="mt-2 text-sm"
+                style={{ color: "var(--error)" }}
+                role="alert"
+              >
+                {error}
+              </p>
+            )}
           </section>
         )}
 

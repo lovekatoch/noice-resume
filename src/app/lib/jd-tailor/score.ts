@@ -150,6 +150,74 @@ function resumeHaystack(resume: Resume): string {
   return parts.filter(Boolean).join("\n").toLowerCase();
 }
 
+export function getResumeText(resume: Resume): string {
+  return resumeHaystack(resume);
+}
+
+export interface JdTermMatch {
+  matched: JdTerm[];
+  missing: JdTerm[];
+  total: number;
+}
+
+/** Local deterministic term coverage (used by the free local JobMatch analysis). */
+export function analyzeJdTerms(resume: Resume, jdText: string): JdTermMatch {
+  const terms = extractJdTerms(jdText);
+  const haystack = resumeHaystack(resume);
+  const matched: JdTerm[] = [];
+  const missing: JdTerm[] = [];
+  for (const term of terms) {
+    if (countOccurrences(haystack, term.term) > 0) matched.push(term);
+    else missing.push(term);
+  }
+  return { matched, missing, total: terms.length };
+}
+
+/** Which resume sections contain a given term (for compact local evidence). */
+export function findTermSections(resume: Resume, term: string): string[] {
+  const sections: Array<{ label: string; text: string }> = [
+    { label: "summary", text: (resume.profile?.summary || "").toLowerCase() },
+    {
+      label: "experience",
+      text: [
+        ...(resume.workExperiences || []).flatMap((we) => [
+          we.jobTitle || "",
+          we.company || "",
+          ...(we.descriptions || []),
+        ]),
+      ]
+        .join(" ")
+        .toLowerCase(),
+    },
+    {
+      label: "projects",
+      text: (resume.projects || [])
+        .flatMap((p) => [p.project || "", ...(p.descriptions || [])])
+        .join(" ")
+        .toLowerCase(),
+    },
+    {
+      label: "skills",
+      text: (resume.skills?.descriptions || []).join(" ").toLowerCase(),
+    },
+    {
+      label: "education",
+      text: (resume.educations || [])
+        .flatMap((e) => [e.school || "", e.degree || "", ...(e.descriptions || [])])
+        .join(" ")
+        .toLowerCase(),
+    },
+    {
+      label: "custom",
+      text: (resume.custom?.descriptions || []).join(" ").toLowerCase(),
+    },
+  ];
+  const termLower = term.toLowerCase();
+  return sections
+    .filter((section) => section.text.includes(termLower))
+    .map((section) => section.label);
+}
+
 export interface FitScoreResult {
   score: number;
   verdict: string;

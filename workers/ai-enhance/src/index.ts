@@ -122,6 +122,23 @@ Rules:
 - NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, re-order, remove, or truthfully add content supported by existing facts. Do not invent numbers.
 - Return ONLY the JSON, no markdown fences, no commentary.`;
 
+const JOBMATCH_CUSTOMIZE_SYSTEM_PROMPT = `You are a senior resume strategist. The candidate has already been analyzed against the job description and meets the role's explicit minimum requirements. Propose concrete resume edits that make the resume closer to the job description while keeping every fact truthful.
+
+Return ONLY a valid JSON object:
+{
+  "changes": [{ "id": string, "section": "summary" | "workExperiences" | "projects" | "skills", "idx": number (only for workExperiences/projects), "label": string, "rationale": string (max 18 words), "before": string, "after": string }]
+}
+
+Rules:
+- 2-5 concrete edits max, highest-impact only. If the CURRENT DETERMINISTIC FIT SCORE in the user prompt is 80% or higher, return at most 2 optional high-value tweaks (or an empty changes array if nothing substantive remains).
+- Every change must be a substantive improvement (strategic repositioning, stronger impact/scope framing, removing weak/redundant content, or a meaningful addition grounded in existing facts). Do NOT suggest trivial one-word swaps, synonym substitutions, or cosmetic rewording. Do NOT re-propose a rewrite already present in the current resume; respect user-edited wording.
+- NEVER fabricate companies, titles, dates, degrees, metrics, or achievements. Only rephrase, re-emphasize, re-order, remove, or truthfully add content supported by existing facts. Do not invent numbers.
+- Preserve all numeric metrics exactly (e.g. 60%, ₹1.1 Cr, 300+, 3 weeks).
+- For summary: "before" is the exact current summary text; "after" is the full replacement text (2-3 sentences).
+- For skills: "before" is the exact current text; "after" must contain at most 8 comma-separated skills chosen as the top 8 most relevant to the job description (or highest-signal core skills if no clear match); clean list with no "and" before the last item; preserve names like A/B testing, Node.js, C++, Product-Led Growth (PLG).
+- For workExperiences/projects: use at most ONE change per item, idx = its zero-based index in the resume array. "before" must be the exact current full descriptions list, one bullet per line. "after" must be the complete updated descriptions list, one bullet per line, with unchanged bullets kept identical. For workExperiences, "after" must contain AT MOST 4 bullets total: if the role has more than 4 bullets, consolidate/prioritize to the top 4 most JD-relevant, high-impact bullets (do not just append). Preserve all numeric metrics. Never add keywords blindly.
+- Return ONLY the JSON, no markdown fences, no commentary.`;
+
 // ─────────────────────────────────────────────
 // Per-section token caps
 // ─────────────────────────────────────────────
@@ -133,6 +150,7 @@ const MAX_TOKENS: Record<string, number> = {
   project: 350,
   skills: 150,
   jobmatch: 4000,
+  "jobmatch-customize": 4000,
 };
 
 // ─────────────────────────────────────────────
@@ -145,6 +163,7 @@ function detectSectionType(context: string): string {
   if (c.includes("summary") || c.includes("profile")) return "summary";
   if (c.includes("project")) return "project";
   if (c.includes("education") || c.includes("school") || c.includes("degree")) return "education";
+  if (c.includes("jobmatch-customize")) return "jobmatch-customize";
   if (c.includes("jobmatch") || c.includes("job-match") || c.includes("strategist")) return "jobmatch";
   return "description";
 }
@@ -294,7 +313,11 @@ export default {
       const cleanPrompt = prompt.replace(/^\[\w+\]\s*/i, "").trim();
 
       const systemPrompt =
-        sectionType === "jobmatch" ? JOBMATCH_SYSTEM_PROMPT : SYSTEM_PROMPT;
+        sectionType === "jobmatch-customize"
+          ? JOBMATCH_CUSTOMIZE_SYSTEM_PROMPT
+          : sectionType === "jobmatch"
+          ? JOBMATCH_SYSTEM_PROMPT
+          : SYSTEM_PROMPT;
       const messages = [
         { role: "system", content: systemPrompt },
         { role: "user", content: `[${sectionType.toUpperCase()}]\n${cleanPrompt}` }
@@ -380,7 +403,10 @@ export default {
             }
 
             // Send final normalized event (jobmatch returns raw JSON)
-            const normalized = sectionType === "jobmatch" ? fullContent : normalizeOutput(fullContent, sectionType);
+            const normalized =
+              sectionType === "jobmatch" || sectionType === "jobmatch-customize"
+                ? fullContent
+                : normalizeOutput(fullContent, sectionType);
             const finalPayload = JSON.stringify({ type: "done", content: normalized });
             await writer.write(encoder.encode(`data: ${finalPayload}\n\n`));
             await writer.close();
@@ -428,7 +454,10 @@ export default {
 
       const result = await upstreamResponse.json();
       const rawText = result.choices?.[0]?.message?.content || "";
-      const normalized = sectionType === "jobmatch" ? rawText : normalizeOutput(rawText, sectionType);
+      const normalized =
+        sectionType === "jobmatch" || sectionType === "jobmatch-customize"
+          ? rawText
+          : normalizeOutput(rawText, sectionType);
 
       return new Response(
         JSON.stringify({ content: normalized }),
