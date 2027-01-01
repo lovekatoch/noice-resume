@@ -1068,14 +1068,7 @@ export const JdTailorPanel = ({ onOpenPreview }: JdTailorPanelProps) => {
                     onClick={() => onOpenPreview?.()}
                     className="cta-primary min-w-[140px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
                   >
-                    Download PDF
-                  </button>
-                  <button
-                    type="button"
-                    onClick={handleAnalyze}
-                    className="cta-secondary min-w-[120px] flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors"
-                  >
-                    Re-run match
+                    Show Preview
                   </button>
                   <button
                     type="button"
