@@ -6,6 +6,10 @@
 export const MAX_SKILLS = 8;
 export const MAX_WORK_BULLETS = 4;
 
+/** Cost guardrails: shared AI calls per browser session, and JobMatch runs. */
+export const MAX_AI_SESSION_CALLS = 10;
+export const MAX_JOBMATCH_SESSION_RUNS = 3;
+
 const LEADING_BULLET_RE = /^(?:[-*•·▪●◦‣⁃➢➤→✓✔]|\d+[.)])\s*/;
 
 function stripLeadingConjunction(value: string): string {

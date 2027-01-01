@@ -1,90 +1,54 @@
-# NoiceResume — Project Context
+# NoiceResume — Agent Notes
 
-All agents must know this context. Updated: 2026-05-16.
+Static-export Next.js 13 resume builder hosted on Cloudflare Pages, with browser-only resume state and Cloudflare Workers for AI/analytics.
 
-## Project
+## Workflow & deploys
 
-**Name:** NoiceResume — AI-powered resume builder for GenZ
-**URL:** https://noiceresume.pages.dev/
-**Staging URL:** https://v2.noiceresume.pages.dev/
-**Repo:** `/Users/lovekatoch/repos/noice-resume`
-**Goal:** 100 resume downloads/day
+- Work on **`v2`**. Preview URL: `https://v2.noiceresume.pages.dev`.
+- Verify before pushing: `npm run lint` → `npm run build` → `npm run test:ci`; run `npx tsc --noEmit` when changing TS (no npm script for it).
+- `npm run build` triggers `prebuild` (`scripts/generate-sitemap.mjs`) and outputs static files to `out/`.
+- Preview deploy: `npm run deploy` — runs build, then `wrangler pages deploy out --project-name=noiceresume --branch=v2`.
+- `scripts/deploy.sh` hardcodes Node **v25.8.0** on PATH. If running Wrangler manually, prefix `export PATH=~/.nvm/versions/node/v25.8.0/bin:$PATH`.
+- Production (`noiceresume.pages.dev`) deploys only from `main` and requires explicit approval. Never merge/deploy production without it.
+- Use **npm** (`package-lock.json`), not pnpm (CONTRIBUTING.md is stale on this).
+- CI (`.github/workflows/ci.yml`) uses Node 18 and runs `npm ci` → `lint` → `build` → `test:ci`.
 
-## Organization Structure
+## Architecture
 
-All agents report to the CEO. No exceptions.
+- `next.config.js` sets `output: 'export'` — **no API routes exist in production**. `src/app/api/enhance/route.ts` is a dev-only legacy reference; browser code calls Workers directly.
+- App Router pages: `/` (`page.tsx`), `/resume-builder`, `/resume-import`, `/resume-parser`, `/resources`, `/compare`, `/guides/role`, dynamic template pages under `src/app/templates/[slug]`.
+- Redux Toolkit slices: `resumeSlice`, `settingsSlice`, `userSlice`; persisted to localStorage key `open-resume-state` and deep-merged on load.
+- Path aliases (baseUrl `./src/app`): `components/*`, `lib/*`, `home/*`, `resume-parser/*`, `public/*`.
+- Resume PDF preview is rendered inside `react-frame-component` (`ResumeIFrame`) with `@react-pdf/renderer`; template/layout code is under `src/app/components/Resume/ResumePDF/`.
+- Design system: Linear-derived dark tokens in `src/app/globals.css` (`--canvas`, `--surface`, `--fg`, `--muted`, `--border`, `--accent`, `--invert-bg`, etc.). Use existing classes (`cta-primary`, `cta-secondary`, `form-input`, `builder-card`, `glass-nav`) and `DESIGN.md`; avoid hardcoded colors.
 
-- **CEO** — Strategy, decisions, board communication
-  - **CTO** — Engineering, architecture, code quality, deploys
-  - **CMO** — Marketing, content, SEO, social, growth
-  - **UXDesigner** — UI/UX, design system, templates, brand
-  - **GrowthPM** — Sprint planning, analytics, growth metrics, coordination
+## PDF import / parser gotchas
 
-The Board (human — Love) communicates ONLY through the CEO. If a task from the Board reaches you directly, defer to the CEO.
+- Pipeline: `src/app/lib/parse-resume-from-pdf/` — `read-pdf` → `groupTextItemsIntoLines` → `groupLinesIntoSections` → feature-scoring extractors.
+- Parser is heuristic and regression-prone (wrapped bullets, hyphenation, page footers, ₹/smart-quote spacing, nested roles, education splits, GPA, skills). Keep/extend `src/app/lib/parse-resume-from-pdf/__tests__/parser-fixes.test.ts`.
+- Every import path (`ResumeDropzone`, `ImportButton`, `FloatingDownloadButton`) must set `settings.formToShow` from parsed resume lengths; otherwise imported resume body sections stay hidden in preview.
+- New resume import must clear JobMatch session state (`noiceresume_jd_text`, `noiceresume_jobmatch_analysis`) to avoid stale JD leakage.
 
-## Staging → Production Pipeline
+## JobMatch AI / Enhance AI
 
-**CRITICAL — All agents must follow this workflow:**
+- JobMatch UI: `src/app/components/JdTailor/` (`JdTailorPanel.tsx`, `StrategistReport.tsx`, `AiDiffReview.tsx`). Pure helpers: `src/app/lib/jd-tailor/`.
+  - `score.ts`: deterministic score from resume + JD (same inputs must give same score; do not replace with LLM fitScore).
+  - `readiness.ts`: blocks analysis on empty/partial resumes.
+  - `limits.ts`: hard caps — **≤8 skills**, **≤4 work-experience bullets**.
+  - `strategist.ts`: parses AI JSON report/changes and enforces `meetsMinimum` gate (clears changes when explicit JD minimum requirements are unmet).
+  - `diff.ts` / `apply.ts`: word/bullet diffing and pure resume transforms.
+- `components/JdTailor/JdTailorPanel.tsx` calls the `ai-enhance` worker directly with `section: "jobmatch"`; workflow is input → analysis → review; persist state in `sessionStorage` (`noiceresume_jobmatch_analysis`).
+- Enhance-with-AI (`useAIPanel.ts`) must send an explicit mapped `section` (`skills`, `objective`, `description`, `project`, `education`). Omitting it can make the worker misclassify content containing words like "skill"/"project" and strip metrics.
+- Worker `workers/ai-enhance/src/index.ts`:
+  - Shared by production and v2 — deploying the worker affects live prod AI too.
+  - Origin allowlist: `noiceresume.pages.dev`, `v2.noiceresume.pages.dev`, `localhost:3000` (plus admin bypass with Bearer secret + `X-Admin: true`). Update this if adding origins.
+  - `normalizeOutput` caps skills at 8 (preserve `A/B testing`, `Node.js`, `C++`) and description bullets at 4 (preserve metrics like `60%`, `₹1.1 Cr`, `300+`). Prompts and client validators mirror these caps; keep them in sync and add tests in `src/app/lib/jd-tailor/__tests__/`.
+- Other sessionStorage keys: `noiceresume_ai_count`, `noiceresume_builder_tab`, `noiceresume_resumeUpdated`.
 
-1. Always work on the `v2` branch (currently checked out)
-2. After making changes: commit, push, then run `npm run build` (must pass)
-3. Then run `npm run deploy` to deploy to Cloudflare Pages preview
-4. The preview URL becomes `v2.noiceresume.pages.dev` automatically
-5. The Board (Love) reviews changes on v2
-6. **NEVER deploy to noiceresume.pages.dev without explicit Board approval.** This is a hard rule.
-7. Production deploys require a Board-created issue with explicit sign-off. Do not merge to main without it.
+## Workers & testing
 
-Deploy scripts:
-- `npm run deploy` → Preview deploy from current branch (staging)
-- `npm run deploy:prod` → Production deploy (main branch ONLY, requires Board approval)
-
-**V2 must always mirror production.** No divergence between v2 and main unless explicitly directed.
-
-## Stack
-
-Next.js 13 · TypeScript · Tailwind CSS · Redux Toolkit · React-PDF · Heroicons · Playwright · Cloudflare Pages
-
-## Pages
-
-| Page | Route | Purpose |
-|------|-------|---------|
-| Home | `/` | Landing page — Hero, Steps, Features |
-| Builder | `/resume-builder` | Main workspace — 2-panel (form + live PDF preview) |
-| Import | `/resume-import` | Upload PDF to pre-fill builder |
-| Parser | `/resume-parser` | Debug/educational PDF parsing tool |
-
-## Key Dev Commands
-
-```bash
-npm run dev           # Dev server
-npm run build         # Production build (must pass before deploy)
-npm run deploy        # Preview deploy to v2.noiceresume.pages.dev
-npm run deploy:prod   # Production deploy to noiceresume.pages.dev
-npm test              # Jest tests
-```
-
-## Tech Stack Details
-
-- **Next.js 13** App Router — all pages under `src/app/`
-- **Redux Toolkit** — `resumeSlice` (profile, workExperiences, educations, projects, skills, custom) + `settingsSlice` (theme, font, size)
-- **Persistence** — localStorage key `open-resume-state`, deep-merged on load
-- **PDF rendering** — `@react-pdf/renderer` + `pdfjs-dist`
-- **Cloudflare Pages** — project name: `noiceresume`
-- **Brand identity** — See `DESIGN.md` (Linear-derived dark system: `#08090A` canvas, Inter 510/590, inverted light pills; product copy stays NoiceResume's)
-
-## Agent Roles (reports to CEO)
-
-| Role | Model | Budget | Focus |
-|------|-------|--------|-------|
-| **CEO** | deepseek-v4-pro | $10/mo | Strategy, decisions, board comms |
-| **CTO** | deepseek-v4-flash | $5/mo | Engineering, features, infra, deploys |
-| **CMO** | deepseek-v4-flash | $3/mo | Marketing, content, SEO, social, growth |
-| **UXDesigner** | deepseek-v4-flash | $3/mo | UI/UX, design system, brand execution |
-| **GrowthPM** | deepseek-v4-flash | $3/mo | Sprint planning, analytics, growth metrics |
-
-## Milestones
-
-- **M1**: Staging pipeline live, first feature shipped (week 1)
-- **M2**: 10 organic downloads/day (week 2)
-- **M3**: 50 downloads/day (week 4)
-- **M4**: 100 downloads/day (week 6 — current focus)
+- Workers live in `workers/` (`ai-enhance`, `resume-share`, `download-counter`, `devrel-badge`, `referral-webhook`); each has its own `wrangler.toml`, deploy separately.
+  - AI worker: `cd workers/ai-enhance && npx wrangler deploy` (needs `AI_SECRET`, `DEEPSEEK_API_KEY`, etc. from env/CF secrets).
+- `workers/` and `services/` are excluded from `tsconfig.json`; the Next build/typecheck does **not** check Worker code.
+- Jest via `next/jest` (jsdom); run `npm run test:ci`, or a single file with `npx jest <path> --runInBand`. `jest.setup.js` polyfills `structuredClone`.
+- `.env.local` holds secrets (`AI_ENHANCE_SECRET`, etc.) — never print or commit it; `.env.example` lists the public Worker URLs.

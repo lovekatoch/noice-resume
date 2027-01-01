@@ -1,4 +1,6 @@
 import {
+  MAX_AI_SESSION_CALLS,
+  MAX_JOBMATCH_SESSION_RUNS,
   MAX_SKILLS,
   MAX_WORK_BULLETS,
   normalizeBulletList,
@@ -42,4 +44,9 @@ describe("AI suggestion limits", () => {
     expect(bullets[2]).toContain("3 weeks");
     expect(bullets[3]).toContain("8%");
   });
+});
+
+test("session cost caps are configured", () => {
+  expect(MAX_AI_SESSION_CALLS).toBe(10);
+  expect(MAX_JOBMATCH_SESSION_RUNS).toBe(3);
 });

@@ -18,6 +18,10 @@ import {
 import type { Resume } from "lib/redux/types";
 import { computeFitScore, verdictForScore } from "lib/jd-tailor/score";
 import { getResumeReadiness } from "lib/jd-tailor/readiness";
+import {
+  MAX_AI_SESSION_CALLS,
+  MAX_JOBMATCH_SESSION_RUNS,
+} from "lib/jd-tailor/limits";
 import { applyChangeToResume } from "lib/jd-tailor/apply";
 import { ScoreHeader, StrategistReport } from "components/JdTailor/StrategistReport";
 import { AiDiffReview } from "components/JdTailor/AiDiffReview";
@@ -28,7 +32,26 @@ const STORAGE_KEY_JD = "noiceresume_jd_text";
 const STORAGE_KEY_ANALYSIS = "noiceresume_jobmatch_analysis";
 const STORAGE_KEY_RESUME_UPDATED = "noiceresume_resumeUpdated";
 const AI_COUNT_KEY = "noiceresume_ai_count";
+const JOBMATCH_RUNS_KEY = "noiceresume_jobmatch_runs";
 const MIN_JD_CHARS = 100;
+
+const readSessionCount = (key: string): number => {
+  try {
+    if (typeof window === "undefined") return 0;
+    return parseInt(sessionStorage.getItem(key) || "0", 10) || 0;
+  } catch {
+    return 0;
+  }
+};
+const writeSessionCount = (key: string, value: number): void => {
+  try {
+    if (typeof window !== "undefined") {
+      sessionStorage.setItem(key, String(value));
+    }
+  } catch {
+    // ignore storage errors
+  }
+};
 
 // Worker direct URL (static export has no API routes) — same as useAIPanel.
 const WORKER_URL = "https://ai-enhance.lovekashyapkatoch.workers.dev";
@@ -151,6 +174,8 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
   const scoreTargetRef = useRef(0);
   const abortRef = useRef<AbortController | null>(null);
   const [lastUndo, setLastUndo] = useState<UndoState | null>(null);
+  const [aiCallCount, setAiCallCount] = useState(0);
+  const [jobmatchRuns, setJobmatchRuns] = useState(0);
   const reportRef = useRef<HTMLDivElement | null>(null);
 
   // Load persisted JD text + resume-updated acknowledgement on mount
@@ -161,6 +186,8 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
       if (saved) setJdText(saved);
       const ack = sessionStorage.getItem(STORAGE_KEY_RESUME_UPDATED);
       if (ack === "true") setResumeUpdatedAck(true);
+      setAiCallCount(readSessionCount(AI_COUNT_KEY));
+      setJobmatchRuns(readSessionCount(JOBMATCH_RUNS_KEY));
       const savedAnalysis = sessionStorage.getItem(STORAGE_KEY_ANALYSIS);
       if (savedAnalysis) {
         const parsed = JSON.parse(savedAnalysis) as {
@@ -305,9 +332,7 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
 
     const currentScore = computeFitScore(resume, jdText).score;
     return `JOB DESCRIPTION:\n${jdText}\n\nCANDIDATE RESUME (JSON):\n${JSON.stringify(
-      resumeData,
-      null,
-      2
+      resumeData
     )}\n\nCURRENT DETERMINISTIC FIT SCORE: ${currentScore}%\n\nAnalyze this candidate against the job description and return the strategist JSON schema described in your instructions.`;
   }, [jdText, resume]);
 
@@ -330,6 +355,25 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
       );
       return;
     }
+
+    const aiCount = readSessionCount(AI_COUNT_KEY);
+    if (aiCount >= MAX_AI_SESSION_CALLS) {
+      setError(
+        `AI limit reached for this session (${MAX_AI_SESSION_CALLS} calls max). Start a new session to continue.`
+      );
+      return;
+    }
+    const runs = readSessionCount(JOBMATCH_RUNS_KEY);
+    if (runs >= MAX_JOBMATCH_SESSION_RUNS) {
+      setError(
+        `JobMatch limit reached for this session (${MAX_JOBMATCH_SESSION_RUNS} runs max). Start a new session to analyze another job.`
+      );
+      return;
+    }
+    writeSessionCount(AI_COUNT_KEY, aiCount + 1);
+    writeSessionCount(JOBMATCH_RUNS_KEY, runs + 1);
+    setAiCallCount(aiCount + 1);
+    setJobmatchRuns(runs + 1);
 
     abortRef.current?.abort();
     const controller = new AbortController();
@@ -388,18 +432,6 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
       setView("analysis");
       setResultVersion((v) => v + 1);
 
-      // Keep the shared AI usage counter in sync with useAIPanel
-      if (typeof window !== "undefined") {
-        try {
-          const prev = parseInt(
-            sessionStorage.getItem(AI_COUNT_KEY) || "0",
-            10
-          );
-          sessionStorage.setItem(AI_COUNT_KEY, String(prev + 1));
-        } catch {
-          // ignore storage errors
-        }
-      }
     } catch (err) {
       if (err instanceof Error && err.name === "AbortError") return;
       setError(err instanceof Error ? err.message : "Analysis failed");
@@ -684,6 +716,10 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
     setResult((prev) => (prev ? { ...prev, changes: [] } : prev));
   }, [result]);
 
+  const jobmatchLimitReached =
+    jobmatchRuns >= MAX_JOBMATCH_SESSION_RUNS ||
+    aiCallCount >= MAX_AI_SESSION_CALLS;
+
   return (
     <div className="flex w-full flex-col gap-3" data-testid="jobmatch-panel">
       {view === "input" && !resumeReadiness.ready && (
@@ -855,7 +891,11 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
           <button
             type="button"
             onClick={handleAnalyze}
-            disabled={isAnalyzing || jdText.trim().length < MIN_JD_CHARS}
+            disabled={
+              isAnalyzing ||
+              jdText.trim().length < MIN_JD_CHARS ||
+              jobmatchLimitReached
+            }
             aria-busy={isAnalyzing}
             className="cta-primary flex-1 rounded-full px-4 py-2 text-sm font-[510] transition-colors disabled:cursor-not-allowed disabled:opacity-40"
           >
@@ -898,7 +938,17 @@ export const JdTailorPanel = ({ onOpenPreview, onOpenEditor }: JdTailorPanelProp
         </div>
 
         <p className="mt-2 text-xs" style={{ color: "var(--muted-subtle)" }}>
-          AI strategist review: fit score, strengths, gaps and concrete edits.
+          {jobmatchLimitReached
+            ? `Session limit reached — ${
+                aiCallCount >= MAX_AI_SESSION_CALLS
+                  ? `${MAX_AI_SESSION_CALLS} total AI calls used`
+                  : `${MAX_JOBMATCH_SESSION_RUNS} JobMatch runs used`
+              }. Start a new session to analyze another job.`
+            : `AI strategist review: fit score, strengths, gaps and concrete edits. (${
+                MAX_JOBMATCH_SESSION_RUNS - jobmatchRuns
+              } JobMatch run${
+                MAX_JOBMATCH_SESSION_RUNS - jobmatchRuns === 1 ? "" : "s"
+              } left this session)`}
         </p>
 
         {error && (

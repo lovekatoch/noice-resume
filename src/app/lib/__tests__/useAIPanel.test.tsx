@@ -201,3 +201,20 @@ describe("useAIPanel", () => {
     );
   });
 });
+
+describe("session AI limit", () => {
+  it("blocks Enhance calls once the session call limit is reached", () => {
+    const fetchMock = mockFetch(MOCK_RESPONSE);
+    global.fetch = fetchMock;
+    sessionStorage.setItem("noiceresume_ai_count", "10");
+    const { result } = renderHook(() =>
+      useAIPanel({ onAccept: jest.fn() })
+    );
+    act(() => {
+      result.current.openPanel("prompt");
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(result.current.aiPanelOpen).toBe(false);
+    expect(result.current.error).toMatch(/limit reached/i);
+  });
+});

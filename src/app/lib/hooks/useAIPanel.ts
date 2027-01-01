@@ -8,6 +8,7 @@ import {
   captureAiEnhancementUsed,
   captureAiTokenUsage,
 } from "lib/analytics";
+import { MAX_AI_SESSION_CALLS } from "lib/jd-tailor/limits";
 
 const COOLDOWN_STORAGE_KEY = "noiceresume_ai_cooldown";
 const COUNT_STORAGE_KEY = "noiceresume_ai_count";
@@ -387,6 +388,12 @@ export const useAIPanel = ({
 
   const openPanel = useCallback(
     (prompt: string, idx?: number, context?: string, sectionType?: string, fieldCount?: number) => {
+      if (globalEnhanceCountRef.current >= MAX_AI_SESSION_CALLS) {
+        const message = `AI enhancement limit reached for this session (${MAX_AI_SESSION_CALLS} calls max). Start a new session to continue.`;
+        setAiError(classifyError(new Error(message)));
+        setError(message);
+        return;
+      }
       const remaining = Math.max(0, Math.ceil((cooldownUntilRef.current - Date.now()) / 1000));
       if (remaining > 0) {
         setError(`Please wait ${remaining}s before your next enhancement.`);
@@ -457,6 +464,12 @@ export const useAIPanel = ({
       setError(classified.message);
       return;
     }
+    if (globalEnhanceCountRef.current >= MAX_AI_SESSION_CALLS) {
+      const message = `AI enhancement limit reached for this session (${MAX_AI_SESSION_CALLS} calls max). Start a new session to continue.`;
+      setAiError(classifyError(new Error(message)));
+      setError(message);
+      return;
+    }
     incrementGlobalCount();
     const newRegenCount = regenerateCount + 1;
     setRegenerateCount(newRegenCount);
@@ -475,13 +488,20 @@ export const useAIPanel = ({
       setError("Max retries reached. Please try again later.");
       return;
     }
+    if (globalEnhanceCountRef.current >= MAX_AI_SESSION_CALLS) {
+      const message = `AI enhancement limit reached for this session (${MAX_AI_SESSION_CALLS} calls max). Start a new session to continue.`;
+      setAiError(classifyError(new Error(message)));
+      setError(message);
+      return;
+    }
+    incrementGlobalCount();
     const delay = Math.min(1000 * Math.pow(2, retryCount), 8000);
     setRetryCount((c) => c + 1);
     setError(undefined);
     setAiError(undefined);
     setCachedSuggestion(null);
     setTimeout(() => triggerAPI(false), delay);
-  }, [retryCount, triggerAPI]);
+  }, [retryCount, triggerAPI, incrementGlobalCount]);
 
   return {
     aiPanelOpen,
