@@ -164,3 +164,19 @@ describe("buildLocalStrategistResult", () => {
     expect(result.disqualificationReason).toMatch(/product management/);
   });
 });
+
+test("ignores company intro fluff and reports concise requirement reasons", () => {
+  const jd = `Porch Group is a leading vertical software and insurance platform and is positioned to be the best partner to help homebuyers move, maintain, and fully protect their homes. The future is bright for the Porch Group, and we'd love for you to be a part of it as our Senior Product Manager with the Warranty team.
+8+ years of product management experience, with deep expertise in CRM platforms and a focus on policy & contract management, payments, claims, customer onboarding, and 3rd party integrations.`;
+  const result = evaluateMinimumRequirements(fourYearProductResume, jd);
+  expect(result.meetsMinimum).toBe(false);
+  expect(result.minimumRequirements).toHaveLength(1);
+  expect(result.minimumRequirements[0].requirement).toBe(
+    "8+ years of product management experience"
+  );
+  expect(result.disqualificationReason).not.toContain("Porch Group");
+  expect(result.disqualificationReason).not.toContain("future is bright");
+  expect(result.disqualificationReason).toContain(
+    "8+ years of product management experience"
+  );
+});

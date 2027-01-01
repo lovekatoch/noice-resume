@@ -71,6 +71,7 @@ const splitJdClauses = (jdText: string): JdClause[] => {
 interface YearsRequirement {
   minYears: number;
   domainTokens: string[];
+  label: string;
 }
 
 const DOMAIN_STOP_WORDS = new Set([
@@ -132,7 +133,17 @@ const parseYearsRequirement = (clause: string): YearsRequirement | null => {
     .filter((w) => w.length >= 2 && !DOMAIN_STOP_WORDS.has(w))
     .slice(0, 4);
 
-  return { minYears, domainTokens };
+  const matchedPhrase = (
+    (range ? range[0] : single ? single[0] : "") || ""
+  )
+    .replace(/\s+/g, " ")
+    .trim();
+  const experiencePart = domainTokens.length
+    ? `of ${domainTokens.join(" ")} experience`
+    : "of experience";
+  const label = `${matchedPhrase} ${experiencePart}`.trim();
+
+  return { minYears, domainTokens, label };
 };
 
 const MONTH_MAP: Record<string, number> = {
@@ -247,22 +258,29 @@ const estimateRelevantMonths = (
 };
 
 const degreeLevelFromText = (text: string): { level: number; label: string } => {
-  const lower = text.toLowerCase();
-  if (/\b(?:ph\.?\s?d|doctorate|doctoral)\b/i.test(lower)) {
+  if (/\b(?:ph\.?\s?d\.?|doctorate|doctoral)\b/i.test(text)) {
     return { level: 3, label: "Doctorate" };
   }
-  if (
-    /\b(?:master(?:'s|s)?\s+(?:degree|of|in)\b|mba\b|pgdm\b|pgdba\b|m\.?\s?sc\b|m\.?\s?tech\b|m\.?\s?s\.?\b|postgraduate)\b/i.test(
-      lower
-    )
-  ) {
+  const hasMaster =
+    /\bmaster(?:'s|s)?\s+(?:degree|of|in)\b/i.test(text) ||
+    /\bmaster(?:'s|s)\b/i.test(text) ||
+    /\bmaster\s+degree\b/i.test(text) ||
+    /\bpostgraduate\b/i.test(text) ||
+    /\bMBA\b/i.test(text) ||
+    /\bPGDM\b|\bPGDBA\b|\bPGDBM\b/i.test(text) ||
+    /\bM\.\s?Tech\b|\bM\.\s?Sc\b|\bM\.\s?S\.?\b/i.test(text);
+  if (hasMaster) {
     return { level: 2, label: "Master's / postgraduate degree" };
   }
-  if (
-    /\b(?:bachelor(?:'s|s)?\s+(?:degree|of|in)\b|b\.?\s?tech\b|b\.?\s?e\b|b\.?\s?sc\b|b\.?\s?s\.?\b|undergraduate degree)\b/i.test(
-      lower
-    )
-  ) {
+  const hasBachelor =
+    /\bbachelor(?:'s|s)?\s+(?:degree|of|in)\b/i.test(text) ||
+    /\bbachelor(?:'s|s)\b/i.test(text) ||
+    /\bbachelor\s+degree\b/i.test(text) ||
+    /\bundergraduate\s+degree\b/i.test(text) ||
+    /\bB\.\s?Tech\b|\bB\.\s?Sc\b|\bB\.\s?S\.?\b/i.test(text) ||
+    /\bb\.e\.?\b/i.test(text) ||
+    /\bBE\b/.test(text);
+  if (hasBachelor) {
     return { level: 1, label: "Bachelor's degree" };
   }
   return { level: 0, label: "Degree" };
@@ -349,7 +367,7 @@ export function evaluateMinimumRequirements(
       const met = dated ? months >= requiredMonths - tolerance : true;
       const yearsFound = Math.round((months / 12) * 10) / 10;
       const requirement: MinimumRequirement = {
-        requirement: text,
+        requirement: years.label,
         met,
         evidence: dated
           ? met
@@ -357,8 +375,8 @@ export function evaluateMinimumRequirements(
             : `Only ~${yearsFound} yrs matching this requirement found`
           : "Experience dates not available to verify",
       };
-      if (!seen.has(text.toLowerCase())) {
-        seen.add(text.toLowerCase());
+      if (!seen.has(years.label.toLowerCase())) {
+        seen.add(years.label.toLowerCase());
         requirements.push(requirement);
       }
       continue;
@@ -368,14 +386,17 @@ export function evaluateMinimumRequirements(
     const degree = degreeLevelFromText(clause.text);
     if (degree.level > 0) {
       const requiresSpecificBTech =
-        /\bb\.?\s?tech\b|\bb\.?\s?e\b/i.test(clause.text) &&
+        /\bb\.\s?tech\b|\bb\.e\.?\b/i.test(clause.text) &&
         !/\bor\s+equivalent\b/i.test(clause.text);
       let met = candidateEducation.level >= degree.level;
       if (requiresSpecificBTech) {
-        met = /\bb\.?\s?tech\b|\bb\.?\s?e\b/i.test(candidateEducation.text);
+        met = /\bb\.\s?tech\b|\bb\.e\.?\b/i.test(candidateEducation.text);
       }
+      const degreeLabel = requiresSpecificBTech
+        ? "B.Tech/B.E degree"
+        : degree.label;
       const requirement: MinimumRequirement = {
-        requirement: text,
+        requirement: `${degreeLabel} required`,
         met,
         evidence: met
           ? candidateEducation.evidence || "Degree evidenced in resume"
@@ -383,8 +404,8 @@ export function evaluateMinimumRequirements(
           ? `${candidateEducation.evidence} found, but this requirement is not met`
           : "Not evidenced in resume",
       };
-      if (!seen.has(text.toLowerCase())) {
-        seen.add(text.toLowerCase());
+      if (!seen.has(requirement.requirement.toLowerCase())) {
+        seen.add(requirement.requirement.toLowerCase());
         requirements.push(requirement);
       }
       continue;
@@ -396,15 +417,18 @@ export function evaluateMinimumRequirements(
       if (matched.length > 0) {
         const missing = matched.filter((cred) => !cred.re.test(resumeText));
         const met = missing.length === 0;
+        const credentialLabel = `${matched
+          .map((c) => c.name)
+          .join(", ")} required`;
         const requirement: MinimumRequirement = {
-          requirement: text,
+          requirement: credentialLabel,
           met,
           evidence: met
             ? `Evidenced in resume (${matched.map((c) => c.name).join(", ")})`
             : `Missing: ${missing.map((c) => c.name).join(", ")}`,
         };
-        if (!seen.has(text.toLowerCase())) {
-          seen.add(text.toLowerCase());
+        if (!seen.has(credentialLabel.toLowerCase())) {
+          seen.add(credentialLabel.toLowerCase());
           requirements.push(requirement);
         }
       }
@@ -415,9 +439,9 @@ export function evaluateMinimumRequirements(
   const meetsMinimum = unmet.length === 0;
   const disqualificationReason = meetsMinimum
     ? ""
-    : `The role requires ${unmet
+    : `Your resume doesn't evidence the role's minimum requirements: ${unmet
         .map((req) => req.requirement)
-        .join("; ")}, which is not evidenced in your resume.`;
+        .join("; ")}.`;
 
   return { meetsMinimum, disqualificationReason, minimumRequirements: requirements };
 }
